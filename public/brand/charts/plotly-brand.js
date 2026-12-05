@@ -15,7 +15,7 @@
    - DEMAND series are bright signal LINES — pink + yellow — that
      ride a secondary right-hand axis.
    - Faint centered Sotheby's wordmark watermark behind the field.
-   - Inter for labels, JetBrains Mono for every numeral.
+   - Jost for labels and ticks; Cormorant Garamond for display figures.
 
    USAGE
    ─────
@@ -43,17 +43,17 @@
 
   /* ─── TOKENS ─────────────────────────────────────────────────── */
   const TOKEN = {
-    paper:    '#071229',   /* page behind the plot — deepest navy */
-    plot:     '#0A1838',   /* the plotting field */
-    grid:     'rgba(255,255,255,0.055)',
-    gridStrong:'rgba(255,255,255,0.09)',
-    zero:     'rgba(255,255,255,0.14)',
-    axis:     'rgba(255,255,255,0.14)',
-    tick:     '#9FB0CC',   /* tick labels */
-    title:    '#FFFFFF',
-    legend:   '#C8D3E4',
-    fontSans: "'Inter', 'Helvetica Neue', Arial, sans-serif",
-    fontMono: "'JetBrains Mono', 'SF Mono', Menlo, monospace",
+    paper:    '#0B1626',   /* page behind the plot — deepest navy */
+    plot:     '#13273F',   /* the plotting field */
+    grid:     'rgba(243,237,226,0.055)',
+    gridStrong:'rgba(243,237,226,0.09)',
+    zero:     'rgba(243,237,226,0.14)',
+    axis:     'rgba(243,237,226,0.14)',
+    tick:     '#97A3B8',   /* tick labels */
+    title:    '#F3EDE2',
+    legend:   '#CDD3DD',
+    fontSans: "Jost, 'Helvetica Neue', Arial, sans-serif",
+    fontMono: "Jost, sans-serif",
   };
 
   /* SERIES PALETTE
@@ -62,13 +62,13 @@
      reserved exclusively for demand / ratio series.                  */
   const SERIES = {
     neutral: { line: 'rgba(168,180,205,0.65)', fill: 'rgba(120,134,173,0.26)' }, /* Homes For Sale */
-    blue:    { line: 'rgba(79,143,255,0.95)',  fill: 'rgba(47,107,255,0.34)'  }, /* New Listings   */
+    blue:    { line: 'rgba(143,168,214,0.95)',  fill: 'rgba(143,168,214,0.34)'  }, /* New Listings   */
     teal:    { line: 'rgba(45,212,191,0.95)',  fill: 'rgba(45,212,191,0.28)'  }, /* Under Contract */
-    indigo:  { line: 'rgba(139,139,250,0.95)', fill: 'rgba(74,74,246,0.26)'   }, /* alt supply     */
-    gold:    { line: 'rgba(240,214,138,0.95)', fill: 'rgba(184,134,11,0.22)'  }, /* hero highlight */
+    indigo:  { line: 'rgba(143,168,214,0.95)', fill: 'rgba(74,74,246,0.26)'   }, /* alt supply     */
+    gold:    { line: 'rgba(227,207,159,0.95)', fill: 'rgba(194,162,101,0.22)'  }, /* hero highlight */
     /* bright signal LINES (no fill) — demand */
-    pink:    { line: '#FF2E74', fill: 'rgba(255,46,116,0.10)' },                 /* Shows Per Listing */
-    yellow:  { line: '#FFE24D', fill: 'rgba(255,226,77,0.10)'  },                /* Months Supply     */
+    pink:    { line: '#DC8F62', fill: 'rgba(255,46,116,0.10)' },                 /* Shows Per Listing */
+    yellow:  { line: '#E3CF9F', fill: 'rgba(255,226,77,0.10)'  },                /* Months Supply     */
   };
 
   /* ─── TRACE BUILDERS ─────────────────────────────────────────── */
@@ -182,8 +182,8 @@
       images: images,
       hovermode: 'x unified',
       hoverlabel: {
-        bgcolor: 'rgba(7,18,41,0.94)', bordercolor: 'rgba(240,214,138,0.30)',
-        font: { family: TOKEN.fontMono, size: 12, color: '#fff' },
+        bgcolor: 'rgba(11,22,38,0.94)', bordercolor: 'rgba(227,207,159,0.30)',
+        font: { family: TOKEN.fontMono, size: 12, color: '#F3EDE2' },
       },
       legend: {
         orientation: 'h', x: 0.5, xanchor: 'center', y: -0.14, yanchor: 'top',

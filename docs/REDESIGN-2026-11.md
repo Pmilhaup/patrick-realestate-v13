@@ -26,7 +26,7 @@ The star field, the luminous waves, GSAP, Lenis, ScrollTrigger, three.js (Proper
 - `src/components/Mast.astro`, `Foot.astro`, `CoastMap.astro`, `Shot.astro`
 - `public/brand/site.css` — tokens, components, every new opening, PhotoSwipe core + theme.
 - `public/js/site.js` — masthead, reveals, hero control, market brief, coast map, then/now, lead forms. Loaded after first paint.
-- `public/fonts/` — Cormorant Garamond, Public Sans, JetBrains Mono, self-hosted (OFL licences alongside).
+- `public/fonts/` — Cormorant Garamond and Jost, self-hosted (OFL licences alongside). `public/brand/fonts.css` loads both for the standalone HTML pages. Public Sans and JetBrains Mono were retired in the Heritage pass.
 - `public/media/` — prepared photographs (AVIF/WebP/JPEG). `src/data/media.json` is the size manifest used by `Shot.astro`.
 - `src/data/contact.json` — phone, email, licence, read by pages instead of literals.
 
@@ -164,3 +164,17 @@ Design for the sender (not built, not deployed):
 
 **Not verified in production, by design.** No form was submitted on the live site.
 
+
+## Heritage pass (5 December 2026): brand v2 applied
+
+Brand v2 "Heritage" (claude-os PR 21: `Projects/_Real Estate OS/00_Operating Docs/brand/`) replaces the gold-on-royal look. Patrick chose the Garamond P as the mark on 4 December ("Go with the first. Apply it to all.").
+
+**Type.** Cormorant Garamond for display and every figure, Jost for text, labels, buttons and chart ticks. No monospace, Roboto or Inter. Lining figures are forced site-wide (`font-variant-numeric: lining-nums !important`), because Cormorant defaults to old-style and the `font` shorthand resets the property.
+
+**Colour.** Ground `#0B1626`, surface `#13273F`, raised `#1A3150`, ink `#F3EDE2`. Gold `#C2A265` is a mark or a hairline only; readable gilt `#E3CF9F` carries kickers and the one italic word in each page's h1 (h2 and h3 italics stay ivory). Charts use lake `#5FB4C1`, clay `#DC8F62` and harbor `#8FA8D6` with their pale tints; gold marks the one story line or marker. The coast map shades navy to lake. The brushed-gold fills, foil text, glows and looping animations are retired in the legacy chapter styles too (`v13-corrections.css`, "HERITAGE PASS"). Corners are square.
+
+**Mark.** `public/brand/mark/`: the P in gilt, ivory and navy, the night lockup, the seal and the favicon (gold P on navy; `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png` regenerated from it). The masthead reads P, the name in tracked capitals with "Global Real Estate Advisor", a neutral hairline, then the Sotheby's International Realty wordmark, never recoloured. The footer carries the P lockup over the Jameson Sotheby's lockup, the office address (1050 North Western Avenue, Lake Forest), the licence number and "Each office is independently owned and operated."
+
+**Left alone.** Page structure, copy, data and the leads flow. The hosted PDFs in `/library/` are documents as issued.
+
+**Decided against.** A dot map of every individual sale: sale-level coordinates stay off the public site; the coast map shows village aggregates only.

@@ -20,19 +20,18 @@
 <title>North Shore Market Map · Patrick Milhaupt</title>
 <meta name="description" content="A live, interactive map of the North Shore luxury market — momentum, pricing, and absorption across Lake Forest, Winnetka, Wilmette and the seven villages, updated daily.">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/brand/fonts.css">
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 
 <style>
   :root{
-    --navy-edge:#030814; --navy-0:#050E26; --navy-1:#0A1838; --navy-2:#112650; --navy-3:#1A3470;
-    --ink-1:#FFFFFF; --ink-2:#D4DDE8; --ink-3:#8896AD; --ink-4:#5C6A82; --rule:#1A3470;
-    --gold-bright:#FFD700; --gold-mid:#D4A760; --gold-lit:#F0D68A; --gold-base:#B8860B;
-    --indigo-bright:#A5A5FF; --indigo-base:#4A4AF6; --royal:#2563FF;
-    --heat:#F0D68A; --firm:#8B8BFA; --bal:#5C6A82;
-    --font-serif:'Cormorant Garamond',Garamond,serif; --font-sans:'Inter',Arial,sans-serif; --font-mono:'JetBrains Mono',monospace;
+    --navy-edge:#0B1626; --navy-0:#0B1626; --navy-1:#13273F; --navy-2:#112650; --navy-3:#1A3150;
+    --ink-1:#F3EDE2; --ink-2:#CDD3DD; --ink-3:#97A3B8; --ink-4:#97A3B8; --rule:#1A3150;
+    --gold-bright:#E3CF9F; --gold-mid:#E3CF9F; --gold-lit:#E3CF9F; --gold-base:#C2A265;
+    --indigo-bright:#A5A5FF; --indigo-base:#8FA8D6; --royal:#8FA8D6;
+    --heat:#E3CF9F; --firm:#8FA8D6; --bal:#97A3B8;
+    --font-serif:'Cormorant Garamond',Garamond,serif; --font-sans:Jost,Arial,sans-serif; --font-mono:Jost,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
@@ -41,7 +40,7 @@
 
   /* ── Title plate ── */
   .plate{position:absolute;top:22px;left:22px;z-index:5;max-width:430px;
-    background:linear-gradient(160deg,rgba(10,24,56,.92),rgba(5,14,38,.86));
+    background:linear-gradient(160deg,rgba(19,39,63,.92),rgba(11,22,38,.86));
     border:1px solid var(--rule);border-radius:14px;padding:20px 22px 18px;
     backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.55)}
   .eyebrow{font:500 11px/1 var(--font-sans);letter-spacing:.22em;text-transform:uppercase;color:var(--gold-mid);margin-bottom:9px}
@@ -52,7 +51,7 @@
   /* ── Metric toggle ── */
   .metrics{display:flex;gap:6px;margin-top:15px}
   .metric-btn{flex:1;font:500 11px/1 var(--font-sans);letter-spacing:.04em;color:var(--ink-3);
-    background:rgba(26,52,112,.35);border:1px solid var(--rule);border-radius:8px;padding:9px 6px;cursor:pointer;
+    background:rgba(26,49,80,.35);border:1px solid var(--rule);border-radius:8px;padding:9px 6px;cursor:pointer;
     transition:.18s;text-align:center}
   .metric-btn:hover{color:var(--ink-1);border-color:var(--gold-base)}
   .metric-btn.on{color:var(--navy-edge);background:linear-gradient(180deg,var(--gold-lit),var(--gold-mid));border-color:var(--gold-lit);font-weight:600}
@@ -65,7 +64,7 @@
 
   /* ── Legend ── */
   .legend{position:absolute;bottom:26px;left:22px;z-index:5;
-    background:rgba(5,14,38,.86);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;backdrop-filter:blur(12px)}
+    background:rgba(11,22,38,.86);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;backdrop-filter:blur(12px)}
   .legend .lt{font:500 10px/1 var(--font-sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-4);margin-bottom:10px}
   .legend .row{display:flex;align-items:center;gap:9px;margin:7px 0;font-size:12px;color:var(--ink-2)}
   .dot{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}
@@ -79,7 +78,7 @@
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 
   /* ── Popup ── */
-  .maplibregl-popup-content{background:linear-gradient(160deg,#0A1838,#050E26);border:1px solid var(--gold-base);
+  .maplibregl-popup-content{background:linear-gradient(160deg,#13273F,#0B1626);border:1px solid var(--gold-base);
     border-radius:12px;padding:0;box-shadow:0 20px 50px rgba(0,0,0,.6);overflow:hidden;font-family:var(--font-sans)}
   .maplibregl-popup-tip{border-top-color:var(--gold-base)!important;border-bottom-color:var(--gold-base)!important}
   .pop-h{padding:13px 16px 10px;border-bottom:1px solid var(--rule)}
@@ -89,7 +88,7 @@
   .pop-c{background:var(--navy-0);padding:11px 14px}
   .pop-c .k{font:500 9.5px/1 var(--font-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-4)}
   .pop-c .val{font:500 17px/1 var(--font-mono);color:var(--gold-lit);margin-top:6px}
-  .maplibregl-ctrl-attrib{font-size:9px;background:rgba(5,14,38,.7)!important}
+  .maplibregl-ctrl-attrib{font-size:9px;background:rgba(11,22,38,.7)!important}
   .maplibregl-ctrl-attrib a{color:var(--ink-4)!important}
 
   .loading{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:var(--navy-edge);transition:opacity .6s}
@@ -99,9 +98,9 @@
 </style>
 
 <style>
-.mm-topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:linear-gradient(rgba(4,7,15,.85),rgba(4,7,15,0));font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
-.mm-topbar a{color:#D4A760;text-decoration:none;padding:8px 0}
-.mm-topbar a:hover{color:#F0D68A}
+.mm-topbar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:linear-gradient(rgba(11,22,38,.85),rgba(11,22,38,0));font-family:Jost,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.mm-topbar a{color:#E3CF9F;text-decoration:none;padding:8px 0}
+.mm-topbar a:hover{color:#E3CF9F}
 html.embedded .mm-topbar{display:none}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add('embedded');</script>
@@ -154,7 +153,7 @@ const CENTROIDS = {
   'Kenilworth':    [-87.7165, 42.0853],
   'Wilmette':      [-87.7228, 42.0722],
 };
-const TIER_COLOR = { HEATING:'#F0D68A', FIRMING:'#8B8BFA', BALANCED:'#5C6A82', COOLING:'#BE7A8A' };
+const TIER_COLOR = { HEATING:'#E3CF9F', FIRMING:'#8FA8D6', BALANCED:'#97A3B8', COOLING:'#DC8F62' };
 const fmtMoney = v => v==null ? '—' : (v>=1e6 ? '$'+(v/1e6).toFixed(2)+'M' : '$'+Math.round(v/1e3)+'K');
 const fmt = (v,suffix='') => v==null ? '—' : (+v).toLocaleString()+suffix;
 
@@ -168,7 +167,7 @@ const map = new maplibregl.Map({
     sources: { carto: { type:'raster',
       tiles:['https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
       tileSize:256, attribution:'Basemap © Esri · Market data: MRED MLS' } },
-    layers: [{ id:'bg', type:'background', paint:{'background-color':'#030814'} },
+    layers: [{ id:'bg', type:'background', paint:{'background-color':'#0B1626'} },
              { id:'carto', type:'raster', source:'carto', paint:{'raster-opacity':0.78,'raster-saturation':-0.35,'raster-hue-rotate':200,'raster-brightness-max':0.85} }]
   },
   center: [-87.79, 42.165], zoom: 11.1, pitch: 38, bearing: -12, attributionControl:false
@@ -186,7 +185,7 @@ function bubbleRadius(d){
   return 14 + Math.sqrt(sales) * 6.5;   // area ∝ activity
 }
 function bubbleColor(d){
-  if (METRIC==='momentum') return TIER_COLOR[d.tier] || '#5C6A82';
+  if (METRIC==='momentum') return TIER_COLOR[d.tier] || '#97A3B8';
   // price & supply: gold ramp (low→high)
   const vals = DATA.map(metricValue).filter(v=>v!=null);
   const min=Math.min(...vals), max=Math.max(...vals);
@@ -215,11 +214,11 @@ function render(){
         'circle-blur':1, 'circle-opacity':0.32 }});
     map.addLayer({ id:'v-core', type:'circle', source:'villages',
       paint:{ 'circle-radius':['get','radius'],'circle-color':['get','color'],
-        'circle-opacity':0.92,'circle-stroke-width':1.5,'circle-stroke-color':'#FFF4D0' }});
+        'circle-opacity':0.92,'circle-stroke-width':1.5,'circle-stroke-color':'#E3CF9F' }});
     map.addLayer({ id:'v-label', type:'symbol', source:'villages',
       layout:{ 'text-field':['get','village'],'text-font':['Open Sans Semibold'],
         'text-size':12,'text-offset':[0,1.6],'text-anchor':'top' },
-      paint:{ 'text-color':'#FFFFFF','text-halo-color':'#030814','text-halo-width':1.6 }});
+      paint:{ 'text-color':'#F3EDE2','text-halo-color':'#0B1626','text-halo-width':1.6 }});
     wirePopups();
   }
   // recolor/resize on metric change
@@ -237,14 +236,14 @@ function wirePopups(){
     map.on('mouseenter',layer,()=>map.getCanvas().style.cursor='pointer');
     map.on('mouseleave',layer,()=>{map.getCanvas().style.cursor='';pop.remove();});
     map.on('mousemove',layer,e=>{
-      const p=e.features[0].properties, tc=TIER_COLOR[p.tier]||'#5C6A82';
+      const p=e.features[0].properties, tc=TIER_COLOR[p.tier]||'#97A3B8';
       pop.setLngLat(e.lngLat).setHTML(`
         <div class="pop-h">
           <div class="v">${p.village}</div>
           <span class="tier" style="background:${tc}22;color:${tc};border:1px solid ${tc}66">${p.tier||'—'} · ${p.conf||''} confidence</span>
         </div>
         <div class="pop-g">
-          <div class="pop-c"><div class="k">Momentum</div><div class="val">${(+p.score).toFixed(0)}<span style="font-size:11px;color:#5C6A82">/100</span></div></div>
+          <div class="pop-c"><div class="k">Momentum</div><div class="val">${(+p.score).toFixed(0)}<span style="font-size:11px;color:#97A3B8">/100</span></div></div>
           <div class="pop-c"><div class="k">Median (30d)</div><div class="val">${fmtMoney(p.price?+p.price:null)}</div></div>
           <div class="pop-c"><div class="k">Closed (30d)</div><div class="val">${fmt(p.sales)}</div></div>
           <div class="pop-c"><div class="k">Months Supply</div><div class="val">${p.supply!=null?(+p.supply).toFixed(1):'—'}</div></div>
@@ -257,16 +256,16 @@ function drawLegend(){
   const el=document.getElementById('legend');
   if(METRIC==='momentum'){
     el.innerHTML=`<div class="lt">Momentum Tier</div>
-      <div class="row"><span class="dot" style="background:#F0D68A;color:#F0D68A"></span>Heating — demand outpacing supply</div>
-      <div class="row"><span class="dot" style="background:#8B8BFA;color:#8B8BFA"></span>Firming — steady, tightening</div>
-      <div class="row"><span class="dot" style="background:#5C6A82;color:#5C6A82"></span>Balanced — even footing</div>
+      <div class="row"><span class="dot" style="background:#E3CF9F;color:#E3CF9F"></span>Heating — demand outpacing supply</div>
+      <div class="row"><span class="dot" style="background:#8FA8D6;color:#8FA8D6"></span>Firming — steady, tightening</div>
+      <div class="row"><span class="dot" style="background:#97A3B8;color:#97A3B8"></span>Balanced — even footing</div>
       <div class="sz">● size = closed sales (last 30 days)</div>`;
   } else {
     const label = METRIC==='price'?'Median Sale Price':'Months of Supply';
     const lo = METRIC==='price'?'Lower':'Tighter (hotter)', hi=METRIC==='price'?'Higher':'Looser';
     el.innerHTML=`<div class="lt">${label}</div>
-      <div class="row"><span class="dot" style="background:rgb(240,214,138);color:#F0D68A"></span>${METRIC==='price'?'Higher':'Tighter — less inventory'}</div>
-      <div class="row"><span class="dot" style="background:rgb(92,106,130);color:#5C6A82"></span>${METRIC==='price'?'Lower':'Looser — more inventory'}</div>
+      <div class="row"><span class="dot" style="background:rgb(227,207,159);color:#E3CF9F"></span>${METRIC==='price'?'Higher':'Tighter — less inventory'}</div>
+      <div class="row"><span class="dot" style="background:rgb(92,106,130);color:#97A3B8"></span>${METRIC==='price'?'Lower':'Looser — more inventory'}</div>
       <div class="sz">● size = closed sales (last 30 days)</div>`;
   }
 }
@@ -289,7 +288,7 @@ async function toggleHeat(on){
     map.addLayer({ id:'sales-heat', type:'heatmap', source:'sales',
       paint:{ 'heatmap-weight':['get','w'],'heatmap-intensity':0.7,
         'heatmap-color':['interpolate',['linear'],['heatmap-density'],
-          0,'rgba(5,14,38,0)',0.3,'#1A3470',0.55,'#4A4AF6',0.78,'#D4A760',1,'#FFD700'],
+          0,'rgba(11,22,38,0)',0.3,'#1A3150',0.55,'#8FA8D6',0.78,'#E3CF9F',1,'#E3CF9F'],
         'heatmap-radius':22,'heatmap-opacity':0.75 }}, 'v-glow');
     document.getElementById('heatLabel').textContent=`Sales heat · ${rows.length.toLocaleString()} sales`;
   } else { map.setLayoutProperty('sales-heat','visibility','visible'); }
@@ -313,7 +312,7 @@ map.on('load', async ()=>{
     document.getElementById('stampDate').textContent = d ? new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '';
     render();
     setTimeout(()=>{ map.easeTo({pitch:42,bearing:-6,duration:4200}); },800);
-  }catch(err){ console.error(err); document.getElementById('legend').innerHTML='<div class="lt" style="color:#BE7A8A">Live data unavailable</div>'; }
+  }catch(err){ console.error(err); document.getElementById('legend').innerHTML='<div class="lt" style="color:#DC8F62">Live data unavailable</div>'; }
   finally{ document.getElementById('loading').classList.add('gone'); }
 });
 </script>

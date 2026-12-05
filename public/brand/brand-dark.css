@@ -3,13 +3,13 @@
    brand-dark.css   →   DIGITAL / ONLINE / WEBSITE theme
 
    Visual DNA:
-   - Deep electric navy canvas (#050E26). Not black. Cooler than
+   - Deep electric navy canvas (#0B1626). Not black. Cooler than
      Sotheby's navy. Three faint atmospheric radials baked in.
    - 14k polished metallic gold as the primary pop — ALWAYS a
      7-stop gradient with a slow sweep, never a flat fill.
    - Cormorant Garamond display headlines. One italic gold-foil
-     word per headline (max two). All non-display UI in Inter.
-   - Indigo #4A4AF6 demoted to SYSTEM SIGNAL ONLY — live dots,
+     word per headline (max two). All non-display UI in Jost.
+   - Indigo #8FA8D6 demoted to SYSTEM SIGNAL ONLY — live dots,
      focus rings, link hovers. Never a headline color.
    - Atmosphere: drifting gold dust particles, descending light
      shafts, soft radial gradients. No grid, no hex pattern.
@@ -20,12 +20,12 @@
   /* ─────────────────────────────────────────
      NAVY — the canvas
      ───────────────────────────────────────── */
-  --navy-0:    #050E26;          /* page */
-  --navy-1:    #0A1838;          /* elevated surface, nav backdrop */
+  --navy-0:    #0B1626;          /* page */
+  --navy-1:    #13273F;          /* elevated surface, nav backdrop */
   --navy-2:    #112650;          /* card panels */
-  --navy-3:    #1A3470;          /* active / hover */
+  --navy-3:    #1A3150;          /* active / hover */
   --navy-4:    #2A4480;          /* decorative depth (rare) */
-  --navy-edge: #030814;          /* footer, deepest edge */
+  --navy-edge: #0B1626;          /* footer, deepest edge */
 
   /* Legacy aliases — composition sometimes asks for --bg-* */
   --bg-0:      var(--navy-0);
@@ -37,57 +37,57 @@
   /* ─────────────────────────────────────────
      14K POLISHED GOLD — the pop (always a gradient)
      Stops:
-       0%   #4A3210  shadow trough
-       18%  #B8860B  canonical 14k mid
-       38%  #F0D68A  ambient lit
-       50%  #FFF4D0  near-white specular
-       62%  #FFD700  saturation peak
-       82%  #B8860B  back to mid
-       100% #4A3210  shadow trough
+       0%   #7A5F33  shadow trough
+       18%  #C2A265  canonical 14k mid
+       38%  #E3CF9F  ambient lit
+       50%  #E3CF9F  near-white specular
+       62%  #E3CF9F  saturation peak
+       82%  #C2A265  back to mid
+       100% #7A5F33  shadow trough
      ───────────────────────────────────────── */
-  --gold-shadow:    #4A3210;
+  --gold-shadow:    #7A5F33;
   --gold-copper:    #8C6520;
-  --gold-base:      #B8860B;
-  --gold-mid:       #D4A760;
-  --gold-lit:       #F0D68A;     /* eyebrow & label color when on navy */
-  --gold-bright:    #FFD700;
-  --gold-specular:  #FFF4D0;
+  --gold-base:      #C2A265;
+  --gold-mid:       #E3CF9F;
+  --gold-lit:       #E3CF9F;     /* eyebrow & label color when on navy */
+  --gold-bright:    #E3CF9F;
+  --gold-specular:  #E3CF9F;
 
   /* The canonical gradient — paste this into background, never a flat fill */
   --gold-gradient: linear-gradient(90deg,
-    #4A3210   0%,
-    #B8860B  18%,
-    #F0D68A  38%,
-    #FFF4D0  50%,
-    #FFD700  62%,
-    #B8860B  82%,
-    #4A3210 100%);
+    #7A5F33   0%,
+    #C2A265  18%,
+    #E3CF9F  38%,
+    #E3CF9F  50%,
+    #E3CF9F  62%,
+    #C2A265  82%,
+    #7A5F33 100%);
 
   /* Slight 95° tilt — for CTAs and rules where horizontal feels static */
   --gold-gradient-95: linear-gradient(95deg,
-    #4A3210   0%,
-    #B8860B  18%,
-    #F0D68A  38%,
-    #FFF4D0  50%,
-    #FFD700  62%,
-    #B8860B  82%,
-    #4A3210 100%);
+    #7A5F33   0%,
+    #C2A265  18%,
+    #E3CF9F  38%,
+    #E3CF9F  50%,
+    #E3CF9F  62%,
+    #C2A265  82%,
+    #7A5F33 100%);
 
   /* Glow halo around foil words and gold elements */
-  --glow-gold:        0 0 16px rgba(184, 134, 11, 0.32);
-  --glow-gold-soft:   0 0 24px rgba(184, 134, 11, 0.18);
-  --glow-gold-strong: 0 0 0 1px rgba(240, 214, 138, 0.22), 0 0 32px rgba(255, 215, 0, 0.40);
-  --glow-foil:        0 2px 18px rgba(184, 134, 11, 0.26);   /* warm grounded catch, not neon haze */
+  --glow-gold: 0 0 0 transparent;
+  --glow-gold-soft: 0 0 0 transparent;
+  --glow-gold-strong: 0 0 0 transparent;
+  --glow-foil: 0 0 0 transparent;   /* warm grounded catch, not neon haze */
 
   /* ─────────────────────────────────────────
      INDIGO — system signal ONLY
      ───────────────────────────────────────── */
   --indigo-deep:    #2323FF;     /* gradient depth, button depth */
-  --indigo-base:    #4A4AF6;     /* live dot, focus ring, link */
-  --indigo-soft:    #8B8BFA;     /* link hover, secondary signal */
+  --indigo-base:    #8FA8D6;     /* live dot, focus ring, link */
+  --indigo-soft:    #8FA8D6;     /* link hover, secondary signal */
   --indigo-bright:  #A5A5FF;     /* 3D highlight tone */
 
-  --glow-indigo:    0 0 12px rgba(74, 74, 246, 0.55);
+  --glow-indigo: 0 0 0 transparent;
 
   /* ─────────────────────────────────────────
      ROYAL BLUE — the PRIMARY ACTION (v3.3)
@@ -97,49 +97,49 @@
      for depth, a hairline top-highlight, a soft blue-cast shadow.
      Gold FOIL remains text-only (headline emphasis, KPI pop).
      ───────────────────────────────────────── */
-  --royal-lit:    #2F6BFF;       /* button top stop */
-  --royal-base:   #2563FF;       /* canonical royal blue */
+  --royal-lit:    #8FA8D6;       /* button top stop */
+  --royal-base:   #8FA8D6;       /* canonical royal blue */
   --royal-deep:   #1E50DE;       /* button bottom stop */
   --royal-press:  #163FB0;       /* active/pressed */
-  --btn-blue:     linear-gradient(180deg, #2F6BFF 0%, #1E50DE 100%);
-  --btn-blue-hi:  linear-gradient(180deg, #3B78FF 0%, #2563FF 100%);
-  --btn-gold-trim:      rgba(240, 214, 138, 0.45);   /* faint gold hairline */
-  --btn-gold-trim-lit:  rgba(240, 214, 138, 0.85);   /* trim catches on hover */
-  --glow-royal:   0 6px 20px rgba(37, 99, 255, 0.30);
+  --btn-blue:     linear-gradient(180deg, #8FA8D6 0%, #1E50DE 100%);
+  --btn-blue-hi:  linear-gradient(180deg, #3B78FF 0%, #8FA8D6 100%);
+  --btn-gold-trim:      rgba(227, 207, 159, 0.45);   /* faint gold hairline */
+  --btn-gold-trim-lit:  rgba(227, 207, 159, 0.85);   /* trim catches on hover */
+  --glow-royal: 0 0 0 transparent;
 
   /* ─────────────────────────────────────────
      INK — text
      ───────────────────────────────────────── */
-  --white:    #FFFFFF;
-  --ink-1:    #FFFFFF;           /* primary text */
-  --ink-2:    #D4DDE8;           /* body, secondary */
-  --ink-3:    #8896AD;           /* muted, captions */
-  --ink-4:    #6C7A96;           /* placeholder, dim labels (AA on navy-0, raised v11.2) */
-  --ink-5:    #6C7A96;           /* fine print — legibility floor (raised v11.2) */
+  --white:    #F3EDE2;
+  --ink-1:    #F3EDE2;           /* primary text */
+  --ink-2:    #CDD3DD;           /* body, secondary */
+  --ink-3:    #97A3B8;           /* muted, captions */
+  --ink-4:    #97A3B8;           /* placeholder, dim labels (AA on navy-0, raised v11.2) */
+  --ink-5:    #97A3B8;           /* fine print — legibility floor (raised v11.2) */
 
   /* ─────────────────────────────────────────
      BORDERS — hairlines, structural only
      ───────────────────────────────────────── */
-  --hairline:     rgba(255, 255, 255, 0.06);
-  --hairline-2:   rgba(255, 255, 255, 0.10);
-  --hairline-gold: rgba(240, 214, 138, 0.22);
-  --rule:         #1A3470;
+  --hairline:     rgba(243, 237, 226, 0.06);
+  --hairline-2:   rgba(243, 237, 226, 0.10);
+  --hairline-gold: rgba(227, 207, 159, 0.22);
+  --rule:         #1A3150;
   --rule-bright:  #2A4480;
 
   /* ─────────────────────────────────────────
      GLASS — card material
      ───────────────────────────────────────── */
   --glass:        rgba(17, 38, 80, 0.42);
-  --glass-strong: rgba(10, 24, 56, 0.78);
-  --glass-border: rgba(240, 214, 138, 0.10);
+  --glass-strong: rgba(19, 39, 63, 0.78);
+  --glass-border: rgba(227, 207, 159, 0.10);
 
   /* ─────────────────────────────────────────
      STATUS — pills only
      ───────────────────────────────────────── */
-  --status-live:    #8B8BFA;     /* live indigo soft */
-  --status-pending: #D97706;     /* burnt amber */
+  --status-live:    #8FA8D6;     /* live indigo soft */
+  --status-pending: #DC8F62;     /* burnt amber */
   --status-sold:    #BE1E44;     /* deep wine */
-  --status-coming:  #F0D68A;     /* gold.lit */
+  --status-coming:  #E3CF9F;     /* gold.lit */
 
   /* ─────────────────────────────────────────
      SHADOWS — deep, navy-tinted
@@ -154,8 +154,8 @@
      ───────────────────────────────────────── */
   --atmosphere:
     radial-gradient(ellipse 1600px 900px at 25% 4%,  rgba(74, 74, 246, 0.14), transparent 56%),
-    radial-gradient(ellipse 1150px 820px at 82% 94%, rgba(184, 134, 11, 0.11), transparent 60%),
-    radial-gradient(ellipse 820px 620px  at 50% 62%, rgba(255, 215,   0, 0.045), transparent 72%),
+    radial-gradient(ellipse 1150px 820px at 82% 94%, rgba(194, 162, 101, 0.11), transparent 60%),
+    radial-gradient(ellipse 820px 620px  at 50% 62%, rgba(227, 207, 159, 0.045), transparent 72%),
     var(--navy-0);
 
   /* ─────────────────────────────────────────
@@ -174,7 +174,7 @@
   --fg-fade:    var(--ink-4);
   --fg-pop:     var(--gold-lit);          /* solid fallback when gradient can't apply */
   --fg-signal:  var(--indigo-base);       /* live dots, focus rings — NEVER on text */
-  --fg-link:    #8B8BFA;         /* AA-compliant link tint (v11.2; was indigo-base 3.3:1) */
+  --fg-link:    #8FA8D6;         /* AA-compliant link tint (v11.2; was indigo-base 3.3:1) */
 
   --border:    var(--hairline);
   --border-2:  var(--hairline-2);
@@ -194,21 +194,21 @@ body {
 a         { color: var(--ink-2); }
 a:hover   { color: var(--indigo-soft); }
 
-::selection { background: rgba(240, 214, 138, 0.26); color: var(--navy-0); }
+::selection { background: rgba(227, 207, 159, 0.26); color: var(--navy-0); }
 
 /* Scrollbar — a thin translucent gold thread that warms on contact,
    never a solid gold bar. Restraint reads as expense. */
-html { scrollbar-width: thin; scrollbar-color: rgba(184, 134, 11, 0.45) transparent; }
+html { scrollbar-width: thin; scrollbar-color: rgba(194, 162, 101, 0.45) transparent; }
 ::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(184, 134, 11, 0.42);
+  background: rgba(194, 162, 101, 0.42);
   border-radius: 99px;
   border: 2px solid transparent;
   background-clip: padding-box;
   transition: background 0.3s var(--ease-standard);
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(240, 214, 138, 0.72); background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(227, 207, 159, 0.72); background-clip: padding-box; }
 
 
 /* ═══════════════════════════════════════════════════════════════
@@ -297,7 +297,7 @@ h1 em, h2 em, h3 em {
 }
 .card:hover {
   transform: translateY(-5px);
-  border-color: rgba(240, 214, 138, 0.42);
+  border-color: rgba(227, 207, 159, 0.42);
   box-shadow: var(--shadow-md), var(--glow-gold-soft);
 }
 .card::after {
@@ -327,7 +327,7 @@ h1 em, h2 em, h3 em {
   background: var(--btn-blue);
   border: 1px solid var(--btn-gold-trim);
   border-radius: var(--radius-sm);
-  color: #fff;
+  color: #F3EDE2;
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: var(--w-med);
@@ -336,8 +336,8 @@ h1 em, h2 em, h3 em {
   cursor: pointer;
   box-shadow:
     var(--glow-royal),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    inset 0 1px 0 rgba(243, 237, 226, 0.22),
+    inset 0 0 0 1px rgba(243, 237, 226, 0.04);
   transition: transform var(--duration-normal) var(--ease-cinema),
               box-shadow var(--duration-normal) var(--ease-cinema),
               border-color var(--duration-normal) var(--ease-cinema),
@@ -348,22 +348,22 @@ h1 em, h2 em, h3 em {
   background: var(--btn-blue-hi);
   border-color: var(--btn-gold-trim-lit);
   box-shadow:
-    0 12px 32px rgba(37, 99, 255, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    inset 0 0 0 1px rgba(240, 214, 138, 0.10);
+    0 12px 32px rgba(143, 168, 214, 0.42),
+    inset 0 1px 0 rgba(243, 237, 226, 0.32),
+    inset 0 0 0 1px rgba(227, 207, 159, 0.10);
 }
 .btn:active {
   transform: translateY(0);
   background: linear-gradient(180deg, var(--royal-deep), var(--royal-press));
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(243, 237, 226, 0.10);
 }
 .btn:focus-visible {
   outline: none;
   border-color: var(--btn-gold-trim-lit);
   box-shadow:
-    0 0 0 3px rgba(37, 99, 255, 0.35),
+    0 0 0 3px rgba(143, 168, 214, 0.35),
     var(--glow-royal),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    inset 0 1px 0 rgba(243, 237, 226, 0.22);
 }
 
 /* Outline — secondary CTA: gold hairline, transparent body */
@@ -375,7 +375,7 @@ h1 em, h2 em, h3 em {
   animation: none;
 }
 .btn-outline:hover {
-  background: rgba(240, 214, 138, 0.05);
+  background: rgba(227, 207, 159, 0.05);
   color: var(--gold-specular);
   border-color: var(--gold-lit);
   box-shadow: var(--glow-gold-soft);
@@ -383,7 +383,7 @@ h1 em, h2 em, h3 em {
 .btn-outline:focus-visible {
   outline: none;
   border-color: var(--gold-lit);
-  box-shadow: 0 0 0 3px rgba(240, 214, 138, 0.30);
+  box-shadow: 0 0 0 3px rgba(227, 207, 159, 0.30);
 }
 
 /* Ghost — tertiary */
@@ -402,7 +402,7 @@ h1 em, h2 em, h3 em {
 .btn-ghost:focus-visible {
   outline: none;
   border-color: var(--gold-lit);
-  box-shadow: 0 0 0 3px rgba(240, 214, 138, 0.22);
+  box-shadow: 0 0 0 3px rgba(227, 207, 159, 0.22);
 }
 
 /* ── INPUT ───────────────────────────────────── */
@@ -439,7 +439,7 @@ h1 em, h2 em, h3 em {
   letter-spacing: var(--tracking-wider);
   text-transform: uppercase;
   border: 1px solid currentColor;
-  background: rgba(5, 14, 38, 0.6);
+  background: rgba(11, 22, 38, 0.6);
 }
 .pill::before {
   content: '';

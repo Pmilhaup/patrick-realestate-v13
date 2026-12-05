@@ -15,26 +15,23 @@ const lds = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "item
 .village-tile {
   display: flex; flex-direction: column; gap: 14px;
   padding: 24px;
-  background: rgba(10,24,56,0.55);
-  border: 1px solid rgba(197,165,114,0.18);
-  border-radius: 14px;
+  background: rgba(19,39,63,0.55);
+  border: 1px solid var(--line, rgba(243,237,226,.12));
+  border-radius: 0;
   text-decoration: none; color: inherit;
   transition: border-color .25s ease, transform .35s ease;
   opacity: 0; transform: translateY(20px);
 }
 .village-tile.vis { opacity: 1; transform: translateY(0); transition: opacity .8s ease, transform .8s ease, border-color .25s ease; }
-.village-tile:hover { border-color: var(--gold-lit, #E0BC7E); transform: translateY(-2px); }
-.village-tile .name { font-family: var(--font-serif); font-size: 28px; font-weight: 400; color: #FFF6E0; letter-spacing: -0.01em; }
-.village-tile .name em { font-style: italic;
-  background: linear-gradient(120deg,#C5A572,#E0BC7E,#F0D68A,#E0BC7E,#C5A572);
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
-}
+.village-tile:hover { border-color: var(--rule, rgba(194,162,101,.55)); }
+.village-tile .name { font-family: var(--font-serif); font-size: 30px; font-weight: 400; color: var(--ink, #F3EDE2); letter-spacing: -0.01em; }
+.village-tile .name em { font-style: italic; color: inherit; }
 .village-tile .stats { display: flex; gap: 18px; flex-wrap: wrap; }
 .village-tile .stat { display: flex; flex-direction: column; gap: 2px; }
-.village-tile .stat .l { font-family: var(--font-mono); font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--ink-3, #8896AD); }
-.village-tile .stat .v { font-family: var(--font-mono); font-size: 18px; font-weight: 600; color: #FFF6E0; }
-.village-tile .blurb { font-family: var(--font-sans); font-size: 13px; line-height: 1.55; color: var(--ink-2, #C6CDDA); }
-.village-tile .more { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold-lit, #E0BC7E); margin-top: auto; }
+.village-tile .stat .l { font-family: var(--font-sans); font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-3, #97A3B8); }
+.village-tile .stat .v { font-family: var(--font-serif); font-size: 26px; font-weight: 400; color: var(--ink, #F3EDE2); line-height: 1.1; }
+.village-tile .blurb { font-family: var(--font-sans); font-size: 13px; line-height: 1.55; color: var(--ink-2, #CDD3DD); }
+.village-tile .more { font-family: var(--font-sans); font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink, #F3EDE2); margin-top: auto; }
 </style>
 
 

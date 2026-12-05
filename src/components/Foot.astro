@@ -1,5 +1,6 @@
 ---
-// The footer — brokerage lockup, contact, index and disclosures, defined once.
+// The footer — our mark, the brokerage lockup, contact, index and disclosures, defined once.
+// Brand v2: the two lockups are separated by a neutral hairline; the brokerage lockup is never recolored.
 const year = new Date().getFullYear();
 const index = [
   ['Properties', '/properties'], ['Neighborhoods', '/neighborhoods'], ['Intelligence', '/intelligence'],
@@ -9,8 +10,12 @@ const index = [
 <footer class="foot" data-dock-hide>
   <div class="foot-grid">
     <div class="foot-brand">
-      <img src="/media/brand/jameson-sir-lockup-white.png" alt="Jameson Sotheby's International Realty" width="900" height="146" loading="lazy">
-      <p>Patrick Milhaupt<br><span>Global Advisor</span></p>
+      <div class="foot-mark">
+        <img class="foot-p" src="/brand/mark/p-gilt.svg" alt="" width="80" height="104" loading="lazy">
+        <p><span class="foot-name">Patrick Milhaupt</span><span class="foot-title">Global Real Estate Advisor</span></p>
+      </div>
+      <span class="foot-bar" aria-hidden="true"></span>
+      <img class="foot-jsir" src="/media/brand/jameson-sir-lockup-white.png" alt="Jameson Sotheby's International Realty" width="900" height="146" loading="lazy">
     </div>
     <div class="foot-col">
       <h2>Reach Patrick</h2>
@@ -24,7 +29,7 @@ const index = [
     </nav>
   </div>
   <div class="foot-legal">
-    <p>&copy; {year} Patrick Milhaupt &middot; Jameson Sotheby&rsquo;s International Realty &middot; Illinois Real Estate License #475.177332 &middot; Equal Housing Opportunity</p>
+    <p>&copy; {year} Patrick Milhaupt &middot; Jameson Sotheby&rsquo;s International Realty &middot; 1050 North Western Avenue, Lake Forest, Illinois 60045 &middot; Illinois Real Estate License #475.177332 &middot; Equal Housing Opportunity</p>
     <p>Each office is independently owned and operated. Sotheby&rsquo;s International Realty&reg; and the Sotheby&rsquo;s International Realty logo are registered service marks used with permission. The information presented on this site is believed to be accurate but is not warranted. A practice of Jameson Sotheby&rsquo;s International Realty.</p>
     <p class="foot-fine">AI may have been used for some video editing.</p>
   </div>

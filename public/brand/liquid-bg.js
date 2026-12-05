@@ -72,7 +72,7 @@
       var veil = document.createElement('div');
       veil.className = 'liquid-veil';
       veil.style.cssText = 'position:fixed;inset:0;z-index:1;pointer-events:none;'
-        + 'background:radial-gradient(ellipse 100% 90% at 50% 55%, transparent 35%, rgba(3,8,20,0.50) 100%);';
+        + 'background:radial-gradient(ellipse 100% 90% at 50% 55%, transparent 35%, rgba(11,22,38,0.50) 100%);';
       body.insertBefore(veil, canvas.nextSibling);
     }
 
