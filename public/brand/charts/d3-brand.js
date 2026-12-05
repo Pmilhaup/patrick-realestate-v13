@@ -37,22 +37,22 @@
     grid:'rgba(243,237,226,0.055)', gridStrong:'rgba(243,237,226,0.09)',
     zero:'rgba(243,237,226,0.14)', axis:'rgba(243,237,226,0.14)',
     tick:'#97A3B8', title:'#F3EDE2', legend:'#CDD3DD', text2:'#CDD3DD',
-    gold:'#C2A265', goldLight:'#E3CF9F', accent:'#8FA8D6',
+    gold:'#C2A265', goldLight:'#E3CF9F', accent:'#C5CEDC',
     fontSans:"Jost,'Helvetica Neue',Arial,sans-serif",
     fontSerif:"'Cormorant Garamond',Georgia,serif",
     fontMono:"Jost,sans-serif"
   };
   /* series palette identical to plotly-brand SERIES */
   const S = {
-    neutral:{line:'rgba(168,180,205,0.85)', fill:'rgba(120,134,173,0.26)'},
-    blue:   {line:'rgba(143,168,214,0.95)',  fill:'rgba(143,168,214,0.34)'},
-    teal:   {line:'rgba(45,212,191,0.95)',  fill:'rgba(45,212,191,0.28)'},
-    indigo: {line:'rgba(143,168,214,0.95)', fill:'rgba(74,74,246,0.26)'},
+    neutral:{line:'rgba(143,160,186,0.75)', fill:'rgba(95,118,153,0.22)'},
+    blue:   {line:'rgba(197,206,220,0.9)',  fill:'rgba(197,206,220,0.16)'},
+    teal:   {line:'rgba(194,162,101,0.95)', fill:'rgba(160,126,69,0.28)'},
+    indigo: {line:'rgba(143,160,186,0.9)',  fill:'rgba(95,118,153,0.26)'},
     gold:   {line:'rgba(227,207,159,0.98)', fill:'rgba(194,162,101,0.24)'},
-    pink:   {line:'#DC8F62', fill:'rgba(255,46,116,0.12)'},
-    yellow: {line:'#E3CF9F', fill:'rgba(255,226,77,0.12)'}
+    pink:   {line:'#F7F3EA', fill:'rgba(247,243,234,0.08)'},
+    yellow: {line:'#E3CF9F', fill:'rgba(227,207,159,0.10)'}
   };
-  const RAMP = ['#C2A265','#8FA8D6','#2dd4bf','#a78bfa','#DC8F62','#DC8F62','#818cf8','#E3CF9F'];
+  const RAMP = ['#C2A265','#E3CF9F','#F7F3EA','#C5CEDC','#8FA0BA','#A07E45','#6F86AA','#D9BC7E'];
 
   /* ─── shared tooltip ─────────────────────────────────────────── */
   let TIP;
@@ -258,7 +258,7 @@
     const arc=d3.arc().innerRadius(R-13).outerRadius(R).startAngle(-Math.PI/2);
     svg.append('path').attr('transform',`translate(${cx},${cy})`).attr('d',arc.endAngle(Math.PI/2)).attr('fill','rgba(243,237,226,0.06)');
     const val = value==null?min:Math.max(min,Math.min(max,value));
-    const col = val>0 ? '#34d399' : val<0 ? '#ff4d6d' : T.tick;
+    const col = val>0 ? '#E3CF9F' : val<0 ? '#8FA0BA' : T.tick;
     const fg=svg.append('path').attr('transform',`translate(${cx},${cy})`).attr('fill',col).attr('opacity',.9);
     fg.transition().duration(900).ease(d3.easeCubicOut).attrTween('d',()=>{ const i=d3.interpolate(-Math.PI/2,a(val)); return t=>arc.endAngle(i(t))(); });
     svg.append('text').attr('x',cx).attr('y',cy-6).attr('text-anchor','middle').attr('fill',col).style('font-family',T.fontMono).style('font-size','26px').style('font-weight','700')
@@ -332,7 +332,7 @@
   const T = B.T || {
     paper:'#0B1626', plot:'#13273F', grid:'rgba(243,237,226,0.055)', axis:'rgba(243,237,226,0.14)',
     tick:'#97A3B8', title:'#F3EDE2', legend:'#CDD3DD', text2:'#CDD3DD',
-    gold:'#C2A265', goldLight:'#E3CF9F', accent:'#8FA8D6',
+    gold:'#C2A265', goldLight:'#E3CF9F', accent:'#C5CEDC',
     fontSans:"Jost,'Helvetica Neue',Arial,sans-serif",
     fontSerif:"'Cormorant Garamond',Georgia,serif",
     fontMono:"Jost,sans-serif"

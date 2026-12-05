@@ -29,8 +29,8 @@
     --navy-edge:#0B1626; --navy-0:#0B1626; --navy-1:#13273F; --navy-2:#112650; --navy-3:#1A3150;
     --ink-1:#F3EDE2; --ink-2:#CDD3DD; --ink-3:#97A3B8; --ink-4:#97A3B8; --rule:#1A3150;
     --gold-bright:#E3CF9F; --gold-mid:#E3CF9F; --gold-lit:#E3CF9F; --gold-base:#C2A265;
-    --indigo-bright:#A5A5FF; --indigo-base:#8FA8D6; --royal:#8FA8D6;
-    --heat:#E3CF9F; --firm:#8FA8D6; --bal:#97A3B8;
+    --indigo-bright:#E3CF9F; --indigo-base:#C2A265; --royal:#C2A265;
+    --heat:#E3CF9F; --firm:#C2A265; --bal:#C5CEDC;
     --font-serif:'Cormorant Garamond',Garamond,serif; --font-sans:Jost,Arial,sans-serif; --font-mono:Jost,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -153,7 +153,7 @@ const CENTROIDS = {
   'Kenilworth':    [-87.7165, 42.0853],
   'Wilmette':      [-87.7228, 42.0722],
 };
-const TIER_COLOR = { HEATING:'#E3CF9F', FIRMING:'#8FA8D6', BALANCED:'#97A3B8', COOLING:'#DC8F62' };
+const TIER_COLOR = { HEATING:'#E3CF9F', FIRMING:'#C2A265', BALANCED:'#C5CEDC', COOLING:'#6F86AA' };
 const fmtMoney = v => v==null ? '—' : (v>=1e6 ? '$'+(v/1e6).toFixed(2)+'M' : '$'+Math.round(v/1e3)+'K');
 const fmt = (v,suffix='') => v==null ? '—' : (+v).toLocaleString()+suffix;
 
@@ -257,8 +257,8 @@ function drawLegend(){
   if(METRIC==='momentum'){
     el.innerHTML=`<div class="lt">Momentum Tier</div>
       <div class="row"><span class="dot" style="background:#E3CF9F;color:#E3CF9F"></span>Heating — demand outpacing supply</div>
-      <div class="row"><span class="dot" style="background:#8FA8D6;color:#8FA8D6"></span>Firming — steady, tightening</div>
-      <div class="row"><span class="dot" style="background:#97A3B8;color:#97A3B8"></span>Balanced — even footing</div>
+      <div class="row"><span class="dot" style="background:#C2A265;color:#C2A265"></span>Firming — steady, tightening</div>
+      <div class="row"><span class="dot" style="background:#C5CEDC;color:#C5CEDC"></span>Balanced — even footing</div>
       <div class="sz">● size = closed sales (last 30 days)</div>`;
   } else {
     const label = METRIC==='price'?'Median Sale Price':'Months of Supply';
@@ -288,7 +288,7 @@ async function toggleHeat(on){
     map.addLayer({ id:'sales-heat', type:'heatmap', source:'sales',
       paint:{ 'heatmap-weight':['get','w'],'heatmap-intensity':0.7,
         'heatmap-color':['interpolate',['linear'],['heatmap-density'],
-          0,'rgba(11,22,38,0)',0.3,'#1A3150',0.55,'#8FA8D6',0.78,'#E3CF9F',1,'#E3CF9F'],
+          0,'rgba(11,22,38,0)',0.25,'#4E4331',0.5,'#A8884F',0.72,'#C2A265',0.88,'#E3CF9F',1,'#F7F3EA'],
         'heatmap-radius':22,'heatmap-opacity':0.75 }}, 'v-glow');
     document.getElementById('heatLabel').textContent=`Sales heat · ${rows.length.toLocaleString()} sales`;
   } else { map.setLayoutProperty('sales-heat','visibility','visible'); }
@@ -312,7 +312,7 @@ map.on('load', async ()=>{
     document.getElementById('stampDate').textContent = d ? new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '';
     render();
     setTimeout(()=>{ map.easeTo({pitch:42,bearing:-6,duration:4200}); },800);
-  }catch(err){ console.error(err); document.getElementById('legend').innerHTML='<div class="lt" style="color:#DC8F62">Live data unavailable</div>'; }
+  }catch(err){ console.error(err); document.getElementById('legend').innerHTML='<div class="lt" style="color:#E3CF9F">Live data unavailable</div>'; }
   finally{ document.getElementById('loading').classList.add('gone'); }
 });
 </script>

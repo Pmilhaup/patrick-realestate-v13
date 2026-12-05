@@ -311,7 +311,7 @@ h1 em, h1.headline em, h1.headline em > .w, h1.headline em > .w > span, h1.headl
   animation: none !important;
   filter: none !important;
 }
-.live-dot { background: #5FB4C1 !important; box-shadow: none !important; animation: none !important; }
+.live-dot { background: #E3CF9F !important; box-shadow: none !important; animation: none !important; }
 .card, .lock-card, .kpi, .tile, .panel { border-radius: 0 !important; }
 
 .ch-head .num {
@@ -325,3 +325,20 @@ h1 em, h1.headline em, h1.headline em > .w, h1.headline em > .w > span, h1.headl
 }
 .ch-head .meta { border-left-color: rgba(194, 162, 101, 0.55) !important; }
 .hashmark { display: none !important; }
+
+/* Heritage signal tokens (2026-12-05): the legacy stacks used a periwinkle
+   "indigo" for live dots, links, focus rings and KPI deltas. Brand v2 keeps
+   those signals in its own primaries: champagne for live and up, ivory for links. */
+:root {
+  --indigo-base: #E3CF9F;
+  --indigo-soft: #E3CF9F;
+  --royal-base: #C2A265;
+  --royal-lit: #E3CF9F;
+  --signal: #E3CF9F;
+  --signal-deep: #C2A265;
+  --status-live: #E3CF9F;
+  --status-pending: #A07E45;
+  --fg-link: #F3EDE2;
+  --fg-signal: #E3CF9F;
+  --glow-indigo: 0 0 0 3px rgba(194, 162, 101, 0.28);
+}

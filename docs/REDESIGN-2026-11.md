@@ -171,10 +171,20 @@ Brand v2 "Heritage" (claude-os PR 21: `Projects/_Real Estate OS/00_Operating Doc
 
 **Type.** Cormorant Garamond for display and every figure, Jost for text, labels, buttons and chart ticks. No monospace, Roboto or Inter. Lining figures are forced site-wide (`font-variant-numeric: lining-nums !important`), because Cormorant defaults to old-style and the `font` shorthand resets the property.
 
-**Colour.** Ground `#0B1626`, surface `#13273F`, raised `#1A3150`, ink `#F3EDE2`. Gold `#C2A265` is a mark or a hairline only; readable gilt `#E3CF9F` carries kickers and the one italic word in each page's h1 (h2 and h3 italics stay ivory). Charts use lake `#5FB4C1`, clay `#DC8F62` and harbor `#8FA8D6` with their pale tints; gold marks the one story line or marker. The coast map shades navy to lake. The brushed-gold fills, foil text, glows and looping animations are retired in the legacy chapter styles too (`v13-corrections.css`, "HERITAGE PASS"). Corners are square.
+**Colour.** Ground `#0B1626`, surface `#13273F`, raised `#1A3150`, ink `#F3EDE2`. Gold `#C2A265` is a mark or a hairline only; readable gilt `#E3CF9F` carries kickers and the one italic word in each page's h1 (h2 and h3 italics stay ivory). Charts are in the brand's primaries only (see below). The brushed-gold fills, foil text and looping animations are retired in the legacy chapter styles too (`v13-corrections.css`, "HERITAGE PASS"). Corners are square.
 
 **Mark.** `public/brand/mark/`: the P in gilt, ivory and navy, the night lockup, the seal and the favicon (gold P on navy; `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png` regenerated from it). The masthead reads P, the name in tracked capitals with "Global Real Estate Advisor", a neutral hairline, then the Sotheby's International Realty wordmark, never recoloured. The footer carries the P lockup over the Jameson Sotheby's lockup, the office address (1050 North Western Avenue, Lake Forest), the licence number and "Each office is independently owned and operated."
 
 **Left alone.** Page structure, copy, data and the leads flow. The hosted PDFs in `/library/` are documents as issued.
 
 **Decided against.** A dot map of every individual sale: sale-level coordinates stay off the public site; the coast map shows village aggregates only.
+
+## Charts in the brand primaries (5 December 2026)
+
+Patrick, 5 December: the charts must be in his brand's primary colours, with no teal or other off-brand colours, and they should be beautiful, dazzling infographics. Every chart now uses navy, ivory and gold and their tints only.
+
+- **Palette** (`viz.js` `C`, `HUE`, `MOLTEN`): gold `#C2A265`, bright `#D9BC7E`, champagne `#E3CF9F`, bronze `#A07E45`, ivory `#F7F3EA`, and the navy tints pearl `#C5CEDC`, pewter `#8FA0BA` and slate `#5F7699`. Villages: Lake Forest bright gold (the story line), Lake Bluff champagne, Highland Park `#A8884F`, Glencoe ivory, Winnetka pearl, Kenilworth pewter, Wilmette `#6F86AA`. Heat maps and the coast map run navy to bronze to gold to ivory (`MOLTEN`, `RAMP` in `site.js`).
+- **Finish.** Story marks carry a soft gold glow (`glow()`), trophy sales and motion bubbles are lit spheres (`sphere()`), trend lines sit on a gold fade. The glow is on the story marks only, never on text or body surfaces.
+- **Record chart** is a lollipop timeline: each stem rises from $1,000,000 to the sale price. Listing side gold, buyer side pearl, both sides ivory.
+- **Tokens.** The legacy periwinkle, teal, emerald and violet tokens (`css/tokens.css`, the `:root` block at the end of `v13-corrections.css`) and the d3 and Plotly palettes (`brand/charts/`) map to the same primaries. ZenList keeps its own blue card on Properties: it is that product's brand.
+

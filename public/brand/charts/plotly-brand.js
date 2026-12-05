@@ -9,10 +9,10 @@
 
    Visual DNA (mirrors the Lake Forest reference):
    - Deep navy plotting field. Hairline grid. No chart junk.
-   - SUPPLY series are translucent filled areas in brand navy/blue/
-     teal — "shaded overlays of different data sets" stacked front
+   - SUPPLY series are translucent filled areas in brand slate, pearl
+     and gold — "shaded overlays of different data sets" stacked front
      to back, largest in back.
-   - DEMAND series are bright signal LINES — pink + yellow — that
+   - DEMAND series are bright signal LINES (ivory and champagne) that
      ride a secondary right-hand axis.
    - Faint centered Sotheby's wordmark watermark behind the field.
    - Jost for labels and ticks; Cormorant Garamond for display figures.
@@ -57,18 +57,18 @@
   };
 
   /* SERIES PALETTE
-     Fills are brand-toned (navy / royal-blue / teal). Lines are the
-     two bright SIGNAL colors kept from the reference — pink + yellow —
+     Fills are brand-toned (slate / pearl / gold). Lines are the
+     two bright SIGNAL colors, ivory and champagne,
      reserved exclusively for demand / ratio series.                  */
   const SERIES = {
-    neutral: { line: 'rgba(168,180,205,0.65)', fill: 'rgba(120,134,173,0.26)' }, /* Homes For Sale */
-    blue:    { line: 'rgba(143,168,214,0.95)',  fill: 'rgba(143,168,214,0.34)'  }, /* New Listings   */
-    teal:    { line: 'rgba(45,212,191,0.95)',  fill: 'rgba(45,212,191,0.28)'  }, /* Under Contract */
-    indigo:  { line: 'rgba(143,168,214,0.95)', fill: 'rgba(74,74,246,0.26)'   }, /* alt supply     */
-    gold:    { line: 'rgba(227,207,159,0.95)', fill: 'rgba(194,162,101,0.22)'  }, /* hero highlight */
+    neutral: { line: 'rgba(143,160,186,0.65)', fill: 'rgba(95,118,153,0.22)'  }, /* Homes For Sale */
+    blue:    { line: 'rgba(197,206,220,0.9)',  fill: 'rgba(197,206,220,0.16)' }, /* New Listings   */
+    teal:    { line: 'rgba(194,162,101,0.95)', fill: 'rgba(160,126,69,0.28)'  }, /* Under Contract (gold; key kept for callers) */
+    indigo:  { line: 'rgba(143,160,186,0.9)',  fill: 'rgba(95,118,153,0.26)'  }, /* alt supply     */
+    gold:    { line: 'rgba(227,207,159,0.95)', fill: 'rgba(194,162,101,0.22)' }, /* hero highlight */
     /* bright signal LINES (no fill) — demand */
-    pink:    { line: '#DC8F62', fill: 'rgba(255,46,116,0.10)' },                 /* Shows Per Listing */
-    yellow:  { line: '#E3CF9F', fill: 'rgba(255,226,77,0.10)'  },                /* Months Supply     */
+    pink:    { line: '#F7F3EA', fill: 'rgba(247,243,234,0.08)' },                /* Shows Per Listing (ivory) */
+    yellow:  { line: '#E3CF9F', fill: 'rgba(227,207,159,0.10)' },                /* Months Supply (champagne) */
   };
 
   /* ─── TRACE BUILDERS ─────────────────────────────────────────── */

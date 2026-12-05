@@ -18,22 +18,22 @@
   /* ── COLOR: Brand ── */
   --gold: #C2A265;
   --gold-light: #E3CF9F;
-  --accent: #8FA8D6;
-  --accent-dim: rgba(143, 168, 214, 0.12);
+  --accent: #E3CF9F;
+  --accent-dim: rgba(194, 162, 101, 0.12);
 
   /* ── COLOR: Semantic ── */
-  --emerald: #34d399;
-  --rose: #ff006e;
-  --amber: #fbbf24;
-  --cyan: #22d3ee;
-  --violet: #a78bfa;
+  --emerald: #E3CF9F;      /* Heritage: up = champagne */
+  --rose: #8FA0BA;         /* Heritage: down = pewter */
+  --amber: #C2A265;
+  --cyan: #C5CEDC;
+  --violet: #5F7699;
 
   /* ── COLOR: Data Visualization ── */
-  --blue: #8FA8D6;
-  --orange: #DC8F62;
-  --indigo: #818cf8;
-  --pink: #DC8F62;
-  --teal: #2dd4bf;
+  --blue: #C5CEDC;
+  --orange: #A07E45;
+  --indigo: #8FA0BA;
+  --pink: #F7F3EA;
+  --teal: #D9BC7E;
 
   /* ── COLOR: Text ── */
   --white: #F3EDE2;
@@ -100,7 +100,7 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15);
   --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.2);
   --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.35);
-  --shadow-glow-accent: 0 8px 24px rgba(143, 168, 214, 0.25);
+  --shadow-glow-accent: 0 8px 24px rgba(194, 162, 101, 0.25);
   --shadow-glow-gold: 0 6px 20px rgba(194, 162, 101, 0.15);
 
   /* ── MOTION ── */

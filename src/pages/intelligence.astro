@@ -40,8 +40,8 @@ const lds = [{
   .pill-live { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-sans);
     font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-3);
     border-top: 1px solid var(--line, rgba(243,237,226,.12)); padding: 10px 0 0; margin-top: 18px; }
-  .pill-live .dot { width: 6px; height: 6px; border-radius: 50%; background: #5FB4C1; }
-  .pill-live.stale .dot { background: #DC8F62; }
+  .pill-live .dot { width: 6px; height: 6px; border-radius: 50%; background: #E3CF9F; box-shadow: 0 0 8px rgba(227,207,159,.8); }
+  .pill-live.stale .dot { background: #A07E45; box-shadow: none; }
   .pill-live.err .dot { background: #BE1E44; }
 
   .map-frame { margin-top: 34px; border: 1px solid var(--line, rgba(243,237,226,.12)); border-radius: 0; overflow: hidden; }
@@ -92,7 +92,7 @@ const lds = [{
   .kcard .v { font-family: var(--font-serif); font-weight: 400; font-size: 32px; line-height: 1.05; color: var(--ink-1);
     display: block; margin-top: 8px; font-variant-numeric: lining-nums tabular-nums; }
   .kcard .dl { font-family: var(--font-sans); font-size: 11px; margin-top: 6px; display: block; color: var(--ink-4); }
-  .kcard .dl.up { color: #5FB4C1; } .kcard .dl.down { color: #DC8F62; }
+  .kcard .dl.up { color: #E3CF9F; } .kcard .dl.down { color: #8FA0BA; }
   details.adv { margin-top: 16px; }
   details.adv summary { font-family: var(--font-sans); font-size: 11px; letter-spacing: .24em;
     text-transform: uppercase; color: var(--ink-4); cursor: pointer; list-style: none; }
@@ -361,7 +361,7 @@ const lds = [{
     }
 
     /* ── the one chart · Apache ECharts ── */
-    var EC = null, VPAL = ['#E3CF9F','#8FA8D6','#5FB4C1','#DC8F62','#A9D8DE','#ECC0A3','#F3EDE2'];
+    var EC = null, VPAL = ['#D9BC7E','#A07E45','#EBDDB8','#F7F3EA','#C5CEDC','#8FA0BA','#6F86AA'];
     function cutFor() {
       var r = Number(S.range); if (!isFinite(r) || r >= 99) return '1900-01-01';
       var c = new Date(); var y = c.getFullYear() - r, m = c.getMonth() + 1, d = c.getDate();
@@ -408,10 +408,10 @@ const lds = [{
         var sf = seriesFor(S.data, k);
         series = [
           { name: '90-day trend', type: 'line', smooth: 0.4, showSymbol: false, sampling: 'lttb', z: 1,
-            lineStyle: { width: 1.3, color: 'rgba(143,168,214,0.75)', type: [6, 5] }, itemStyle: { color: '#8FA8D6' }, data: pts(sf.r90) },
+            lineStyle: { width: 1.3, color: 'rgba(243,237,226,0.6)', type: [6, 5] }, itemStyle: { color: '#F3EDE2' }, data: pts(sf.r90) },
           { name: '30-day rolling', type: 'line', smooth: 0.4, showSymbol: false, sampling: 'lttb', z: 2,
-            lineStyle: { width: 2.6, color: '#E3CF9F' }, itemStyle: { color: '#E3CF9F' },
-            areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(243,237,226,0.07)' }, { offset: 1, color: 'rgba(243,237,226,0)' }]) },
+            lineStyle: { width: 2.8, color: '#D9BC7E', shadowBlur: 14, shadowColor: 'rgba(194,162,101,0.75)' }, itemStyle: { color: '#D9BC7E' },
+            areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(194,162,101,0.32)' }, { offset: 1, color: 'rgba(194,162,101,0)' }]) },
             endLabel: { show: true, formatter: function (p) { return fmt(p.value[1]); }, color: '#E3CF9F', fontFamily: 'Jost, sans-serif', fontSize: 11, offset: [6, 0] },
             data: pts(sf.r30) }
         ];
@@ -482,7 +482,7 @@ const lds = [{
             vertLine: { color: 'rgba(243,237,226,0.3)', width: 1, style: 2, labelBackgroundColor: '#1A3150' },
             horzLine: { color: 'rgba(243,237,226,0.3)', width: 1, style: 2, labelBackgroundColor: '#1A3150' } },
           handleScroll: true, handleScale: true, autoSize: true }) };
-        LW.series = LW.chart.addAreaSeries({ lineColor: '#E3CF9F', topColor: 'rgba(243,237,226,0.08)', bottomColor: 'rgba(243,237,226,0)', lineWidth: 2.5, lastValueVisible: true, priceLineVisible: false,
+        LW.series = LW.chart.addAreaSeries({ lineColor: '#D9BC7E', topColor: 'rgba(194,162,101,0.38)', bottomColor: 'rgba(194,162,101,0)', lineWidth: 2.5, lastValueVisible: true, priceLineVisible: false,
           crosshairMarkerBorderColor: '#0B1626', crosshairMarkerBackgroundColor: '#E3CF9F' });
       }
       LW.series.applyOptions({ priceFormat: { type: 'custom', formatter: function (v) { return fmt(v); } } });
@@ -493,7 +493,7 @@ const lds = [{
 
     /* ── momentum · ECharts bar + tier filter + cards ── */
     var MOM = [], TIER = 'ALL', MC = null;
-    var TIER_COLOR = { HEATING: '#DC8F62', FIRMING: '#ECC0A3', BALANCED: '#97A3B8', SOFTENING: '#8FA8D6', COOLING: '#5FB4C1' };
+    var TIER_COLOR = { HEATING: '#E3CF9F', FIRMING: '#C2A265', BALANCED: '#C5CEDC', SOFTENING: '#8FA0BA', COOLING: '#6F86AA' };
     function tierOf(m) { return String(m.tier || '').toUpperCase(); }
     function renderMomentum() {
       var g = document.getElementById('momGrid'); g.innerHTML = '';
@@ -520,7 +520,7 @@ const lds = [{
           formatter: function (p) { var m = rows[rows.length - 1 - p.dataIndex]; return m.village + '<br/>' + (m.tier || '') + ' · ' + (m.composite_score > 0 ? '+' : '') + Number(m.composite_score).toFixed(1); } },
         series: [{ type: 'bar', barWidth: 14, showBackground: true, backgroundStyle: { color: 'rgba(243,237,226,0.03)', borderRadius: 0 },
           data: rows.slice().reverse().map(function (m) { var c = TIER_COLOR[tierOf(m)] || '#97A3B8'; return { value: Number(m.composite_score || 0),
-            itemStyle: { borderRadius: 0, color: c } }; }),
+            itemStyle: { borderRadius: 0, color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: c + '33' }, { offset: 1, color: c }]), shadowBlur: 12, shadowColor: c + '99' } }; }),
           label: { show: true, position: 'right', color: '#F3EDE2', fontFamily: 'Jost, sans-serif', fontSize: 11, formatter: function (p) { return (p.value > 0 ? '+' : '') + Number(p.value).toFixed(1); } },
           markLine: { silent: true, symbol: 'none', lineStyle: { color: 'rgba(243,237,226,0.25)', type: 'dashed' }, data: [{ xAxis: 0 }] } }]
       }, true);
