@@ -26,10 +26,10 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(6, 13, 31, 0.94) 0%,
-    rgba(6, 13, 31, 0.86) 55%,
-    rgba(6, 13, 31, 0.58) 82%,
-    rgba(6, 13, 31, 0) 100%
+    rgba(11, 22, 38, 0.94) 0%,
+    rgba(11, 22, 38, 0.86) 55%,
+    rgba(11, 22, 38, 0.58) 82%,
+    rgba(11, 22, 38, 0) 100%
   );
   -webkit-backdrop-filter: blur(9px) saturate(118%);
           backdrop-filter: blur(9px) saturate(118%);
@@ -102,7 +102,7 @@ html { scroll-padding-top: clamp(96px, 12vh, 132px); }
    forbids, and referenced two never-defined custom properties
    (--duration-foil, --glow-foil).
    Fix: paint the emphasis word with the canonical solid gold text colour for
-   dark canvases (#EAD9AE, gold-200 — the AA-compliant on-navy value in
+   dark canvases (#E3CF9F, gold-200 — the AA-compliant on-navy value in
    BRAND.md). Deterministic on every engine, no compositing dependency, no
    infinite animation, no invisible words. The gesture stays: italic
    Cormorant in gold.
@@ -115,8 +115,8 @@ h1 em > .w > span, h2 em > .w > span, h3 em > .w > span,
   background-image: none !important;
   -webkit-background-clip: border-box !important;
           background-clip: border-box !important;
-  color: var(--gold-200, #EAD9AE) !important;
-  -webkit-text-fill-color: var(--gold-200, #EAD9AE) !important;
+  color: var(--gold-200, #E3CF9F) !important;
+  -webkit-text-fill-color: var(--gold-200, #E3CF9F) !important;
   animation: none !important;
   filter: none !important;
   will-change: auto !important;
@@ -128,7 +128,7 @@ h1 em, h2 em, h3 em, .headline em { font-style: italic; }
    FIX 4 · PRIMARY CTAs WERE ROYAL BLUE
    Symptom: "Continue ↓", "View active listings ↓", "Walk through the six
    steps ↓", "Open the dashboard ↓", "Email Patrick →" all rendered as a
-   saturated web-app blue (#2563FF) with a blue glow — the single most
+   saturated web-app blue (#8FA8D6) with a blue glow — the single most
    off-brand element on the site, and the first thing the eye lands on.
    Cause: brand-dark.css v3.3 styled `.btn` with --btn-blue. Royal blue does
    not exist in the canonical palette (BRAND.md defines one gold ramp on a
@@ -136,47 +136,43 @@ h1 em, h2 em, h3 em, .headline em { font-style: italic; }
    Fix: brushed gold fill, navy ink, gold edge. Static gradient — a single
    pass, never animated, per the brand spec.
    ─────────────────────────────────────────────────────────────────────────── */
+/* Heritage (2026-12): the brushed-gold fill is retired. Solid buttons are
+   ivory ink on the navy ground; the secondary button is a gilt hairline. */
 .btn {
-  background: linear-gradient(100deg, #8C6B3F 0%, #C2A265 38%, #D9BE85 50%, #C2A265 62%, #8C6B3F 100%) !important;
-  border: 1px solid rgba(234, 217, 174, 0.55) !important;
-  color: #0B1730 !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.04em !important;
+  background: #F3EDE2 !important;
+  border: 1px solid #F3EDE2 !important;
+  border-radius: 0 !important;
+  color: #0B1626 !important;
+  font-family: Jost, "Helvetica Neue", Arial, sans-serif !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.24em !important;
+  text-transform: uppercase;
+  font-size: 11.5px !important;
   text-shadow: none !important;
-  box-shadow:
-    0 6px 18px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+  box-shadow: none !important;
 }
 .btn:hover {
-  background: linear-gradient(100deg, #9A7746 0%, #CDAE71 38%, #EAD9AE 50%, #CDAE71 62%, #9A7746 100%) !important;
-  border-color: #EAD9AE !important;
-  color: #0B1730 !important;
-  transform: translateY(-2px);
-  box-shadow:
-    0 12px 26px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+  background: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  color: #0B1626 !important;
+  transform: none;
+  box-shadow: none !important;
 }
-.btn:active {
-  transform: translateY(0);
-  background: linear-gradient(100deg, #7A5F33 0%, #B8975C 50%, #7A5F33 100%) !important;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.38) !important;
-}
+.btn:active { transform: none; background: #E9E2D4 !important; box-shadow: none !important; }
 .btn:focus-visible {
-  outline: 2px solid #EAD9AE !important;
+  outline: 1px solid #E3CF9F !important;
   outline-offset: 3px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34) !important;
+  box-shadow: none !important;
 }
-/* Secondary CTA sits beside the gold fill — keep it a gold hairline on navy
-   so the pair reads as one family rather than two competing accents. */
 .btn-outline {
-  background: rgba(194, 162, 101, 0.06) !important;
+  background: transparent !important;
   border: 1px solid rgba(194, 162, 101, 0.55) !important;
-  color: var(--gold-200, #EAD9AE) !important;
+  color: #F3EDE2 !important;
 }
 .btn-outline:hover {
-  background: rgba(194, 162, 101, 0.13) !important;
-  border-color: #EAD9AE !important;
-  color: #FFFFFF !important;
+  background: rgba(243, 237, 226, 0.06) !important;
+  border-color: #E3CF9F !important;
+  color: #F3EDE2 !important;
 }
 
 
@@ -274,7 +270,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 }
 .fade-up, .pinch-in { opacity: 1; transform: none; }
 :where(a, button, [role="button"], input, select, textarea):focus-visible {
-  outline: 2px solid #EAD9AE;
+  outline: 2px solid #E3CF9F;
   outline-offset: 3px;
 }
 
@@ -284,4 +280,65 @@ body::after {
   content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .055;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+
+
+/* ───────────────────────────────────────────────────────────────────────────
+   HERITAGE PASS (2026-12) · Brand v2 retires foil, glows and looping motion.
+   Gold is a flat hairline or the one italic word in the page's h1; figures
+   are ivory Cormorant; nothing loops.
+   ─────────────────────────────────────────────────────────────────────────── */
+h2 em, h3 em, .headline em, .headline em > .w, .headline em > .w > span, .headline em > .w span,
+h2 em > .w > span, h3 em > .w > span {
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+h1 em, h1.headline em, h1.headline em > .w, h1.headline em > .w > span, h1.headline em > .w span, h1 em > .w > span {
+  color: #E3CF9F !important;
+  -webkit-text-fill-color: #E3CF9F !important;
+}
+.gold-rule, .scroll-cue .arrow, .card::after, .lock-card::after {
+  background: rgba(194, 162, 101, 0.55) !important;
+  background-size: auto !important;
+  animation: none !important;
+}
+.kpi.pop, .kpi.pop .v {
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+          background-clip: border-box !important;
+  color: #F3EDE2 !important;
+  -webkit-text-fill-color: #F3EDE2 !important;
+  animation: none !important;
+  filter: none !important;
+}
+.live-dot { background: #E3CF9F !important; box-shadow: none !important; animation: none !important; }
+.card, .lock-card, .kpi, .tile, .panel { border-radius: 0 !important; }
+
+.ch-head .num {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-weight: 400 !important;
+  font-size: 44px !important;
+  color: #F3EDE2 !important;
+  -webkit-text-stroke: 0 !important;
+  opacity: 1 !important;
+  font-variant-numeric: lining-nums;
+}
+.ch-head .meta { border-left-color: rgba(194, 162, 101, 0.55) !important; }
+.hashmark { display: none !important; }
+
+/* Heritage signal tokens (2026-12-05): the legacy stacks used a periwinkle
+   "indigo" for live dots, links, focus rings and KPI deltas. Brand v2 keeps
+   those signals in its own primaries: champagne for live and up, ivory for links. */
+:root {
+  --indigo-base: #E3CF9F;
+  --indigo-soft: #E3CF9F;
+  --royal-base: #C2A265;
+  --royal-lit: #E3CF9F;
+  --signal: #E3CF9F;
+  --signal-deep: #C2A265;
+  --status-live: #E3CF9F;
+  --status-pending: #A07E45;
+  --fg-link: #F3EDE2;
+  --fg-signal: #E3CF9F;
+  --glow-indigo: 0 0 0 3px rgba(194, 162, 101, 0.28);
 }

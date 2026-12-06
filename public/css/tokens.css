@@ -6,8 +6,8 @@
 :root {
 
   /* ── COLOR: Backgrounds ── */
-  --bg-0: #06080f;          /* Page background */
-  --bg-1: #0c1021;          /* Elevated surface */
+  --bg-0: #0B1626;          /* Page background */
+  --bg-1: #0B1626;          /* Elevated surface */
   --bg-2: #131a30;          /* Card / panel */
   --bg-3: #1a2340;          /* Active surface */
 
@@ -16,39 +16,39 @@
   --border-2: #2a3e6a;
 
   /* ── COLOR: Brand ── */
-  --gold: #c9a96e;
-  --gold-light: #e0c992;
-  --accent: #4f8fff;
-  --accent-dim: rgba(79, 143, 255, 0.12);
+  --gold: #C2A265;
+  --gold-light: #E3CF9F;
+  --accent: #E3CF9F;
+  --accent-dim: rgba(194, 162, 101, 0.12);
 
   /* ── COLOR: Semantic ── */
-  --emerald: #34d399;
-  --rose: #ff006e;
-  --amber: #fbbf24;
-  --cyan: #22d3ee;
-  --violet: #a78bfa;
+  --emerald: #E3CF9F;      /* Heritage: up = champagne */
+  --rose: #8FA0BA;         /* Heritage: down = pewter */
+  --amber: #C2A265;
+  --cyan: #C5CEDC;
+  --violet: #5F7699;
 
   /* ── COLOR: Data Visualization ── */
-  --blue: #4f8fff;
-  --orange: #fb923c;
-  --indigo: #818cf8;
-  --pink: #f472b6;
-  --teal: #2dd4bf;
+  --blue: #C5CEDC;
+  --orange: #A07E45;
+  --indigo: #8FA0BA;
+  --pink: #F7F3EA;
+  --teal: #D9BC7E;
 
   /* ── COLOR: Text ── */
-  --white: #ffffff;
+  --white: #F3EDE2;
   --text-1: #e8e0d4;        /* Primary body */
-  --text-2: #b0b8d1;        /* Secondary */
-  --text-3: #6b7a99;        /* Muted / caption */
+  --text-2: #CDD3DD;        /* Secondary */
+  --text-3: #97A3B8;        /* Muted / caption */
 
   /* ── COLOR: Glass ── */
   --glass: rgba(6, 8, 15, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(243, 237, 226, 0.06);
 
   /* ── TYPOGRAPHY: Font Stacks ── */
-  --serif: 'Playfair Display', Georgia, serif;
-  --sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
-  --mono: 'JetBrains Mono', monospace;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans: Jost, 'Helvetica Neue', Arial, sans-serif;
+  --mono: Jost, sans-serif;
 
   /* ── TYPOGRAPHY: Scale (1.250 ratio — Major Third) ── */
   --text-xs:   0.64rem;     /* 10.24px — legal, fine print */
@@ -100,8 +100,8 @@
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15);
   --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.2);
   --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.35);
-  --shadow-glow-accent: 0 8px 24px rgba(79, 143, 255, 0.25);
-  --shadow-glow-gold: 0 6px 20px rgba(201, 169, 110, 0.15);
+  --shadow-glow-accent: 0 8px 24px rgba(194, 162, 101, 0.25);
+  --shadow-glow-gold: 0 6px 20px rgba(194, 162, 101, 0.15);
 
   /* ── MOTION ── */
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);

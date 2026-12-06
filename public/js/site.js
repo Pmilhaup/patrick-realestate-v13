@@ -206,7 +206,7 @@
   }
 
   /* ── Coast: the seven villages on their real boundaries, shaded by the latest figures ── */
-  var RAMP = [[34, 58, 110], [58, 86, 142], [104, 112, 124], [150, 128, 84], [194, 162, 101], [234, 217, 174]];
+  var RAMP = [[31, 46, 70], [78, 67, 49], [122, 95, 51], [168, 136, 79], [194, 162, 101], [227, 207, 159], [247, 243, 234]];
   var ramp = function (t) {
     t = Math.max(0, Math.min(1, t)) * (RAMP.length - 1); var i = Math.min(RAMP.length - 2, Math.floor(t)), f = t - i;
     return 'rgb(' + RAMP[i].map(function (c, k) { return Math.round(c + (RAMP[i + 1][k] - c) * f); }).join(',') + ')';

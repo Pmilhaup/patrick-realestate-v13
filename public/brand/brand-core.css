@@ -8,34 +8,33 @@
    ═══════════════════════════════════════════════════════════════════ */
 
 :root {
-  /* ── THE GOLD — 14k antique, compressed value range, no #FFD700 ── */
-  --gold-100: #F2E7C9;  /* specular / rare highlight only */
-  --gold-200: #EAD9AE;  /* gold text on dark (13.7:1 on navy-0) */
-  --gold-300: #D9BE85;  /* icons, active states on dark (10.2:1) */
+  /* ── THE GOLD — 14k antique, compressed value range, no #E3CF9F ── */
+  --gold-100: #E3CF9F;  /* specular / rare highlight only */
+  --gold-200: #E3CF9F;  /* gold text on dark (13.7:1 on navy-0) */
+  --gold-300: #E3CF9F;  /* icons, active states on dark (10.2:1) */
   --gold-400: #C2A265;  /* THE brand gold — eyebrows, rules, borders (7.9:1) */
-  --gold-500: #8C6B3F;  /* borders on light; gradient shadow stop */
+  --gold-500: #C2A2658C;  /* borders on light; gradient shadow stop */
   --gold-600: #7A5F33;  /* gold TEXT on white/paper (6.0:1 AA) */
-  --gold-700: #4E3D1F;  /* deepest trough, engraved detail */
+  --gold-700: #7A5F33;  /* deepest trough, engraved detail */
 
-  /* Brushed gold — single-pass sweep only, never infinite */
-  --gold-brushed: linear-gradient(100deg,
-    #8C6B3F 0%, #C2A265 38%, #EAD9AE 50%, #C2A265 62%, #8C6B3F 100%);
-  --gold-catch-shadow: 0 1px 14px rgba(140, 107, 63, .25);
+  /* Heritage: brushed gold is retired; the token resolves to flat readable gilt */
+  --gold-brushed: linear-gradient(90deg, #E3CF9F, #E3CF9F);
+  --gold-catch-shadow: 0 0 0 transparent;
 
   /* ── NEUTRALS — one canvas, AA floor everywhere ── */
-  --void:   #04070F;
-  --navy-0: #060D1F;
-  --navy-1: #0B1730;
-  --navy-2: #122246;
-  --navy-3: #1A3060;
-  --ink-1:  #FFFFFF;
-  --ink-2:  #D6DDE8;
-  --ink-3:  #93A0B8;   /* captions ≥7:1 */
-  --ink-4:  #6C7A96;   /* dim labels ≥4.6:1 — the legibility floor */
+  --void:   #0B1626;
+  --navy-0: #0B1626;
+  --navy-1: #13273F;
+  --navy-2: #1A3150;
+  --navy-3: #1A3150;
+  --ink-1:  #F3EDE2;
+  --ink-2:  #CDD3DD;
+  --ink-3:  #97A3B8;   /* captions ≥7:1 */
+  --ink-4:  #97A3B8;   /* dim labels ≥4.6:1 — the legibility floor */
 
   /* ── SIGNAL (links, live) — AA-compliant ── */
-  --signal:      #8B8BFA;
-  --signal-deep: #2F6BFF;
+  --signal:      #8FA8D6;
+  --signal-deep: #8FA8D6;
 
   /* ── MOTION — the only timing vocabulary ── */
   --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
@@ -54,7 +53,7 @@
   --gold-base:   var(--gold-500);
   --gold-mid:    var(--gold-400);
   --gold-lit:    var(--gold-200);
-  --gold-bright: var(--gold-300);   /* was #FFD700 — retired */
+  --gold-bright: var(--gold-300);   /* was #E3CF9F — retired */
   --gold-pale:   var(--gold-100);
   --gold-gradient: var(--gold-brushed);
   --glow-gold:        var(--gold-catch-shadow);

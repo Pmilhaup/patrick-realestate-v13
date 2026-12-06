@@ -6,29 +6,29 @@
 <title>1330 W. Whitmore Court — The Setting</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/brand/fonts.css">
 <style>
   :root{
-    --ink:#0c1320; --gold:#C9A96E; --gold-lit:#E7CF9B; --cream:#F4EEE2;
-    --nature:#4E8C5A; --town:#C9A96E; --rec:#3E7CA8; --civic:#8A7BB0;
-    --mono:'JetBrains Mono',monospace; --serif:'EB Garamond',Garamond,serif; --sans:'Inter',Arial,sans-serif;
+    --ink:#0B1626; --gold:#C2A265; --gold-lit:#E7CF9B; --cream:#F4EEE2;
+    --nature:#4E8C5A; --town:#C2A265; --rec:#5FB4C1; --civic:#8FA8D6;
+    --mono:Jost,sans-serif; --serif:'Cormorant Garamond',Garamond,serif; --sans:Jost,Arial,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{background:var(--ink);font-family:var(--sans);overflow:hidden}
   #map{position:absolute;inset:0}
   .panel{position:absolute;top:16px;left:16px;z-index:5;max-width:300px;
-    background:rgba(12,19,32,.86);backdrop-filter:blur(12px);border:1px solid rgba(201,169,110,.28);
+    background:rgba(12,19,32,.86);backdrop-filter:blur(12px);border:1px solid rgba(194,162,101,.28);
     border-radius:10px;padding:16px 18px;box-shadow:0 16px 44px rgba(0,0,0,.5)}
   .panel .eye{font:600 10px/1 var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
   .panel h1{font-family:var(--serif);font-size:23px;color:var(--cream);line-height:1.1;font-weight:500}
   .panel p{font-size:12px;line-height:1.5;color:#aeb8c6;margin-top:8px}
   .legend{position:absolute;bottom:18px;left:16px;z-index:5;background:rgba(12,19,32,.86);backdrop-filter:blur(12px);
-    border:1px solid rgba(201,169,110,.22);border-radius:10px;padding:13px 15px}
+    border:1px solid rgba(194,162,101,.22);border-radius:10px;padding:13px 15px}
   .legend .lt{font:600 9px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#8593a3;margin-bottom:9px}
   .legend .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:11.5px;color:#cdd5e0}
   .dot{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
-  .maplibregl-popup-content{background:#0c1320;border:1px solid var(--gold);border-radius:9px;padding:0;overflow:hidden;font-family:var(--sans);box-shadow:0 16px 40px rgba(0,0,0,.55)}
+  .maplibregl-popup-content{background:#0B1626;border:1px solid var(--gold);border-radius:9px;padding:0;overflow:hidden;font-family:var(--sans);box-shadow:0 16px 40px rgba(0,0,0,.55)}
   .maplibregl-popup-tip{border-top-color:var(--gold)!important;border-bottom-color:var(--gold)!important}
   .pop{padding:11px 14px}
   .pop .nm{font-family:var(--serif);font-size:16px;color:var(--cream);font-weight:500}
@@ -38,8 +38,8 @@
   .maplibregl-ctrl-attrib a{color:#7c899a!important}
   .prop-marker{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
     background:linear-gradient(135deg,var(--gold-lit),var(--gold));border:2px solid #fff8e2;
-    box-shadow:0 0 0 6px rgba(201,169,110,.25),0 4px 14px rgba(0,0,0,.5);cursor:pointer}
-  .poi{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.85);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+    box-shadow:0 0 0 6px rgba(194,162,101,.25),0 4px 14px rgba(0,0,0,.5);cursor:pointer}
+  .poi{width:15px;height:15px;border-radius:50%;border:2px solid rgba(243,237,226,.85);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5)}
   @media(max-width:560px){.panel{max-width:calc(100vw - 32px)}}
 </style>
 </head>
@@ -52,11 +52,11 @@
 </div>
 <div class="legend">
   <div class="lt" style="color:#8593a3">Nearby</div>
-  <div class="row"><span class="dot" style="background:#C9A96E;color:#C9A96E"></span>The Property</div>
+  <div class="row"><span class="dot" style="background:#C2A265;color:#C2A265"></span>The Property</div>
   <div class="row"><span class="dot" style="background:#4E8C5A;color:#4E8C5A"></span>Open Lands &amp; Preserve</div>
-  <div class="row"><span class="dot" style="background:#C9A96E;color:#C9A96E"></span>Town &amp; Train</div>
-  <div class="row"><span class="dot" style="background:#3E7CA8;color:#3E7CA8"></span>Recreation &amp; Lakefront</div>
-  <div class="row"><span class="dot" style="background:#8A7BB0;color:#8A7BB0"></span>Schools &amp; Civic</div>
+  <div class="row"><span class="dot" style="background:#C2A265;color:#C2A265"></span>Town &amp; Train</div>
+  <div class="row"><span class="dot" style="background:#5FB4C1;color:#5FB4C1"></span>Recreation &amp; Lakefront</div>
+  <div class="row"><span class="dot" style="background:#8FA8D6;color:#8FA8D6"></span>Schools &amp; Civic</div>
 </div>
 
 <script>
@@ -73,7 +73,7 @@ const POIS = [
   { c:[-87.84223,42.26282], cat:'civic',  nm:'Lake Forest High School', ds:'~2 mi · Dist. 115', nt:'Top-rated public high school serving Lake Forest and Lake Bluff.' },
   { c:[-87.86426,42.25786], cat:'civic',  nm:'NM Lake Forest Hospital', ds:'~0.8 mi', nt:'Northwestern Medicine’s award-winning Lake Forest hospital.' },
 ];
-const COLOR = { nature:'#4E8C5A', town:'#C9A96E', rec:'#3E7CA8', civic:'#8A7BB0' };
+const COLOR = { nature:'#4E8C5A', town:'#C2A265', rec:'#5FB4C1', civic:'#8FA8D6' };
 
 const map = new maplibregl.Map({
   container:'map',

@@ -97,7 +97,7 @@
     if (corridor.target && corridor.mix < 1) corridor.mix = Math.min(1, corridor.mix + 0.012);
     // ground
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#050C18'); g.addColorStop(0.5, '#071327'); g.addColorStop(1, '#050C18');
+    g.addColorStop(0, '#0B1626'); g.addColorStop(0.5, '#071327'); g.addColorStop(1, '#0B1626');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     var drift = -t * 6 - sc * W * 0.25;                  // slow leftward glide + scroll scrubs time
     var yPar = -sc * H * 0.12;                            // gentle parallax on scroll

@@ -19,9 +19,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://patrick.realestate/"}, {"@type": "ListItem", "position": 2, "name": "Signals", "item": "https://patrick.realestate/intelligence-signals"}]}</script>
 <title>Signals — North Shore Market Intelligence · Patrick Milhaupt</title>
 <meta name="description" content="Live North Shore luxury housing signals — supply & demand, market momentum, and price-per-square-foot by village. Reconciled MLS + Infosparks data, rendered bespoke." />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/brand/fonts.css">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/core.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -230,7 +228,7 @@ function renderVillageSwarm(){
     rMin:8, rMax:26, colorDomain:[0.05,0.4],
     xLabel:'← seller’s market   ·   months of supply   ·   buyer’s market →',
     labelField:'village',
-    tip:d=>`<b>${d.village}</b><br>${d.months.toFixed(1)} mo supply<br><span style="color:#9FB0CC">${d3.format(',')(d.closed)} closed · ${(d.absorption*100).toFixed(0)}% absorption</span>` });
+    tip:d=>`<b>${d.village}</b><br>${d.months.toFixed(1)} mo supply<br><span style="color:#97A3B8">${d3.format(',')(d.closed)} closed · ${(d.absorption*100).toFixed(0)}% absorption</span>` });
 }
 async function renderMomentum(){
   const grid=document.getElementById('momentumGrid'); grid.innerHTML='';

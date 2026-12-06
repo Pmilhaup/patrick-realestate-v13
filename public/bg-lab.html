@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0"><title>Background Lab</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,500&family=Public+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/brand/fonts.css">
 <style>
 /* Four WebGL centrepieces behind the real hero; single committed dark theme. */
-:root{ --void:#050C18; --ink:#E9EDF5; --ink-2:#9AA8BC; --ink-3:#6B7A90; --gold:#C2A265; --gold-text:#EAD9AE; --hair:rgba(234,217,174,.14);
-  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Public Sans","Helvetica Neue",Arial,sans-serif; --mono:"JetBrains Mono",Consolas,monospace; color-scheme:dark; }
+:root{ --void:#0B1626; --ink:#E9EDF5; --ink-2:#9AA8BC; --ink-3:#6B7A90; --gold:#C2A265; --gold-text:#E3CF9F; --hair:rgba(227,207,159,.14);
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:Jost,"Helvetica Neue",Arial,sans-serif; --mono:Jost,sans-serif; color-scheme:dark; }
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--void);color:var(--ink);font-family:var(--sans);font-weight:300;overflow:hidden}
@@ -13,7 +13,7 @@ body{margin:0;background:var(--void);color:var(--ink);font-family:var(--sans);fo
 #grain{position:fixed;inset:0;pointer-events:none;opacity:.045;mix-blend-mode:overlay;z-index:1}
 .ui{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;pointer-events:none;
   padding-top:env(safe-area-inset-top,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
-.top{display:flex;justify-content:space-between;align-items:center;padding:22px 12px;border-bottom:1px solid rgba(234,217,174,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 12px;border-bottom:1px solid rgba(227,207,159,.08)}
 .lockup{display:flex;gap:14px;align-items:baseline}
 .lockup .n{font-family:var(--serif);font-size:21px}
 .lockup .f{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3)}
@@ -26,7 +26,7 @@ body{margin:0;background:var(--void);color:var(--ink);font-family:var(--sans);fo
 .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(44px,7vw,96px);line-height:1.04;margin:0;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 2px 30px rgba(5,12,24,.6)}
 .hero em{font-style:italic;color:var(--gold-text)}
 .hero p{max-width:50ch;color:var(--ink-2);font-size:17px;margin:26px 0 0;text-shadow:0 1px 18px rgba(5,12,24,.7)}
-.bar{pointer-events:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(234,217,174,.08);border:1px solid rgba(234,217,174,.1);margin:0 0 14px;backdrop-filter:blur(10px)}
+.bar{pointer-events:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(227,207,159,.08);border:1px solid rgba(227,207,159,.1);margin:0 0 14px;backdrop-filter:blur(10px)}
 .opt{background:rgba(5,12,24,.82);padding:14px 16px;cursor:pointer;border:0;text-align:left;color:var(--ink-2);font-family:var(--sans);transition:background .25s}
 .opt:hover{background:rgba(10,22,40,.92)}
 .opt.on{background:rgba(194,162,101,.10)}

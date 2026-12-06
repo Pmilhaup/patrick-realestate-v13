@@ -16,14 +16,14 @@
      TYPE — FAMILY STACKS  (three families, strict roles)
      ───────────────────────────────────────── */
   --font-serif: 'Cormorant Garamond', 'Garamond', 'Times New Roman', serif;
-  --font-sans:  'Public Sans', 'Inter', 'Helvetica Neue', Arial, sans-serif;
-  --font-mono:  'JetBrains Mono', 'SF Mono', Menlo, monospace;
+  --font-sans:  Jost, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:  Jost, sans-serif;
 
   /* Public role aliases — composition prefers these */
   --display-font:  var(--font-serif);  /* Cormorant — every headline */
-  --body-font:     var(--font-sans);   /* Inter — UI, body, buttons */
-  --eyebrow-font:  var(--font-sans);   /* Inter — eyebrows, labels */
-  --data-font:     var(--font-mono);   /* JetBrains — every numeral */
+  --body-font:     var(--font-sans);   /* Jost: UI, body, buttons */
+  --eyebrow-font:  var(--font-sans);   /* Jost: eyebrows, labels */
+  --data-font:     var(--font-mono);   /* Jost (figures over 13px set in Cormorant) */
 
   /* ─────────────────────────────────────────
      TYPE — WEIGHTS
@@ -38,8 +38,8 @@
 
   --display-weight:  300;   /* Cormorant 300 roman for headlines */
   --display-emph:    400;   /* Cormorant 400 italic for gold-foil */
-  --body-weight:     300;   /* Inter 300 for body */
-  --eyebrow-weight:  600;   /* Inter 600 for eyebrows */
+  --body-weight:     300;   /* Jost 300 for body */
+  --eyebrow-weight:  600;   /* Jost 600 for eyebrows */
 
   /* ─────────────────────────────────────────
      TYPE — SCALE  (1.250 Major Third)
@@ -227,7 +227,7 @@ code, kbd, samp, .mono {
   display: inline-block;
 }
 
-/* Numerals / data — JetBrains Mono, tabular */
+/* Numerals / data — Jost, tabular */
 .data-num,
 [data-role="kpi"] {
   font-family: var(--data-font);

@@ -33,35 +33,35 @@
 
   /* ─── TOKENS (mirror plotly-brand.js + tokens.css) ───────────── */
   const T = {
-    paper:'#071229', plot:'#0A1838',
-    grid:'rgba(255,255,255,0.055)', gridStrong:'rgba(255,255,255,0.09)',
-    zero:'rgba(255,255,255,0.14)', axis:'rgba(255,255,255,0.14)',
-    tick:'#9FB0CC', title:'#FFFFFF', legend:'#C8D3E4', text2:'#B0B8D1',
-    gold:'#c9a96e', goldLight:'#e0c992', accent:'#4f8fff',
-    fontSans:"'Inter','Helvetica Neue',Arial,sans-serif",
-    fontSerif:"'Playfair Display',Georgia,serif",
-    fontMono:"'JetBrains Mono','SF Mono',Menlo,monospace"
+    paper:'#0B1626', plot:'#13273F',
+    grid:'rgba(243,237,226,0.055)', gridStrong:'rgba(243,237,226,0.09)',
+    zero:'rgba(243,237,226,0.14)', axis:'rgba(243,237,226,0.14)',
+    tick:'#97A3B8', title:'#F3EDE2', legend:'#CDD3DD', text2:'#CDD3DD',
+    gold:'#C2A265', goldLight:'#E3CF9F', accent:'#C5CEDC',
+    fontSans:"Jost,'Helvetica Neue',Arial,sans-serif",
+    fontSerif:"'Cormorant Garamond',Georgia,serif",
+    fontMono:"Jost,sans-serif"
   };
   /* series palette identical to plotly-brand SERIES */
   const S = {
-    neutral:{line:'rgba(168,180,205,0.85)', fill:'rgba(120,134,173,0.26)'},
-    blue:   {line:'rgba(79,143,255,0.95)',  fill:'rgba(47,107,255,0.34)'},
-    teal:   {line:'rgba(45,212,191,0.95)',  fill:'rgba(45,212,191,0.28)'},
-    indigo: {line:'rgba(139,139,250,0.95)', fill:'rgba(74,74,246,0.26)'},
-    gold:   {line:'rgba(240,214,138,0.98)', fill:'rgba(184,134,11,0.24)'},
-    pink:   {line:'#FF2E74', fill:'rgba(255,46,116,0.12)'},
-    yellow: {line:'#FFE24D', fill:'rgba(255,226,77,0.12)'}
+    neutral:{line:'rgba(143,160,186,0.75)', fill:'rgba(95,118,153,0.22)'},
+    blue:   {line:'rgba(197,206,220,0.9)',  fill:'rgba(197,206,220,0.16)'},
+    teal:   {line:'rgba(194,162,101,0.95)', fill:'rgba(160,126,69,0.28)'},
+    indigo: {line:'rgba(143,160,186,0.9)',  fill:'rgba(95,118,153,0.26)'},
+    gold:   {line:'rgba(227,207,159,0.98)', fill:'rgba(194,162,101,0.24)'},
+    pink:   {line:'#F7F3EA', fill:'rgba(247,243,234,0.08)'},
+    yellow: {line:'#E3CF9F', fill:'rgba(227,207,159,0.10)'}
   };
-  const RAMP = ['#c9a96e','#4f8fff','#2dd4bf','#a78bfa','#fb923c','#f472b6','#818cf8','#e0c992'];
+  const RAMP = ['#C2A265','#E3CF9F','#F7F3EA','#C5CEDC','#8FA0BA','#A07E45','#6F86AA','#D9BC7E'];
 
   /* ─── shared tooltip ─────────────────────────────────────────── */
   let TIP;
   function tip(){ if(!TIP){ TIP=d3.select('body').append('div').attr('class','brandd3-tip')
       .style('position','fixed').style('pointer-events','none').style('z-index',9999)
-      .style('opacity',0).style('background','rgba(7,18,41,0.96)')
-      .style('border','1px solid rgba(240,214,138,0.30)').style('border-radius','8px')
+      .style('opacity',0).style('background','rgba(11,22,38,0.96)')
+      .style('border','1px solid rgba(227,207,159,0.30)').style('border-radius','8px')
       .style('padding','9px 11px').style('font-family',T.fontSans).style('font-size','12px')
-      .style('color','#fff').style('box-shadow','0 10px 34px rgba(0,0,0,0.55)').style('max-width','240px')
+      .style('color','#F3EDE2').style('box-shadow','0 10px 34px rgba(0,0,0,0.55)').style('max-width','240px')
       .style('transition','opacity .12s'); } return TIP; }
   function tipShow(html,ev){ tip().html(html).style('opacity',1); tipMove(ev); }
   function tipMove(ev){ tip().style('left',(ev.clientX+14)+'px').style('top',(ev.clientY+14)+'px'); }
@@ -256,9 +256,9 @@
     const svg=mount(el,W,H); if(!svg) return;
     const a=d3.scaleLinear().domain([min,max]).range([-Math.PI/2,Math.PI/2]).clamp(true);
     const arc=d3.arc().innerRadius(R-13).outerRadius(R).startAngle(-Math.PI/2);
-    svg.append('path').attr('transform',`translate(${cx},${cy})`).attr('d',arc.endAngle(Math.PI/2)).attr('fill','rgba(255,255,255,0.06)');
+    svg.append('path').attr('transform',`translate(${cx},${cy})`).attr('d',arc.endAngle(Math.PI/2)).attr('fill','rgba(243,237,226,0.06)');
     const val = value==null?min:Math.max(min,Math.min(max,value));
-    const col = val>0 ? '#34d399' : val<0 ? '#ff4d6d' : T.tick;
+    const col = val>0 ? '#E3CF9F' : val<0 ? '#8FA0BA' : T.tick;
     const fg=svg.append('path').attr('transform',`translate(${cx},${cy})`).attr('fill',col).attr('opacity',.9);
     fg.transition().duration(900).ease(d3.easeCubicOut).attrTween('d',()=>{ const i=d3.interpolate(-Math.PI/2,a(val)); return t=>arc.endAngle(i(t))(); });
     svg.append('text').attr('x',cx).attr('y',cy-6).attr('text-anchor','middle').attr('fill',col).style('font-family',T.fontMono).style('font-size','26px').style('font-weight','700')
@@ -275,13 +275,13 @@
     const x=d3.scaleLinear().domain([0,v.length-1]).range([pad,W-pad]);
     const dom=opts.bipolar?[-100,100]:d3.extent(v); const pd=(dom[1]-dom[0])*0.1||1;
     const y=d3.scaleLinear().domain([dom[0]-pd,dom[1]+pd]).range([H-pad,pad]);
-    if(opts.bipolar) svg.append('line').attr('x1',0).attr('x2',W).attr('y1',y(0)).attr('y2',y(0)).attr('stroke','rgba(255,255,255,0.08)');
+    if(opts.bipolar) svg.append('line').attr('x1',0).attr('x2',W).attr('y1',y(0)).attr('y2',y(0)).attr('stroke','rgba(243,237,226,0.08)');
     const area=d3.area().x((d,i)=>x(i)).y0(y(opts.bipolar?0:dom[0]-pd)).y1(d=>y(d)).curve(d3.curveMonotoneX);
     const ln=d3.line().x((d,i)=>x(i)).y(d=>y(d)).curve(d3.curveMonotoneX);
     const grad='sg'+Math.random().toString(36).slice(2);
     const lg=svg.append('defs').append('linearGradient').attr('id',grad).attr('x1',0).attr('x2',0).attr('y1',0).attr('y2',1);
-    lg.append('stop').attr('offset','0%').attr('stop-color','rgba(201,169,110,0.34)');
-    lg.append('stop').attr('offset','100%').attr('stop-color','rgba(201,169,110,0)');
+    lg.append('stop').attr('offset','0%').attr('stop-color','rgba(194,162,101,0.34)');
+    lg.append('stop').attr('offset','100%').attr('stop-color','rgba(194,162,101,0)');
     svg.append('path').datum(v).attr('d',area).attr('fill',`url(#${grad})`);
     svg.append('path').datum(v).attr('d',ln).attr('fill','none').attr('stroke',T.goldLight).attr('stroke-width',1.5);
     return svg;
@@ -330,12 +330,12 @@
   if (typeof d3 === 'undefined') { console.error('marketBlend requires d3 v7'); return; }
   const B = (window.BrandD3 = window.BrandD3 || {});
   const T = B.T || {
-    paper:'#071229', plot:'#0A1838', grid:'rgba(255,255,255,0.055)', axis:'rgba(255,255,255,0.14)',
-    tick:'#9FB0CC', title:'#FFFFFF', legend:'#C8D3E4', text2:'#B0B8D1',
-    gold:'#c9a96e', goldLight:'#e0c992', accent:'#4f8fff',
-    fontSans:"'Inter','Helvetica Neue',Arial,sans-serif",
-    fontSerif:"'Playfair Display',Georgia,serif",
-    fontMono:"'JetBrains Mono','SF Mono',Menlo,monospace"
+    paper:'#0B1626', plot:'#13273F', grid:'rgba(243,237,226,0.055)', axis:'rgba(243,237,226,0.14)',
+    tick:'#97A3B8', title:'#F3EDE2', legend:'#CDD3DD', text2:'#CDD3DD',
+    gold:'#C2A265', goldLight:'#E3CF9F', accent:'#C5CEDC',
+    fontSans:"Jost,'Helvetica Neue',Arial,sans-serif",
+    fontSerif:"'Cormorant Garamond',Georgia,serif",
+    fontMono:"Jost,sans-serif"
   };
   const STEEL='rgba(168,180,205,0.85)', STEELdim='rgba(168,180,205,0.42)';
   const GOLD=T.goldLight, GOLDsoft='rgba(224,201,146,0.08)', SEAM='rgba(224,201,146,0.34)';
@@ -377,11 +377,11 @@
     s.textContent=`
       .bd3mb{font-family:${T.fontSans};color:${T.legend}}
       .bd3mb .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:4px}
-      .bd3mb .nm{font-family:${T.fontSerif};font-size:19px;color:#fff;margin:0}
+      .bd3mb .nm{font-family:${T.fontSerif};font-size:19px;color:#F3EDE2;margin:0}
       .bd3mb .sub{color:${T.tick};font-size:12px;margin-top:2px;display:flex;gap:8px;align-items:center}
-      .bd3mb .vsel{background:${T.plot};color:#fff;border:1px solid ${T.axis};border-radius:8px;padding:4px 8px;font-family:${T.fontSerif};font-size:13px;cursor:pointer}
+      .bd3mb .vsel{background:${T.plot};color:#F3EDE2;border:1px solid ${T.axis};border-radius:8px;padding:4px 8px;font-family:${T.fontSerif};font-size:13px;cursor:pointer}
       .bd3mb .ro{text-align:right}
-      .bd3mb .big{font-family:${T.fontSerif};font-size:27px;color:#fff;line-height:1}
+      .bd3mb .big{font-family:${T.fontSerif};font-size:27px;color:#F3EDE2;line-height:1}
       .bd3mb .rl{font-size:11px;color:${T.tick};margin-top:4px}
       .bd3mb .pill{display:inline-flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;border:1px solid rgba(224,201,146,.42);color:${GOLD};border-radius:999px;padding:3px 9px;margin-top:7px}
       .bd3mb .pill .dot{width:6px;height:6px;border-radius:50%;background:${GOLD};animation:bd3pulse 2.4s infinite}
@@ -392,12 +392,12 @@
       .bd3mb .ctrls{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 2px}
       .bd3mb .grp{display:flex;gap:6px;flex-wrap:wrap}
       .bd3mb button.chip{background:transparent;color:${T.tick};border:1px solid ${T.axis};border-radius:999px;padding:5px 10px;font-size:11.5px;cursor:pointer;font-family:${T.fontSans}}
-      .bd3mb button.chip:hover{color:#fff}
+      .bd3mb button.chip:hover{color:#F3EDE2}
       .bd3mb .grp.m button.chip.on{color:${T.paper};background:${GOLD};border-color:${GOLD};font-weight:600}
       .bd3mb .grp.r button.chip.on{color:${GOLD};border-color:${GOLD}}
       .bd3mb .cbox{position:relative;width:100%;min-height:320px}
       .bd3mb svg{display:block;width:100%;height:auto;overflow:visible}
-      .bd3mb .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:${T.tick};font-size:13px;background:rgba(7,18,41,.55)}
+      .bd3mb .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:${T.tick};font-size:13px;background:rgba(11,22,38,.55)}
       .bd3mb .ov.err{color:#E7A0A0}
       .bd3mb .foot{color:${T.tick};opacity:.75;font-size:10.5px;margin-top:9px}
     `;
@@ -522,7 +522,7 @@
         if(anim){ halo.attr('opacity',0).transition().delay(650).duration(500).attr('opacity',1); ldot.attr('opacity',0).transition().delay(650).duration(500).attr('opacity',1); }
       }
       const bis=d3.bisector(d=>d.date).center;
-      const hair=svg.append('line').attr('y1',M.t).attr('y2',Hh-M.b).attr('stroke','rgba(255,255,255,.25)').style('opacity',0);
+      const hair=svg.append('line').attr('y1',M.t).attr('y2',Hh-M.b).attr('stroke','rgba(243,237,226,.25)').style('opacity',0);
       const dot=svg.append('circle').attr('r',4).attr('stroke',T.paper).attr('stroke-width',1.2).style('opacity',0);
       const useTip = B.tip && B.tip.show;
       svg.append('rect').attr('x',M.l).attr('y',M.t).attr('width',W-M.l-M.r).attr('height',Hh-M.b-M.t).attr('fill','transparent')
@@ -536,7 +536,7 @@
           const df=live?d3.timeFormat('%b %-d, %Y'):d3.timeFormat('%B %Y');
           const src=live?(cfg.kind==='current'?'Daily · MLS (current)':'Daily · MLS (30-day)'):'Monthly · Infosparks';
           const html=`<div style="font-family:${T.fontMono};font-size:11px;color:${T.tick};margin-bottom:3px">${df(p.date)}</div>`
-            +`<div style="font-family:${T.fontSerif};font-size:16px;color:#fff">${cfg.fmt(p.v)}</div>`
+            +`<div style="font-family:${T.fontSerif};font-size:16px;color:#F3EDE2">${cfg.fmt(p.v)}</div>`
             +`<div style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:${sc};margin-top:3px">${src}</div>`;
           if(useTip) B.tip.show(html,ev);
         })

@@ -13,31 +13,31 @@ const lds = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "item
 .contact-form {
   display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
   padding: 28px;
-  background: rgba(10,24,56,0.55);
-  border: 1px solid rgba(197,165,114,0.18);
-  border-radius: 14px;
+  background: rgba(19,39,63,0.55);
+  border: 1px solid var(--line, rgba(243,237,226,.12));
+  border-radius: 0;
   margin-top: 16px;
 }
 .contact-form .full { grid-column: 1 / -1; }
 .contact-form label {
   display: flex; flex-direction: column; gap: 6px;
   font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 1.2px;
-  text-transform: uppercase; color: var(--ink-3, #8896AD);
+  text-transform: uppercase; color: var(--ink-3, #97A3B8);
 }
 .contact-form input,
 .contact-form select,
 .contact-form textarea {
   font-family: var(--font-sans); font-size: 14px;
   padding: 12px 14px;
-  background: rgba(5,14,38,0.55);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(11,22,38,0.55);
+  border: 1px solid rgba(243,237,226,0.08);
   border-radius: 8px; color: var(--ink-1, #F0E6D2);
   transition: border-color .2s ease;
 }
 .contact-form input:focus,
 .contact-form select:focus,
 .contact-form textarea:focus {
-  outline: none; border-color: var(--gold-lit, #E0BC7E);
+  outline: none; border-color: var(--gold-lit, #E3CF9F);
 }
 .contact-form textarea { min-height: 120px; resize: vertical; }
 .contact-form .submit-row { display: flex; gap: 12px; align-items: center; }
