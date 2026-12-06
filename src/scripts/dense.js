@@ -7,8 +7,9 @@
 // real sale, but its exact position inside the cell carries no information. No address or date of a sale is used.
 
 const C = { navy0: '#0B1626', navy1: '#13273F', navy2: '#1A3150', gold: '#C2A265', pale: '#E3CF9F', ink: '#F3EDE2', ivory: '#F7F3EA', pearl: '#C5CEDC', mute: '#97A3B8', hair: 'rgba(243,237,226,.16)', grid: 'rgba(243,237,226,.07)' };
-// The book's cobalt set (#0047AB with #003A8A, #4682DA, #96B9EE), then pearl and gilt for the top of the range.
-const RAMP = ['#003A8A', '#0047AB', '#4682DA', '#96B9EE', '#C5CEDC', '#E3CF9F', '#F4E4B8'];
+// Brand chart tokens, night values: cobalt-faint #0047AB (fills only), cobalt-soft #246EE2, cobalt #6499E8, slate #C5CEDC,
+// then pale and bright gilt for the top of the range.
+const RAMP = ['#0047AB', '#246EE2', '#6499E8', '#C5CEDC', '#E3CF9F', '#F4E4B8'];
 const VILLAGES = ['Lake Bluff', 'Lake Forest', 'Highland Park', 'Glencoe', 'Winnetka', 'Kenilworth', 'Wilmette'];
 const A62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const SERIF = "'Cormorant Garamond', Georgia, serif", SANS = 'Jost, system-ui, sans-serif';
@@ -120,8 +121,8 @@ async function field(el) {
     // Dots: other villages recede; the chosen scope is drawn on top, cobalt under $1M and gilt above it.
     const sel = st.v === 'all' ? -1 : F.order.indexOf(st.v), r = L.r, lim = Math.round(dots.n * grow);
     const pass = (test, color) => { ctx.fillStyle = color; ctx.beginPath(); for (let i = 0; i < lim; i++) { if (!test(i)) continue; ctx.moveTo(dots.xs[i] + r, dots.ys[i]); ctx.arc(dots.xs[i], dots.ys[i], r, 0, 6.2832); } ctx.fill(); };
-    if (sel >= 0) pass((i) => dots.vi[i] !== sel, 'rgba(70,130,218,0.16)');
-    pass((i) => (sel < 0 || dots.vi[i] === sel) && !dots.hi[i], 'rgba(70,130,218,0.82)');
+    if (sel >= 0) pass((i) => dots.vi[i] !== sel, 'rgba(36,110,226,0.2)');
+    pass((i) => (sel < 0 || dots.vi[i] === sel) && !dots.hi[i], 'rgba(100,153,232,0.85)');
     pass((i) => (sel < 0 || dots.vi[i] === sel) && dots.hi[i], 'rgba(227,207,159,0.88)');
     // The gilt line: one million dollars, the boundary the story is about.
     const y = L.y(Z);

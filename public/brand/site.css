@@ -1350,7 +1350,7 @@ body.is-legacy .doc-link a { color: var(--gold-200); text-decoration: underline;
 .atlas-map .maplibregl-canvas:focus-visible { outline: 1px solid var(--gilt-text); outline-offset: -2px; }
 .atlas-legend { display: grid; grid-template-columns: auto; gap: 8px; max-width: 560px; }
 .atlas-legend:empty { display: none; }
-.atlas-legend .ramp { display: grid; grid-template-columns: repeat(7, 1fr); height: 8px; }
+.atlas-legend .ramp { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 8px; }
 .atlas-legend .ramp i { display: block; }
 .atlas-legend .ticks { position: relative; height: 16px; font: 400 13.5px/1 var(--serif); color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
 .atlas-legend .ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
@@ -1427,7 +1427,7 @@ body.is-legacy .doc-link a { color: var(--gold-200); text-decoration: underline;
 .hs-row.is-story::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: var(--gilt); box-shadow: 0 0 8px rgba(194, 162, 101, .6); }
 .hs-row.is-story .hs-ch { color: var(--gilt-text); }
 .hs-key { display: grid; gap: 7px; max-width: 520px; margin-top: 18px; }
-.hs-key .ramp { display: grid; grid-template-columns: repeat(7, 1fr); height: 8px; }
+.hs-key .ramp { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 8px; }
 .hs-key .ramp i { display: block; }
 .hs-key .ticks { display: flex; justify-content: space-between; font: 400 13px/1 var(--serif); color: var(--ink-3); font-variant-numeric: lining-nums; }
 @media (max-width: 600px) {

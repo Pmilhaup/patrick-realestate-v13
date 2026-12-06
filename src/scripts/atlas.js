@@ -8,11 +8,11 @@ import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 // Brand primaries and their tints, with cobalt as the one cool hue (Patrick, 2026-12-06: cobalt, never teal).
-// The cobalt set matches the print book: #0047AB with #003A8A, #4682DA and #96B9EE at one hue.
-const C = { navy0: '#0B1626', navy1: '#13273F', navy2: '#1A3150', gold: '#C2A265', pale: '#E3CF9F', ink: '#F3EDE2', ivory: '#F7F3EA', pearl: '#C5CEDC', pewter: '#8FA0BA', mute: '#97A3B8', cobalt: '#0047AB' };
-// Sequential, rising in lightness on the night ground: the four cobalts, pearl, then pale and bright gilt for the top of the market.
+// Brand chart tokens, night values: cobalt #6499E8, cobalt-soft #246EE2, cobalt-faint #0047AB (fills only), slate #C5CEDC.
+const C = { navy0: '#0B1626', navy1: '#13273F', navy2: '#1A3150', gold: '#C2A265', pale: '#E3CF9F', ink: '#F3EDE2', ivory: '#F7F3EA', pearl: '#C5CEDC', pewter: '#8FA0BA', mute: '#97A3B8', cobalt: '#6499E8' };
+// Sequential, rising in lightness on the night ground: the three cobalts, slate, then pale and bright gilt for the top of the market.
 // (In print the top is navy on ivory; on the night site navy is the ground itself, so the top is gilt.)
-const RAMP = ['#003A8A', '#0047AB', '#4682DA', '#96B9EE', '#C5CEDC', '#E3CF9F', '#F4E4B8'];
+const RAMP = ['#0047AB', '#246EE2', '#6499E8', '#C5CEDC', '#E3CF9F', '#F4E4B8'];
 const VILLAGES = ['Lake Bluff', 'Lake Forest', 'Highland Park', 'Glencoe', 'Winnetka', 'Kenilworth', 'Wilmette'];
 const SERIF = "'Cormorant Garamond', Georgia, serif", SANS = 'Jost, system-ui, sans-serif';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -123,7 +123,7 @@ async function atlas(el) {
   const byName = Object.fromEntries(LABELS.map((l) => [l.name, l]));
   const camFor = (name) => {
     const l = byName[name];
-    if (!l || name === 'all') return { pitch: 63, bearing: VIEW };
+    if (!l || name === 'all') return { pitch: 58, bearing: VIEW };
     return { bounds: [[l.bbox[0], l.bbox[1]], [l.bbox[2], l.bbox[3]]], pitch: 60, bearing: VIEW };
   };
   const cam0 = camFor(st.focus);
@@ -139,7 +139,7 @@ async function atlas(el) {
     const c = camFor(name), w = host.clientWidth || 1200, h = host.clientHeight || 700;
     if (!c.bounds) {
       // A wide frame looks in from the lake; a squarer one (beside the village list, on phones) runs the shore up the page.
-      if (w / h >= 1.3) return { center: [-87.828, 42.160], zoom: 10.98 + Math.log2(w / 1240), pitch: c.pitch, bearing: c.bearing };
+      if (w / h >= 1.3) return { center: [-87.822, 42.162], zoom: 11.08 + Math.log2(w / 1240), pitch: c.pitch, bearing: c.bearing };
       return { center: [-87.786, 42.184], zoom: 10.3 + Math.log2(Math.min(w * 1.25, h * 0.9) / 560), pitch: 52, bearing: -26 };
     }
     const cam = map.cameraForBounds(c.bounds, { padding: 36, bearing: c.bearing, offset: [0, Math.round(h * 0.2)] });
