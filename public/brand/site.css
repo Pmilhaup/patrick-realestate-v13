@@ -1174,6 +1174,7 @@ body.is-legacy .chapter .headline { font-size: clamp(31px, 3.7vw, 54px); line-he
   .menu-links a { animation: none; opacity: 1; transform: none; }
   .motion-ctl { display: none; }
   .tn-frame img, .walk-stage img, .feature-media img, .shot img, .tile img { transition: none !important; }
+  .atlas-label.is-core span { transition: none; }
 }
 
 /* Legacy chapters: the older style sheets set the dimmest text below the
@@ -1362,7 +1363,8 @@ body.is-legacy .doc-link a { color: var(--gold-200); text-decoration: underline;
 .atlas-table table { margin-top: 10px; max-width: 640px; }
 .atlas-label { pointer-events: none; white-space: nowrap; text-align: center; }
 .atlas-label.is-core { pointer-events: auto; cursor: pointer; font: 500 clamp(15px, 1.3vw, 19px)/1 var(--serif); color: var(--ink); letter-spacing: .01em;
-  text-shadow: 0 0 6px #0B1626, 0 0 14px #0B1626, 0 1px 2px #0B1626; padding: 4px 6px; }
+  text-shadow: 0 0 1px #0B1626, 0 0 3px #0B1626, 0 0 6px #0B1626, 0 0 12px #0B1626, 0 0 22px rgba(11, 22, 38, .85); padding: 4px 6px; }
+.atlas-label.is-core span { display: inline-block; transition: transform .25s ease; }
 .atlas-label.is-core:hover span, .atlas-label.is-core:focus-visible span { color: var(--gilt-text); }
 .atlas-label.is-core.is-on span { font-style: italic; color: var(--gilt-text); }
 .atlas-label.is-other { font: 500 9px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: rgba(151, 163, 184, .62); text-shadow: 0 0 6px #0B1626; }
@@ -1384,6 +1386,7 @@ body.is-legacy .doc-link a { color: var(--gold-200); text-decoration: underline;
 .atlas .maplibregl-ctrl-group button { width: 34px; height: 34px; }
 .atlas .maplibregl-ctrl-group button + button { border-top: 1px solid var(--hair); }
 .atlas .maplibregl-ctrl-icon { filter: invert(1) brightness(.85); }
+.atlas .maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon { filter: none; background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29'%3E%3Cpath fill='%23E3CF9F' d='m10.5 14 4-8 4 8z'/%3E%3Cpath fill='%235B6B84' d='m10.5 16 4 8 4-8z'/%3E%3C/svg%3E"); }
 .atlas .maplibregl-ctrl-attrib { background: rgba(11, 22, 38, .75); color: var(--ink-4); font: 400 10px/1.4 var(--sans); }
 .atlas .maplibregl-ctrl-attrib a { color: var(--ink-3); }
 .atlas .maplibregl-ctrl-attrib-button { filter: invert(1); }

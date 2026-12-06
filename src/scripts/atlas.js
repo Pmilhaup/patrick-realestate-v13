@@ -140,14 +140,14 @@ async function atlas(el) {
     if (!c.bounds) {
       // A wide frame looks in from the lake; a squarer one (beside the village list, on phones) runs the shore up the page.
       if (w / h >= 1.3) return { center: [-87.822, 42.162], zoom: 11.08 + Math.log2(w / 1240), pitch: c.pitch, bearing: c.bearing };
-      return { center: [-87.786, 42.184], zoom: 10.3 + Math.log2(Math.min(w * 1.25, h * 0.9) / 560), pitch: 52, bearing: -26 };
+      return { center: [-87.786, 42.184], zoom: 10.3 + Math.log2(Math.min(w * 1.55, h * 0.9) / 560), pitch: 52, bearing: -26 };
     }
     const cam = map.cameraForBounds(c.bounds, { padding: 36, bearing: c.bearing, offset: [0, Math.round(h * 0.2)] });
     return cam ? { ...cam, pitch: c.pitch, bearing: c.bearing } : null;
   };
   { const c = fit(st.focus); if (c) map.jumpTo(c); }
   map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · <a href="https://overturemaps.org">Overture Maps</a> · Sales: MLS, aggregated' }), 'bottom-right');
-  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true, showZoom: true, showCompass: true }), 'top-right');
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: false, showZoom: true, showCompass: true }), 'top-right');
   host.querySelector('.atlas-wait')?.remove();
 
   // Picker
@@ -172,7 +172,7 @@ async function atlas(el) {
     row('Since 2019', METRICS.change.fmt(p.change), st.metric === 'change') + row('Homes sold', METRICS.sales.fmt(p.sales), st.metric === 'sales') +
     '<div class="n">One hexagon, 300 m across. Blank where too few sales to publish.</div>';
 
-  let enc, grow = reduce ? 1 : 0, hovered = null, storyMarker = null;
+  let enc, grow = reduce ? 1 : 0, hovered = null, storyMarker = null, layout = () => {};
   const labels = [];
 
   map.on('load', () => {
@@ -190,7 +190,40 @@ async function atlas(el) {
         const go = () => pick(l.name); e.addEventListener('click', go); e.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }); }
       labels.push({ l, m: new maplibregl.Marker({ element: e, anchor: 'center' }).setLngLat([l.lon, l.lat]).addTo(map) });
     });
-    new maplibregl.Marker({ element: labelEl('is-water', 'Lake Michigan'), anchor: 'center' }).setLngLat([-87.70, 42.20]).addTo(map);
+    const water = new maplibregl.Marker({ element: labelEl('is-water', 'Lake Michigan'), anchor: 'center' }).setLngLat([-87.70, 42.20]).addTo(map);
+    // Names never collide or get cut by the frame: a village name steps down or up a line to clear the one
+    // before it; a neighbour's name that would collide or be clipped is hidden, and on a narrow frame they all are.
+    const sizes = labels.map(({ m }) => [m.getElement().offsetWidth / 2 + 4, m.getElement().offsetHeight / 2 + 1]);
+    const edges = layout = () => {
+      const w = host.clientWidth, h = host.clientHeight, narrow = w < 560, placed = [];
+      const hits = (r) => placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+      // The story plate is placed first, so names step around it rather than under it.
+      const plate = storyMarker && storyMarker.getElement().querySelector('span');
+      if (plate) { const q = map.project(storyMarker.getLngLat()), b = q.y - 122; placed.push([q.x - 1, b - plate.offsetHeight, q.x - 1 + plate.offsetWidth, b]); }
+      labels.forEach(({ l, m }, i) => {
+        const e = m.getElement(), [hw, hh] = sizes[i], p = map.project([l.lon, l.lat]);
+        const box = (dx, dy) => [p.x - hw + dx, p.y - hh + dy, p.x + hw + dx, p.y + hh + dy];
+        const out = (r) => r[0] < 0 || r[2] > w || r[1] < 0 || r[3] > h;
+        if (l.core === 1) {
+          // Try a line down or up; failing that, slide left of whatever is in the way (the plate hangs to the right).
+          let mv = [0, 0];
+          for (const dy of [0, 2 * hh, -2 * hh, 4 * hh, -4 * hh]) {
+            const r = box(0, dy), q = placed.find((z) => r[0] < z[2] && r[2] > z[0] && r[1] < z[3] && r[3] > z[1]);
+            if (!q) { mv = [0, dy]; break; }
+            const dx = q[0] - r[2] - 4;
+            if (dy === 0 && dx > -2 * hw && !hits(box(dx, 0))) { mv = [dx, 0]; break; }
+          }
+          e.firstChild.style.transform = mv[0] || mv[1] ? `translate(${mv[0]}px, ${mv[1]}px)` : '';
+          const r = box(mv[0], mv[1]); e.style.visibility = out(r) ? 'hidden' : ''; if (!out(r)) placed.push(r);
+        } else {
+          const r = box(0, 0), show = !narrow && !out(r) && !hits(r);
+          e.style.visibility = show ? '' : 'hidden'; if (show) placed.push(r);
+        }
+      });
+      const we = water.getElement(), wp = map.project(water.getLngLat()), ww = we.offsetWidth / 2;
+      we.style.visibility = (wp.x - ww < 0 || wp.x + ww > w || wp.y < 0 || wp.y > h) ? 'hidden' : '';
+    };
+    map.on('move', edges); edges();
     paint(false);
     setFocus(el.dataset.mark || st.focus);
     // Columns rise once, when the map is first in view.
@@ -232,6 +265,7 @@ async function atlas(el) {
     const p = pool.reduce((a, b) => (b.properties.v > a.properties.v ? b : a)).properties;
     const s = labelEl('is-story', `<i></i><span><b>${m.fmt(p.v)}</b>${m.story}<br>${p.village}</span>`);
     storyMarker = new maplibregl.Marker({ element: s, anchor: 'center' }).setLngLat([p.lon, p.lat]).addTo(map);
+    layout();
   }
 
   function caption() {
