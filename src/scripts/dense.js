@@ -6,10 +6,10 @@
 // A dot in the field is placed inside its quarter-and-band cell by a low-discrepancy sequence: it stands for a
 // real sale, but its exact position inside the cell carries no information. No address or date of a sale is used.
 
-const C = { navy0: '#0B1626', navy1: '#13273F', navy2: '#1A3150', gold: '#C2A265', pale: '#E3CF9F', ink: '#F3EDE2', ivory: '#F7F3EA', pearl: '#C5CEDC', mute: '#97A3B8', hair: 'rgba(243,237,226,.16)', grid: 'rgba(243,237,226,.07)' };
-// Brand chart tokens, night values: cobalt-faint #0047AB (fills only), cobalt-soft #246EE2, cobalt #6499E8, slate #C5CEDC,
-// then pale and bright gilt for the top of the range.
-const RAMP = ['#0047AB', '#246EE2', '#6499E8', '#C5CEDC', '#E3CF9F', '#F4E4B8'];
+const C = { navy0: '#0B1626', navy1: '#13273F', navy2: '#1A3150', gold: '#C2A265', pale: '#E3CF9F', ink: '#F3EDE2', ivory: '#F7F3EA', slate: '#C5CEDC', mute: '#97A3B8', hair: 'rgba(243,237,226,.16)', grid: 'rgba(243,237,226,.07)' };
+// Brand chart tokens, night values (BRAND.md v2.1). Magnitude as depths of the one cobalt hue: cobalt-faint #0047AB
+// (fills only), cobalt-soft #246EE2, cobalt #6499E8, two lighter tints at the same hue (OKLCH h 258), ivory at the top.
+const RAMP = ['#0047AB', '#246EE2', '#6499E8', '#9CC0F5', '#D1E3FD', '#F7F3EA'];
 const VILLAGES = ['Lake Bluff', 'Lake Forest', 'Highland Park', 'Glencoe', 'Winnetka', 'Kenilworth', 'Wilmette'];
 const A62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const SERIF = "'Cormorant Garamond', Georgia, serif", SANS = 'Jost, system-ui, sans-serif';
@@ -118,12 +118,13 @@ async function field(el) {
       const x = L.x((yr - 2008) * 4); ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(x + 0.5, m.t); ctx.lineTo(x + 0.5, m.t + ph); ctx.stroke();
       if (w >= 700 || yr % 2 === 0) { ctx.fillStyle = C.mute; ctx.fillText(String(yr), x + L.cw * 2, m.t + ph + 9); }
     }
-    // Dots: other villages recede; the chosen scope is drawn on top, cobalt under $1M and gilt above it.
+    // Dots: other villages recede to faint context; in the chosen scope, sales under $1M are context grey and
+    // sales of $1M and over are cobalt, the side the story is about.
     const sel = st.v === 'all' ? -1 : F.order.indexOf(st.v), r = L.r, lim = Math.round(dots.n * grow);
     const pass = (test, color) => { ctx.fillStyle = color; ctx.beginPath(); for (let i = 0; i < lim; i++) { if (!test(i)) continue; ctx.moveTo(dots.xs[i] + r, dots.ys[i]); ctx.arc(dots.xs[i], dots.ys[i], r, 0, 6.2832); } ctx.fill(); };
-    if (sel >= 0) pass((i) => dots.vi[i] !== sel, 'rgba(36,110,226,0.2)');
-    pass((i) => (sel < 0 || dots.vi[i] === sel) && !dots.hi[i], 'rgba(100,153,232,0.85)');
-    pass((i) => (sel < 0 || dots.vi[i] === sel) && dots.hi[i], 'rgba(227,207,159,0.88)');
+    if (sel >= 0) pass((i) => dots.vi[i] !== sel, 'rgba(151,163,184,0.13)');
+    pass((i) => (sel < 0 || dots.vi[i] === sel) && !dots.hi[i], 'rgba(151,163,184,0.55)');
+    pass((i) => (sel < 0 || dots.vi[i] === sel) && dots.hi[i], 'rgba(100,153,232,0.95)');
     // The gilt line: one million dollars, the boundary the story is about.
     const y = L.y(Z);
     ctx.save(); ctx.shadowColor = 'rgba(194,162,101,.7)'; ctx.shadowBlur = 8; ctx.strokeStyle = C.gold; ctx.lineWidth = 1.2;
@@ -138,8 +139,8 @@ async function field(el) {
   function story() {
     const yr = shares(), early = yr(2008, 2011), late = yr(2024, 2026), whole = yr(2008, 2026);
     const where = st.v === 'all' ? 'the seven villages' : st.v;
-    cap.innerHTML = `Each dot is one single-family sale: <b>${whole.n.toLocaleString('en-US')}</b> in ${where} since January 2008, set by quarter and by price. ` +
-      `From 2008 to 2011, <b>${pct(early.s)}</b> sold for $1 million or more; since 2024, <b>${pct(late.s)}</b>. ` +
+    cap.innerHTML = `Each dot is one single-family sale: <b>${whole.n.toLocaleString('en-US')}</b> in ${where} since January 2008, set by quarter and by price; cobalt dots sold for $1 million or more, above the gilt line. ` +
+      `From 2008 to 2011, <b>${pct(early.s)}</b> sold at that level; since 2024, <b>${pct(late.s)}</b>. ` +
       `Prices are in quarter-octave bands, so a dot's place inside its band is not its exact price. Data as of <b>${day(F.asof)}</b> · Source: MLS.`;
     const rows = []; for (let y = 2008; y <= 2026; y++) { const r = yr(y, y); rows.push([y === 2026 ? '2026 to date' : String(y), r.n.toLocaleString('en-US'), r.hi.toLocaleString('en-US'), pct(r.s)]); }
     table(el, ['Year', 'Sales', '$1M and over', 'Share'], rows, `Table: sales by year, ${where}`);

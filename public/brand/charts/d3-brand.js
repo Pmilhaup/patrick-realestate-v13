@@ -43,16 +43,18 @@
     fontMono:"Jost,sans-serif"
   };
   /* series palette identical to plotly-brand SERIES */
+  /* Brand chart tokens, night (BRAND.md v2.1): cobalt #6499E8, cobalt-soft #246EE2, cobalt-faint #0047AB (fills only),
+     slate #C5CEDC, dot #97A3B8 for context; gilt for the one story line only. The tone keys are kept for callers. */
   const S = {
-    neutral:{line:'rgba(143,160,186,0.75)', fill:'rgba(95,118,153,0.22)'},
-    blue:   {line:'rgba(197,206,220,0.9)',  fill:'rgba(197,206,220,0.16)'},
-    teal:   {line:'rgba(194,162,101,0.95)', fill:'rgba(160,126,69,0.28)'},
-    indigo: {line:'rgba(143,160,186,0.9)',  fill:'rgba(95,118,153,0.26)'},
-    gold:   {line:'rgba(227,207,159,0.98)', fill:'rgba(194,162,101,0.24)'},
-    pink:   {line:'#F7F3EA', fill:'rgba(247,243,234,0.08)'},
-    yellow: {line:'#E3CF9F', fill:'rgba(227,207,159,0.10)'}
+    neutral:{line:'rgba(151,163,184,0.75)', fill:'rgba(151,163,184,0.12)'},
+    blue:   {line:'rgba(197,206,220,0.9)',  fill:'rgba(197,206,220,0.10)'},
+    teal:   {line:'rgba(100,153,232,0.95)', fill:'rgba(0,71,171,0.35)'},
+    indigo: {line:'rgba(36,110,226,0.9)',   fill:'rgba(0,71,171,0.26)'},
+    gold:   {line:'#C2A265', fill:'rgba(0,0,0,0)'},
+    pink:   {line:'#F7F3EA', fill:'rgba(247,243,234,0.06)'},
+    yellow: {line:'#C2A265', fill:'rgba(0,0,0,0)'}
   };
-  const RAMP = ['#C2A265','#E3CF9F','#F7F3EA','#C5CEDC','#8FA0BA','#A07E45','#6F86AA','#D9BC7E'];
+  const RAMP = ['#6499E8','#9CC0F5','#246EE2','#C5CEDC','#D1E3FD','#4385E5','#87909D','#81ACED'];
 
   /* ─── shared tooltip ─────────────────────────────────────────── */
   let TIP;
@@ -130,7 +132,7 @@
       else { path.attr('opacity',0).transition().duration(900).attr('opacity',1); }
     });
     // unified hover
-    const focus=g.append('line').attr('y1',0).attr('y2',ih).attr('stroke',T.gold).attr('stroke-width',1).attr('opacity',0);
+    const focus=g.append('line').attr('y1',0).attr('y2',ih).attr('stroke','rgba(243,237,226,0.35)').attr('stroke-width',1).attr('opacity',0);
     const allSeries = areas.map(([k,name,tone])=>({k,name,tone,axis:'L',data:A[k]})).concat(lines.map(([k,name,tone])=>({k,name,tone,axis:'R',data:Ln[k]})));
     g.append('rect').attr('width',iw).attr('height',ih).attr('fill','transparent')
       .on('mousemove',function(ev){ const mx=d3.pointer(ev,this)[0]; const dt=x.invert(mx); focus.attr('x1',mx).attr('x2',mx).attr('opacity',0.6);
@@ -149,7 +151,7 @@
     const xExt=opts.xDomain||d3.extent(data,d=>+d[xF]);
     const x=d3.scaleLinear().domain(xExt).range([m.l,m.l+iw]).nice();
     const r=d3.scaleSqrt().domain(d3.extent(data,d=>+d[rF])).range([opts.rMin||3.3,opts.rMax||15]);
-    const color=d3.scaleSequential(t=>d3.interpolateRgb('#3a4763',T.goldLight)(t)).domain(opts.colorDomain||xExt);
+    const color=d3.scaleSequential(t=>d3.interpolateRgb('#0047AB','#D1E3FD')(t)).domain(opts.colorDomain||xExt);
     (opts.refs||[]).forEach(rf=>{ svg.append('line').attr('x1',x(rf.at)).attr('x2',x(rf.at)).attr('y1',m.t-8).attr('y2',H-m.b).attr('stroke',rf.color||T.gold).attr('stroke-dasharray','2 3').attr('opacity',.5);
       svg.append('text').attr('x',x(rf.at)).attr('y',m.t-13).attr('text-anchor','middle').attr('fill',rf.color||T.gold).style('font-size','10.5px').style('font-family',T.fontMono).text(rf.label);});
     const sim=d3.forceSimulation(data).force('x',d3.forceX(d=>x(+d[xF])).strength(.95)).force('y',d3.forceY(midY).strength(.055)).force('collide',d3.forceCollide(d=>r(+d[rF])+1.3).iterations(3)).stop();
@@ -159,7 +161,7 @@
     if(opts.xLabel) svg.append('text').attr('x',m.l+iw/2).attr('y',H-6).attr('text-anchor','middle').attr('fill',T.tick).style('font-size','10.5px').text(opts.xLabel);
     svg.append('g').selectAll('circle').data(data).join('circle')
       .attr('cx',d=>d.x).attr('cy',d=>d.y).attr('r',0).attr('fill',d=>color(+d[xF])).attr('stroke',T.paper).attr('stroke-width',.8).attr('opacity',.92).style('cursor','pointer')
-      .on('mouseover',function(ev,d){ d3.select(this).attr('stroke',T.goldLight).attr('stroke-width',1.6); tipShow(opts.tip?opts.tip(d):`<b>${d[opts.labelField||'label']||''}</b>`,ev);})
+      .on('mouseover',function(ev,d){ d3.select(this).attr('stroke','#F3EDE2').attr('stroke-width',1.6); tipShow(opts.tip?opts.tip(d):`<b>${d[opts.labelField||'label']||''}</b>`,ev);})
       .on('mousemove',tipMove).on('mouseout',function(){ d3.select(this).attr('stroke',T.paper).attr('stroke-width',.8); tipHide();})
       .transition().duration(650).delay((d,i)=>i*4).attr('r',d=>r(+d[rF]));
     return svg;
@@ -180,7 +182,7 @@
     const maxD=d3.max(rows,r=>d3.max(r.dens,d=>d[1]));
     const step=(H-m.t-m.b)/rows.length, amp=step*2.55;
     const dS=d3.scaleLinear().domain([0,maxD]).range([0,amp]);
-    const tier=d3.scaleSequential(t=>d3.interpolateRgb(T.goldLight,'#6f5a34')(t)).domain([0,rows.length-1]);
+    const tier=d3.scaleSequential(t=>d3.interpolateRgb('#D1E3FD','#0047AB')(t)).domain([0,rows.length-1]);
     svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(opts.tickFormat||(d=>d))).call(styleAxis);
     if(opts.xLabel) svg.append('text').attr('x',m.l+iw/2).attr('y',H-4).attr('text-anchor','middle').attr('fill',T.tick).style('font-size','10.5px').text(opts.xLabel);
     rows.forEach((rw,i)=>{ const baseY=m.t+i*step+step;
@@ -229,7 +231,7 @@
     const midY=(m.t+(H-m.b))/2;
     const x=d3.scalePoint().domain(stages.map(s=>s.k)).range([m.l+34,W-m.r-34]);
     const hS=d3.scaleLinear().domain([0,stages[0].n]).range([0,H-m.t-m.b]);
-    const nodeW=13, grad=d3.scaleSequential(t=>d3.interpolateRgb('#8f7a53',T.goldLight)(t)).domain([0,stages.length-1]);
+    const nodeW=13, grad=d3.scaleSequential(t=>d3.interpolateRgb('#0047AB','#9CC0F5')(t)).domain([0,stages.length-1]);
     for(let i=0;i<stages.length-1;i++){ const a=stages[i],b=stages[i+1];
       const x0=x(a.k)+nodeW/2,x1=x(b.k)-nodeW/2,ha=hS(a.n),hb=hS(b.n);
       const lt=midY-ha/2,lb=midY+ha/2,rt=midY-hb/2,rb=midY+hb/2,cx=(x0+x1)/2;
@@ -258,10 +260,10 @@
     const arc=d3.arc().innerRadius(R-13).outerRadius(R).startAngle(-Math.PI/2);
     svg.append('path').attr('transform',`translate(${cx},${cy})`).attr('d',arc.endAngle(Math.PI/2)).attr('fill','rgba(243,237,226,0.06)');
     const val = value==null?min:Math.max(min,Math.min(max,value));
-    const col = val>0 ? '#E3CF9F' : val<0 ? '#8FA0BA' : T.tick;
+    const col = val>0 ? '#6499E8' : val<0 ? '#C5CEDC' : T.tick;
     const fg=svg.append('path').attr('transform',`translate(${cx},${cy})`).attr('fill',col).attr('opacity',.9);
     fg.transition().duration(900).ease(d3.easeCubicOut).attrTween('d',()=>{ const i=d3.interpolate(-Math.PI/2,a(val)); return t=>arc.endAngle(i(t))(); });
-    svg.append('text').attr('x',cx).attr('y',cy-6).attr('text-anchor','middle').attr('fill',col).style('font-family',T.fontMono).style('font-size','26px').style('font-weight','700')
+    svg.append('text').attr('x',cx).attr('y',cy-6).attr('text-anchor','middle').attr('fill',T.title).style('font-family',T.fontSerif).style('font-size','28px').style('font-weight','500')
       .text((value==null?'—':(value>0?'+':'')+(+value).toFixed(1)));
     if(opts.label) svg.append('text').attr('x',cx).attr('y',cy+14).attr('text-anchor','middle').attr('fill',T.tick).style('font-size','10.5px').style('letter-spacing','.12em').style('text-transform','uppercase').text(opts.label);
     return svg;
@@ -280,10 +282,10 @@
     const ln=d3.line().x((d,i)=>x(i)).y(d=>y(d)).curve(d3.curveMonotoneX);
     const grad='sg'+Math.random().toString(36).slice(2);
     const lg=svg.append('defs').append('linearGradient').attr('id',grad).attr('x1',0).attr('x2',0).attr('y1',0).attr('y2',1);
-    lg.append('stop').attr('offset','0%').attr('stop-color','rgba(194,162,101,0.34)');
-    lg.append('stop').attr('offset','100%').attr('stop-color','rgba(194,162,101,0)');
+    lg.append('stop').attr('offset','0%').attr('stop-color','rgba(0,71,171,0.45)');
+    lg.append('stop').attr('offset','100%').attr('stop-color','rgba(0,71,171,0)');
     svg.append('path').datum(v).attr('d',area).attr('fill',`url(#${grad})`);
-    svg.append('path').datum(v).attr('d',ln).attr('fill','none').attr('stroke',T.goldLight).attr('stroke-width',1.5);
+    svg.append('path').datum(v).attr('d',ln).attr('fill','none').attr('stroke','#6499E8').attr('stroke-width',1.5);
     return svg;
   }
 

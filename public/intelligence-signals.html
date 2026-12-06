@@ -51,14 +51,14 @@
   .chip{font-family:var(--sans);font-size:12.5px;color:var(--text-2);background:var(--bg-2);border:1px solid var(--border-1);
     border-radius:999px;padding:7px 15px;cursor:pointer;transition:.15s}
   .chip:hover{border-color:var(--border-2);color:var(--text-1)}
-  .chip.active{background:var(--gold);color:#141414;border-color:var(--gold);font-weight:600}
+  .chip.active{background:transparent;color:var(--text-1);border-color:var(--gold);font-weight:500}
   section.block{padding:44px 0;border-bottom:1px solid var(--border-1)}
   .block-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:8px;flex-wrap:wrap}
   .kick{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600}
   .block h2{font-family:var(--serif);font-weight:500;font-size:var(--text-xl);margin:6px 0 4px}
   .block .lead{color:var(--text-2);font-size:14px;line-height:1.55;max-width:70ch;margin:0 0 20px}
   .panel{background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--border-1);border-radius:14px;padding:20px;position:relative;overflow:hidden}
-  .panel::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold-light) 50%,var(--gold) 70%,transparent);opacity:.6}
+  .panel::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--gold);opacity:.55}
   .gauge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
   .gcard{background:var(--bg-2);border:1px solid var(--border-1);border-radius:12px;padding:16px 16px 12px}
   .gcard .g-top{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3)}

@@ -7,12 +7,12 @@
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-// Brand primaries and their tints, with cobalt as the one cool hue (Patrick, 2026-12-06: cobalt, never teal).
-// Brand chart tokens, night values: cobalt #6499E8, cobalt-soft #246EE2, cobalt-faint #0047AB (fills only), slate #C5CEDC.
-const C = { navy0: '#0B1626', navy1: '#13273F', navy2: '#1A3150', gold: '#C2A265', pale: '#E3CF9F', ink: '#F3EDE2', ivory: '#F7F3EA', pearl: '#C5CEDC', pewter: '#8FA0BA', mute: '#97A3B8', cobalt: '#6499E8' };
-// Sequential, rising in lightness on the night ground: the three cobalts, slate, then pale and bright gilt for the top of the market.
-// (In print the top is navy on ivory; on the night site navy is the ground itself, so the top is gilt.)
-const RAMP = ['#0047AB', '#246EE2', '#6499E8', '#C5CEDC', '#E3CF9F', '#F4E4B8'];
+// Brand chart tokens, night values (BRAND.md v2.1): cobalt #6499E8, cobalt-soft #246EE2, cobalt-faint #0047AB (fills only),
+// slate #C5CEDC for the contrasting side. Cobalt only, never teal (Patrick, 2026-12-06).
+const C = { navy0: '#0B1626', navy1: '#13273F', navy2: '#1A3150', gold: '#C2A265', ink: '#F3EDE2', ivory: '#F7F3EA', slate: '#C5CEDC', slateDim: '#87909D', mute: '#97A3B8', cobalt: '#6499E8' };
+// Magnitude as depths of the one cobalt hue, rising in lightness on the night ground: cobalt-faint, cobalt-soft, cobalt,
+// two lighter tints computed at the same hue (OKLCH h 258), then ivory for the very top of the market.
+const RAMP = ['#0047AB', '#246EE2', '#6499E8', '#9CC0F5', '#D1E3FD', '#F7F3EA'];
 const VILLAGES = ['Lake Bluff', 'Lake Forest', 'Highland Park', 'Glencoe', 'Winnetka', 'Kenilworth', 'Wilmette'];
 const SERIF = "'Cormorant Garamond', Georgia, serif", SANS = 'Jost, system-ui, sans-serif';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -95,17 +95,16 @@ function style(origin) {
       { id: 'others', type: 'fill', source: 'base', 'source-layer': 'places', filter: ['==', ['get', 'core'], 0], paint: { 'fill-color': '#0B1626', 'fill-opacity': 0.5 } },
       { id: 'roads-minor', type: 'line', source: 'base', 'source-layer': 'roads', filter: ['>=', ['get', 'k'], 5], layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: { 'line-color': C.ink, 'line-opacity': ['match', ['get', 'k'], 5, 0.13, 6, 0.08, 0.07], 'line-width': roadW } },
-      { id: 'rail', type: 'line', source: 'base', 'source-layer': 'rail', paint: { 'line-color': C.pewter, 'line-opacity': 0.4, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 15, 1.4], 'line-dasharray': [3, 2] } },
+      { id: 'rail', type: 'line', source: 'base', 'source-layer': 'rail', paint: { 'line-color': C.mute, 'line-opacity': 0.4, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.5, 15, 1.4], 'line-dasharray': [3, 2] } },
       { id: 'roads-major', type: 'line', source: 'base', 'source-layer': 'roads', filter: ['<=', ['get', 'k'], 4], layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: { 'line-color': C.ink, 'line-opacity': ['match', ['get', 'k'], 1, 0.34, 2, 0.3, 3, 0.24, 0.19], 'line-width': roadW } },
       { id: 'buildings', type: 'fill', source: 'base', 'source-layer': 'buildings', minzoom: 13,
         paint: { 'fill-color': '#22385A', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 13.6, 0.75, 16, 0.9], 'fill-outline-color': 'rgba(197,206,220,0.18)' } },
-      { id: 'shore', type: 'line', source: 'base', 'source-layer': 'shore', paint: { 'line-color': C.pearl, 'line-opacity': 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.7, 15, 1.6] } },
-      { id: 'bounds-other', type: 'line', source: 'base', 'source-layer': 'places', filter: ['==', ['get', 'core'], 0], paint: { 'line-color': C.pewter, 'line-opacity': 0.22, 'line-width': 0.7, 'line-dasharray': [2, 2] } },
+      { id: 'shore', type: 'line', source: 'base', 'source-layer': 'shore', paint: { 'line-color': C.ink, 'line-opacity': 0.42, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.7, 15, 1.6] } },
+      { id: 'bounds-other', type: 'line', source: 'base', 'source-layer': 'places', filter: ['==', ['get', 'core'], 0], paint: { 'line-color': C.mute, 'line-opacity': 0.22, 'line-width': 0.7, 'line-dasharray': [2, 2] } },
       { id: 'bounds', type: 'line', source: 'base', 'source-layer': 'places', filter: ['==', ['get', 'core'], 1], paint: { 'line-color': C.ink, 'line-opacity': 0.42, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 0.7, 15, 1.4] } },
       // The one gilt line: the village in focus, with a soft glow beneath it.
-      { id: 'focus-glow', type: 'line', source: 'base', 'source-layer': 'places', filter: ['==', ['get', 'name'], '__none'], paint: { 'line-color': C.gold, 'line-opacity': 0.35, 'line-width': 7, 'line-blur': 6 } },
-      { id: 'focus', type: 'line', source: 'base', 'source-layer': 'places', filter: ['==', ['get', 'name'], '__none'], paint: { 'line-color': C.gold, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.1, 15, 2] } },
+      { id: 'focus', type: 'line', source: 'base', 'source-layer': 'places', filter: ['==', ['get', 'name'], '__none'], paint: { 'line-color': C.ivory, 'line-opacity': 0.9, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.1, 15, 2] } },
     ],
   };
 }
@@ -243,20 +242,25 @@ async function atlas(el) {
     ['interpolate', ['linear'], ['zoom'], 10.5, ['*', ['get', 'h'], grow], 13, ['*', ['get', 'h'], grow * 0.42], 16, ['*', ['get', 'h'], grow * 0.16]]);
 
   function paint(animate) {
+    if (!map.getSource('hex')) return;   // picked before the map loaded: the load handler paints with st.metric
     const m = METRICS[st.metric];
     enc = encode(feats, m.key);
     map.getSource('hex').setData({ type: 'FeatureCollection', features: feats });
     const step = ['step', ['get', 'v'], RAMP[0]]; enc.breaks.forEach((b, i) => step.push(b, RAMP[i + 1]));
-    map.setPaintProperty('hex', 'fill-extrusion-color', ['case', ['boolean', ['feature-state', 'hover'], false], C.ivory, step]);
+    // A fall in price is the contrasting side: slate, not a depth of cobalt.
+    const fell = m.key === 'change' ? feats.filter((f) => f.properties.v != null && f.properties.v < 0).length : 0;
+    const fill = fell ? ['case', ['<', ['get', 'v'], 0], C.slateDim, step] : step;
+    map.setPaintProperty('hex', 'fill-extrusion-color', ['case', ['boolean', ['feature-state', 'hover'], false], '#FFFFFF', fill]);
     if (animate && !reduce) { grow = 0; rise(); } else heights();
     // Legend
     const sw = RAMP.map((c, i) => `<i style="background:${c}" title="${i === 0 ? 'under ' + m.fmt(enc.breaks[0]) : i === RAMP.length - 1 ? m.fmt(enc.breaks[i - 1]) + ' and over' : m.fmt(enc.breaks[i - 1]) + ' to ' + m.fmt(enc.breaks[i])}"></i>`).join('');
-    legend.innerHTML = `<span class="label label--quiet">${m.label} · ${m.window}</span><span class="ramp">${sw}</span>` +
+    const neg = fell ? ` · <i class="neg" style="background:${C.slateDim}"></i>${fell} fell` : '';
+    legend.innerHTML = `<span class="label label--quiet">${m.label} · ${m.window}${neg}</span><span class="ramp">${sw}</span>` +
       `<span class="ticks">${[enc.lo, ...enc.breaks, Math.max(...feats.map((f) => f.properties.v ?? -Infinity))].map((v, i) => `<span style="left:${(i / RAMP.length) * 100}%">${m.fmt(v)}</span>`).join('')}</span>`;
     story();
     caption();
   }
-  // The story mark: the tallest column in view (the shore, or the village in focus), ringed in gold, named on a hairline.
+  // The story mark: the tallest column in view (the shore, or the village in focus), ringed in gilt, named on a hairline.
   function story() {
     const m = METRICS[st.metric];
     const pool = feats.filter((f) => f.properties.v != null && (st.focus === 'all' || f.properties.village === st.focus));
@@ -288,7 +292,7 @@ async function atlas(el) {
 
   function setFocus(name) {
     const f = name && name !== 'all' ? name : '__none';
-    map.setFilter('focus', ['==', ['get', 'name'], f]); map.setFilter('focus-glow', ['==', ['get', 'name'], f]);
+    map.setFilter('focus', ['==', ['get', 'name'], f]);
     labels.forEach(({ l, m }) => m.getElement().classList.toggle('is-on', l.name === name));
     reset.setAttribute('aria-pressed', String(name === 'all'));
   }
