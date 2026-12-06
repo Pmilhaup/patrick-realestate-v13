@@ -232,7 +232,7 @@
       $$('.area-val', coast).forEach(function (t) { t.textContent = M.fmt(vals[t.getAttribute('data-for')]); });
       var lg = q('legend'); if (lg) { lg.hidden = false; $('.lo', lg).textContent = M.fmt(lo); $('.hi', lg).textContent = M.fmt(hi); $('.what', lg).textContent = M.label; }
     };
-    var show = function (name) {
+    var show = function (name, fromUser) {
       var v = V[name]; if (!v) return; current = name;
       pins.forEach(function (p) { p.setAttribute('aria-pressed', String(p.getAttribute('data-v') === name)); });
       q('name').textContent = name; q('note').textContent = v.note;
@@ -248,9 +248,10 @@
         stat.innerHTML = '<span class="n">' + money(r.med) + '</span><span class="d">Median sale · trailing 30 days · as of ' + day(data.latest) + '</span>' +
           '<span class="d">' + (r.closed || 0) + ' closed' + (r.dom != null ? ' · ' + Math.round(r.dom) + ' days on market' : '') + '</span>';
       } else stat.innerHTML = '<span class="d">Loading the latest market read…</span>';
+      if (fromUser) { var atlas = $('[data-atlas]', coast); if (atlas) atlas.dispatchEvent(new CustomEvent('atlas:focus', { detail: name })); }
     };
     pins.forEach(function (p) {
-      var pick = function () { show(p.getAttribute('data-v')); };
+      var pick = function () { show(p.getAttribute('data-v'), true); };
       p.addEventListener('click', pick);
       p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
     });
@@ -259,6 +260,7 @@
         measure = b.getAttribute('data-m'); $$('[data-m]', coast).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); }); shade();
       });
     });
+    coast.addEventListener('atlas:pick', function (e) { show(e.detail); });
     show(current);
     snapshots().then(function (d) { data = d; shade(); show(current); })
       .catch(function () { q('stat').innerHTML = '<span class="d">Live market data is unavailable right now.</span>'; });

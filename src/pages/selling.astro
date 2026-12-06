@@ -52,6 +52,12 @@ const lds = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "item
         <p class="lede">Every month since 2008, village by village. The pattern repeats: it is the first thing I look at when a seller asks when to list.</p>
       </div>
       <Viz kind="seasons" village="Lake Forest" metric="closed" height={620} label="Closed sales by month and year" />
+      <div class="sec-head" style="margin-top: clamp(48px, 8vh, 96px)">
+        <p class="label">Day by day</p>
+        <h2 class="h2">Every closing day since 2008.</h2>
+        <p class="lede">The same story at the scale of a single day: each dot is a day, sized by the homes that closed on it across the seven villages.</p>
+      </div>
+      <Viz kind="calendar" height={440} label="Closings per day in the seven villages since 2008, one dot per day" />
     </div>
   </section>
 

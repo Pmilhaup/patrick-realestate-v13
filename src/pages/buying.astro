@@ -52,6 +52,12 @@ const lds = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "item
         <p class="lede">The same figure is a different purchase in each village. Move the budget and see where it sits against two years of closed sales, and what it typically bought.</p>
       </div>
       <Viz kind="budget" budget={1500000} height={400} label="A budget against closed sales in seven villages" />
+      <div class="sec-head" style="margin-top: clamp(48px, 8vh, 96px)">
+        <p class="label">Schools</p>
+        <h2 class="h2">School areas, ranked by price.</h2>
+        <p class="lede">For many buyers the school decides the street. Here is what each elementary-school area has sold for, every year since 2008.</p>
+      </div>
+      <Viz kind="schools" label="Median sale price by elementary-school area and year since 2008" />
     </div>
   </section>
 
