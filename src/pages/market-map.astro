@@ -1,0 +1,28 @@
+---
+// The North Shore market map, full width: the Atlas with every neighbourhood hexagon (src/components/Atlas.astro).
+// Replaces the 2026 MapLibre page that drew individual sales as a heatmap; the public site now maps aggregates only.
+import Chapter from '../layouts/Chapter.astro';
+import Atlas from '../components/Atlas.astro';
+const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://patrick.realestate/' },
+  { '@type': 'ListItem', position: 2, name: 'North Shore Market Map', item: 'https://patrick.realestate/market-map' } ] };
+---
+<Chapter
+  title="North Shore Market Map · Patrick Milhaupt"
+  description="A detailed map of the seven North Shore villages, from Lake Bluff to Wilmette: neighbourhood prices, price per square foot, change since 2019 and homes sold, from MLS sales."
+  path="/market-map" current="/intelligence" page="market-map" legacy={false} jsonLd={crumbs}
+>
+  <section class="op op--map" aria-labelledby="map-title">
+    <div class="wrap">
+      <div class="op-head">
+        <p class="label">Intelligence &middot; The map</p>
+        <h1 class="display" id="map-title">Every neighbourhood on the shore, <em>measured</em>.</h1>
+        <p class="lede">Single-family sales since December 2016, gathered into hexagons 300 metres across. Taller and brighter is higher. Hover a column for its figures, choose a village by name, or switch what the columns show.</p>
+      </div>
+      <div style="margin-top: clamp(28px, 4vh, 48px)">
+        <Atlas focus="all" metric="price" height="min(82vh, 920px)" label="Map of the seven North Shore villages with neighbourhood sale figures as columns" />
+      </div>
+      <p class="op-foot"><a class="link-arrow" href="/intelligence">The full market briefing</a></p>
+    </div>
+  </section>
+</Chapter>

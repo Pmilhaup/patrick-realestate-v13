@@ -1,9 +1,9 @@
 ---
-// The North Shore from Lake Bluff to Wilmette, on the villages' real boundaries.
-// Geometry: U.S. Census Bureau cartographic boundary file, projected with D3 Geo at build time
-// (tools/build_shore.mjs → src/data/shore.json). Each village is shaded by the latest nightly figure;
-// selecting one — on the map or in the list — changes its photograph and market read.
+// The North Shore from Lake Bluff to Wilmette: the Atlas map (detailed basemap, neighbourhood columns) beside the
+// village list. Selecting a village on the map or in the list flies the map to it and changes its photograph and
+// market read (public/js/site.js). shore.json still supplies the villages in north-to-south order.
 import shore from '../data/shore.json';
+import Atlas from './Atlas.astro';
 const { start = 'Lake Forest', heading = 'h3' } = Astro.props;
 const pins = shore.villages;
 const info = {
@@ -18,38 +18,11 @@ const info = {
                      photo: '/media/listings/925-ashland-800.webp', alt: 'A brick house on Ashland Avenue in Wilmette', caption: '925 Ashland Avenue, Wilmette. Sold 2026.' },
 };
 const H = heading;
-const W = shore.width, HT = shore.height, five = shore.mile * 5;
 ---
-<div class="coast" data-coast={start}>
+<div class="coast coast--atlas" data-coast={start}>
   <script type="application/json" set:html={JSON.stringify(info)} />
-  <div class="coast-map rv">
-    <svg viewBox={`0 0 ${W} ${HT}`} role="group" aria-label="Map of the North Shore from Lake Bluff to Wilmette. Select a village.">
-      <path class="ctx" d={shore.context} />
-      <path class="lake" d={shore.lake} />
-      {pins.map((p) => (
-        <path class="area" d={p.d} data-v={p.name} role="button" tabindex="0" aria-pressed={p.name === start ? 'true' : 'false'} aria-label={p.name}><title>{p.name}</title></path>
-      ))}
-      <path class="shore" d={shore.shore} />
-      {pins.map((p) => (
-        <g class="area-tag" transform={`translate(${p.east + 12} ${p.cy})`} aria-hidden="true">
-          <line x1="-9" x2="-2" y1="-4" y2="-4" />
-          <text class="area-name" y="0">{p.name}</text>
-          <text class="area-val" y="15" data-for={p.name}></text>
-        </g>
-      ))}
-      <text class="map-note" x={W - 14} y={HT - 16} text-anchor="end">Lake Michigan</text>
-      <text class="map-note" x="14" y="24">N ↑</text>
-      <line class="scale" x1="14" x2={14 + five} y1={HT - 14} y2={HT - 14} />
-      <text class="map-note" x="14" y={HT - 22}>5 miles</text>
-    </svg>
-    <div class="coast-key">
-      <div class="picks" role="group" aria-label="Shade the map by">
-        <button type="button" class="pick" data-m="price" aria-pressed="true">Median price</button>
-        <button type="button" class="pick" data-m="dom" aria-pressed="false">Days on market</button>
-        <button type="button" class="pick" data-m="closed" aria-pressed="false">Closed sales</button>
-      </div>
-      <p class="coast-legend" data-c="legend" hidden><span class="lo"></span><i aria-hidden="true"></i><span class="hi"></span><span class="what vh"></span></p>
-    </div>
+  <div class="coast-map">
+    <Atlas focus="all" mark={start} metric="price" height="min(78vh, 720px)" table={false} label="Map of the North Shore from Lake Bluff to Wilmette with neighbourhood sale figures as columns. Select a village." />
   </div>
   <div class="coast-panel">
     <article class="coast-card rv" data-c="card" aria-live="polite">
@@ -64,6 +37,6 @@ const W = shore.width, HT = shore.height, five = shore.mile * 5;
         <li><button type="button" data-v={p.name} aria-pressed={p.name === start ? 'true' : 'false'}><span class="vn">{p.name}</span><span class="vd">{info[p.name].tag}</span></button></li>
       ))}
     </ul>
-    <p class="note rv">Boundaries: U.S. Census Bureau. Figures: MLS, trailing 30 days, updated nightly.</p>
+    <p class="note rv">Village figures: MLS, trailing 30 days, updated nightly. Map columns: MLS sales since 2016, by neighbourhood.</p>
   </div>
 </div>

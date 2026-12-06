@@ -4,7 +4,7 @@
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' cdn.plot.ly cdnjs.cloudflare.com cdn.jsdelivr.net static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' fonts.googleapis.com; font-src 'self' fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://itupjrknklzvmmqicuyc.supabase.co https://cloudflareinsights.com; frame-src 'self'; object-src 'none'; base-uri 'self'
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' cdn.plot.ly cdnjs.cloudflare.com cdn.jsdelivr.net static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' fonts.googleapis.com; font-src 'self' fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://itupjrknklzvmmqicuyc.supabase.co https://cloudflareinsights.com; frame-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'
 
 /intelligence-signals*
   X-Robots-Tag: noindex
@@ -20,3 +20,8 @@
 
 /library/*
   X-Robots-Tag: noindex
+
+# Atlas basemap: static vector tiles, served as Mapbox Vector Tiles so the CDN compresses them, cached for a week.
+/atlas/tiles/*
+  Content-Type: application/vnd.mapbox-vector-tile
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

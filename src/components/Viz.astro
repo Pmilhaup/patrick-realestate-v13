@@ -1,6 +1,6 @@
 ---
 // One interactive visualization. The chart engine (Apache ECharts) is loaded only when the figure nears the viewport.
-// kind: history | motion | seasons | record | budget | eras
+// kind: history | motion | seasons | record | budget | eras (ECharts) · field | calendar | schools (Canvas and HTML, src/scripts/dense.js)
 const { kind, village, metric, span, lock = false, height = 460, tier, budget, data, label = 'Interactive chart' } = Astro.props;
 ---
 <figure class={`viz viz--${kind} rv`} data-viz={kind} data-village={village} data-metric={metric} data-span={span} data-tier={tier} data-budget={budget} data-lock-village={lock ? '' : undefined}>
@@ -11,14 +11,21 @@ const { kind, village, metric, span, lock = false, height = 460, tier, budget, d
 </figure>
 
 <script>
-  const figures = document.querySelectorAll('[data-viz]');
-  if (figures.length) {
+  // Dense figures (field, calendar, schools) draw on Canvas or HTML without the chart engine, so they load their own small module.
+  const DENSE = ['field', 'calendar', 'schools'];
+  const all = [...document.querySelectorAll('[data-viz]')];
+  const groups = [
+    [all.filter((f) => !DENSE.includes(f.dataset.viz)), () => import('../scripts/viz.js')],
+    [all.filter((f) => DENSE.includes(f.dataset.viz)), () => import('../scripts/dense.js')],
+  ];
+  groups.forEach(([figures, mod]) => {
+    if (!figures.length) return;
     // The chart engine is large. It never loads before the page's own images have finished, so it cannot slow the first view.
-    const load = () => import('../scripts/viz.js').then((m) => m.mount(figures));
+    const load = () => mod().then((m) => m.mount(figures));
     const start = () => (document.readyState === 'complete' ? load() : addEventListener('load', load, { once: true }));
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '700px 0px' });
       figures.forEach((f) => io.observe(f));
     } else start();
-  }
+  });
 </script>

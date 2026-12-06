@@ -1,0 +1,26 @@
+---
+// The Atlas: a detailed night map of the North Shore with neighbourhood hexagons as 3D columns.
+// MapLibre and the basemap tiles load only when the map nears the viewport (src/scripts/atlas.js).
+// focus: 'all' or a village name · metric: price | ppsf | change | sales · full: fills its container (the /market-map page).
+const { focus = 'all', mark = '', metric = 'price', height = 640, full = false, table = true, label = 'Map of the North Shore with neighbourhood sale figures as columns' } = Astro.props;
+---
+<figure class={`atlas viz rv${full ? ' atlas--full' : ''}`} data-atlas data-focus={focus} data-mark={mark || undefined} data-metric={metric} data-full={full ? '' : undefined}>
+  <div class="viz-bar atlas-bar"></div>
+  <div class="atlas-map" role="region" aria-label={label} style={`--atlas-h:${typeof height === 'number' ? height + 'px' : height}`}><span class="atlas-wait label label--quiet">Loading the map</span></div>
+  <div class="atlas-legend" aria-live="polite"></div>
+  <figcaption class="note viz-cap atlas-cap"><slot /></figcaption>
+  {table && <details class="atlas-table"></details>}
+</figure>
+
+<script>
+  const maps = document.querySelectorAll('[data-atlas]');
+  if (maps.length) {
+    // The map engine is large: it never loads before the page's own images, and only as a map comes near.
+    const load = () => import('../scripts/atlas.js').then((m) => m.mount(maps));
+    const start = () => (document.readyState === 'complete' ? load() : addEventListener('load', load, { once: true }));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
+      maps.forEach((m) => io.observe(m));
+    } else start();
+  }
+</script>

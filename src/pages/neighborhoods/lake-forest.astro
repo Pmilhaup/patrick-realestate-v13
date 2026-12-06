@@ -1,6 +1,7 @@
 ---
 import Chapter from '../../layouts/Chapter.astro';
 import Viz from '../../components/Viz.astro';
+import Atlas from '../../components/Atlas.astro';
 const lds = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://patrick.realestate/"}, {"@type": "ListItem", "position": 2, "name": "Neighborhoods", "item": "https://patrick.realestate/neighborhoods"}, {"@type": "ListItem", "position": 3, "name": "Lake Forest", "item": "https://patrick.realestate/neighborhoods/lake-forest"}]}, {"@context": "https://schema.org", "@type": "Place", "name": "Lake Forest, Illinois", "url": "https://patrick.realestate/neighborhoods/lake-forest", "containedInPlace": {"@type": "Place", "name": "North Shore, Chicago, IL"}}];
 ---
 <Chapter
@@ -73,6 +74,17 @@ const lds = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "item
         <h2 class="h2" id="record-title">Lake Forest since 2008.</h2>
       </div>
       <Viz kind="history" village="Lake Forest" metric="price" span="all" lock height={460} label="Lake Forest market history since 2008" />
+      <div class="sec-head" style="margin-top: clamp(48px, 8vh, 96px)">
+        <p class="label">Every sale</p>
+        <h2 class="h2">Lake Forest sale by sale.</h2>
+      </div>
+      <Viz kind="field" village="Lake Forest" lock height={520} label="Every single-family sale in Lake Forest since 2008, one dot each, by quarter and price" />
+      <div class="sec-head" style="margin-top: clamp(48px, 8vh, 96px)">
+        <p class="label">The map</p>
+        <h2 class="h2">Lake Forest, neighbourhood by neighbourhood.</h2>
+        <p class="lede">Every part of the village with five or more sales since 2016, as a column. Switch what the columns show, or zoom out to the whole shore.</p>
+      </div>
+      <Atlas focus="Lake Forest" metric="price" height="min(74vh, 720px)" label="Map of Lake Forest with neighbourhood sale figures as columns" />
     </div>
   </section>
 

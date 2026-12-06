@@ -1,6 +1,7 @@
 ---
 import Chapter from '../../layouts/Chapter.astro';
 import Viz from '../../components/Viz.astro';
+import Atlas from '../../components/Atlas.astro';
 const lds = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://patrick.realestate/"}, {"@type": "ListItem", "position": 2, "name": "Neighborhoods", "item": "https://patrick.realestate/neighborhoods"}, {"@type": "ListItem", "position": 3, "name": "Highland Park", "item": "https://patrick.realestate/neighborhoods/highland-park"}]}, {"@context": "https://schema.org", "@type": "Place", "name": "Highland Park, Illinois", "url": "https://patrick.realestate/neighborhoods/highland-park", "containedInPlace": {"@type": "Place", "name": "North Shore, Chicago, IL"}}];
 ---
 <Chapter
@@ -65,6 +66,17 @@ const lds = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "item
         <h2 class="h2" id="record-title">Highland Park since 2008.</h2>
       </div>
       <Viz kind="history" village="Highland Park" metric="price" span="all" lock height={460} label="Highland Park market history since 2008" />
+      <div class="sec-head" style="margin-top: clamp(48px, 8vh, 96px)">
+        <p class="label">Every sale</p>
+        <h2 class="h2">Highland Park sale by sale.</h2>
+      </div>
+      <Viz kind="field" village="Highland Park" lock height={520} label="Every single-family sale in Highland Park since 2008, one dot each, by quarter and price" />
+      <div class="sec-head" style="margin-top: clamp(48px, 8vh, 96px)">
+        <p class="label">The map</p>
+        <h2 class="h2">Highland Park, neighbourhood by neighbourhood.</h2>
+        <p class="lede">Every part of the village with five or more sales since 2016, as a column. Switch what the columns show, or zoom out to the whole shore.</p>
+      </div>
+      <Atlas focus="Highland Park" metric="price" height="min(74vh, 720px)" label="Map of Highland Park with neighbourhood sale figures as columns" />
     </div>
   </section>
 

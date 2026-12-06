@@ -9,14 +9,15 @@ import { GridComponent, TooltipComponent, DataZoomComponent, MarkLineComponent, 
 import { CanvasRenderer } from 'echarts/renderers';
 echarts.use([LineChart, ScatterChart, HeatmapChart, BarChart, CustomChart, GridComponent, TooltipComponent, DataZoomComponent, MarkLineComponent, MarkAreaComponent, MarkPointComponent, VisualMapComponent, GraphicComponent, AriaComponent, CanvasRenderer]);
 
-// The brand's primaries only: navy, ivory and gold, with their own tints. No teal, no clay.
+// The brand's primaries only: navy, ivory and gold, with their own tints, and cobalt as the one cool hue
+// (Patrick, 2026-12-06; the book's set: #0047AB with #003A8A, #4682DA, #96B9EE). No teal, no clay.
 const C = { navy0: '#0B1626', navy1: '#13273F', navy2: '#1A3150', gold: '#C2A265', bright: '#D9BC7E', pale: '#E3CF9F', bronze: '#A07E45', ink: '#F3EDE2', ivory: '#F7F3EA', pearl: '#C5CEDC', pewter: '#8FA0BA', slate: '#5F7699', mute: '#97A3B8', hair: 'rgba(243,237,226,.16)', grid: 'rgba(243,237,226,.07)' };
 const SANS = "Jost, system-ui, sans-serif", MONO = "Jost, sans-serif", SERIF = "'Cormorant Garamond', Georgia, serif";
 const VILLAGES = ['Lake Bluff', 'Lake Forest', 'Highland Park', 'Glencoe', 'Winnetka', 'Kenilworth', 'Wilmette'];
-// North to south, the shore runs from bronze through gold and ivory into the navy's own pewter and slate.
-const HUE = { 'Lake Bluff': C.pale, 'Lake Forest': C.bright, 'Highland Park': '#A8884F', 'Glencoe': C.ivory, 'Winnetka': C.pearl, 'Kenilworth': C.pewter, 'Wilmette': '#6F86AA' };
-// Sequential: night navy warming through bronze and gold to ivory (heat grids, the coast map).
-const MOLTEN = ['#15253B', '#2A3245', '#4E4331', '#7A5F33', '#A8884F', '#C2A265', '#E3CF9F', '#F7F3EA'];
+// North to south, the shore runs from gold through ivory and pearl into cobalt.
+const HUE = { 'Lake Bluff': C.pale, 'Lake Forest': C.bright, 'Highland Park': '#A8884F', 'Glencoe': C.ivory, 'Winnetka': C.pearl, 'Kenilworth': '#96B9EE', 'Wilmette': '#4682DA' };
+// Sequential: night navy rising through the cobalts and pearl into gilt (heat grids), the same ramp as the Atlas map.
+const MOLTEN = ['#15253B', '#003A8A', '#0047AB', '#4682DA', '#96B9EE', '#C5CEDC', '#E3CF9F', '#F4E4B8'];
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 const glow = (hex, blur, a) => ({ shadowBlur: blur, shadowColor: rgba(hex, a == null ? 0.65 : a) });
 const sphere = (hex) => new echarts.graphic.RadialGradient(0.38, 0.32, 0.75, [{ offset: 0, color: C.ivory }, { offset: 0.45, color: hex }, { offset: 1, color: rgba(hex, 0.75) }]);

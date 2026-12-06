@@ -6,6 +6,7 @@
 // Act 3: Momentum verdict + briefing signup
 import Chapter from '../layouts/Chapter.astro';
 import Viz from '../components/Viz.astro';
+import Atlas from '../components/Atlas.astro';
 const lds = [{
   "@context":"https://schema.org","@type":"Dataset",
   "name":"North Shore Market Intelligence",
@@ -44,8 +45,6 @@ const lds = [{
   .pill-live.stale .dot { background: #A07E45; box-shadow: none; }
   .pill-live.err .dot { background: #BE1E44; }
 
-  .map-frame { margin-top: 34px; border: 1px solid var(--line, rgba(243,237,226,.12)); border-radius: 0; overflow: hidden; }
-  .map-frame iframe { display: block; width: 100%; height: min(72vh, 640px); border: 0; }
   .act-note { font-family: var(--font-sans); font-size: 11px; letter-spacing: .04em;
     color: var(--ink-4); margin-top: 12px; }
   .act-note a { color: var(--ink-2); text-decoration: underline; text-decoration-color: rgba(194,162,101,.55); text-underline-offset: 3px; }
@@ -145,13 +144,30 @@ const lds = [{
     <div class="inner">
       <span class="act-eyebrow fade-up">Intelligence &middot; Act I</span>
       <h2 class="headline" data-headline="">Where is the market <em>moving</em>?</h2>
-      <p class="lede fade-up">Every closed sale on the corridor, plotted live. Bubble size is transaction activity; color is momentum.</p>
+      <p class="lede fade-up">The seven villages on a street-level map, with every neighbourhood&rsquo;s sales gathered into hexagons 300 metres across. Taller and brighter is higher; pick what the columns show.</p>
       <div class="pill-live fade-up" id="livePill"><span class="dot"></span><span id="liveTxt">Connecting&hellip;</span></div>
-      <div class="map-frame fade-up">
-        <iframe data-src="/market-map" title="Live North Shore market map"></iframe>
-        <noscript><a href="/market-map">Open the live market map</a></noscript>
+      <div style="margin-top:28px">
+        <Atlas focus="all" metric="price" height="min(76vh, 760px)" label="Map of the seven North Shore villages with neighbourhood sale figures as columns" />
       </div>
-      <p class="act-note fade-up">Updated daily from MLS &amp; Infosparks &middot; open full-screen at <a href="/market-map">/market-map</a></p>
+      <p class="act-note fade-up">Open the map full width at <a href="/market-map">/market-map</a></p>
+    </div>
+  </section>
+
+  <!-- ═══ THE RECORD · every sale and every day since 2008 ═══ -->
+  <section class="sec" id="record" aria-labelledby="record-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">Intelligence &middot; The record</p>
+        <h2 class="h2" id="record-title">Every sale since 2008, one <em>dot</em> each.</h2>
+        <p class="lede">Every single-family sale in the seven villages since 2008, set by quarter and by price. Watch the gilt million-dollar line go from the top of the market to its middle.</p>
+      </div>
+      <Viz kind="field" village="all" height={600} label="Every single-family sale in the seven villages since 2008, one dot each, by quarter and price" />
+      <div class="sec-head" style="margin-top: clamp(56px, 9vh, 104px)">
+        <p class="label">Every day since 2008</p>
+        <h2 class="h2">The market keeps a <em>calendar</em>.</h2>
+        <p class="lede">One dot for every day, sized by the homes that closed on it. Spring builds, June ends with a rush, and the weekends never close.</p>
+      </div>
+      <Viz kind="calendar" height={460} label="Closings per day in the seven villages since 2008, one dot per day" />
     </div>
   </section>
 
