@@ -6,3 +6,10 @@
 /home-v2/           /              301
 /intelligence-v2    /intelligence  301
 /intelligence-v2/   /intelligence  301
+
+# Signals (an orphan sister page of /intelligence, noindex, never in the nav) was
+# retired 2026-12-07: it fell back to random sample data when Supabase was slow
+# and its supply and momentum charts joined two inventory counts that do not
+# agree. Everything it showed lives on /intelligence, read correctly.
+/intelligence-signals       /intelligence  301
+/intelligence-signals.html  /intelligence  301
