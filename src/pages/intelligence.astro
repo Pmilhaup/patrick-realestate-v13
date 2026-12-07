@@ -6,6 +6,14 @@
 // Act 3: Momentum verdict + briefing signup
 import Chapter from '../layouts/Chapter.astro';
 import Viz from '../components/Viz.astro';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+// The page's inline script calls functions in intel-data.js. The CDN lets a
+// browser keep /js/ files for four hours, so a deploy that changes both would
+// pair fresh page code with a stale script (it emptied the KPI strip on
+// 2026-12-07). Versioning the URL by content keeps the two in step.
+const intelDataV = createHash('sha256').update(readFileSync(resolve(process.cwd(), 'public/js/intel-data.js'))).digest('hex').slice(0, 10);
 import Atlas from '../components/Atlas.astro';
 const lds = [{
   "@context":"https://schema.org","@type":"Dataset",
@@ -26,7 +34,7 @@ const lds = [{
   <link slot="head" rel="stylesheet" href="/brand/brand-core.css">
   <script slot="head" src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer is:inline></script>
   <script slot="head" src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" defer is:inline></script>
-  <script slot="head" src="/js/intel-data.js" defer is:inline></script>
+  <script slot="head" src={`/js/intel-data.js?v=${intelDataV}`} defer is:inline></script>
   <style slot="head" is:global>
   /* Heritage: square corners, neutral lines, gilt only as a hairline or the one story mark. */
   .act { padding: 110px 0 70px; }
@@ -227,7 +235,8 @@ const lds = [{
         <div id="bigchart"></div>
       </div>
       <p class="foot-note2 fade-up">
-        &ldquo;North Shore&rdquo; medians are medians of the village medians &middot; $/SqFt and ratio metrics reflect the subset of
+        The figures row compares the 30 days to the data date with the 30 before: closed sales are summed, and its medians are taken
+        over every closing in the window &middot; In the chart, &ldquo;North Shore&rdquo; medians are medians of the village medians &middot; $/SqFt and ratio metrics reflect the subset of
         comps reporting the underlying fields &middot; Luxury scope begins where its data begins &mdash; ranges without data are not shown.<br>
         Counts of homes (for sale, new, under contract, new contracts) and supply change footing twice: in March 2026, when nightly MLS
         figures take over from the monthly record, and on 18 November 2026, when the MLS feed changed what it counts. Those lines break
@@ -324,6 +333,8 @@ const lds = [{
               return d;
             })()
           : indexByMetric(rows, scope);
+        /* Village-day rows stay with the data, unlisted, for the figures row's closing-weighted medians. */
+        Object.defineProperty(data, '_rows', { value: rows });
         return data;
       }).catch(function (e) { delete CACHE[key]; throw e; }));
     }
@@ -343,6 +354,7 @@ const lds = [{
             'Data as of ' + new Date(newest + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
             (age > 2 ? ' · reconciled ' + age + ' days ago' : ' · live'));
         } else { setPill('err', 'Data unavailable'); }
+        S.newest = newest;
         strip(); draw();
       }).catch(function () { setPill('err', 'Data unavailable'); });
     }
@@ -360,8 +372,12 @@ const lds = [{
            "Median Price −89.0%"), and the full window keeps a few closings
            from swinging the read (a 7-point median showed −40% on 2026-12-07). */
         var isFlow = !!FLOW_METRICS[k.metric];
-        var last  = isFlow ? windowSum(series, 30, 0)  : windowMedian(series, 30, 0);
-        var prior = isFlow ? windowSum(series, 30, 30) : windowMedian(series, 30, 30);
+        /* Both windows end on the data date. Level metrics take the median
+           over closings (closingPool), not over daily medians. */
+        var pool = isFlow ? [] : closingPool(S.data._rows || [], k.metric, S.scope);
+        var src = pool.length ? pool : series;
+        var last  = isFlow ? windowSum(series, 30, 0, S.newest)  : windowMedian(src, 30, 0, S.newest);
+        var prior = isFlow ? windowSum(series, 30, 30, S.newest) : windowMedian(src, 30, 30, S.newest);
         var delta = prior && last ? pctChange(last.value, prior.value) : null;
         var card = document.createElement('button');
         card.className = 'kcard' + (S.metric === k.metric ? ' on' : '');
@@ -375,9 +391,12 @@ const lds = [{
           /* A ratio already in percent moves in points, and days on market in days, not percent of themselves. */
           var move = k.fmt === 'pct' || k.id === 'dom' ? last.value - prior.value : null;
           var sign = function (x) { return x > 0 ? '+' : (x < 0 ? '\u2212' : ''); };
-          txt = move == null ? sign(delta) + Math.abs(delta).toFixed(1) + '%'
-              : k.id === 'dom' ? sign(Math.round(move)) + Math.abs(Math.round(move)) + (Math.abs(Math.round(move)) === 1 ? ' day' : ' days')
-              : sign(move) + Math.abs(move).toFixed(1) + ' pts';
+          /* Round first, then sign the rounded figure, so a half-day move never reads as a coloured "0 days". */
+          var shown = move == null ? Math.round(delta * 10) / 10 : k.id === 'dom' ? Math.round(move) : Math.round(move * 10) / 10;
+          if (shown === 0) { cls = 'dl'; txt = 'Flat'; }
+          else txt = move == null ? sign(shown) + Math.abs(shown).toFixed(1) + '%'
+              : k.id === 'dom' ? sign(shown) + Math.abs(shown) + (Math.abs(shown) === 1 ? ' day' : ' days')
+              : sign(shown) + Math.abs(shown).toFixed(1) + ' pts';
           txt += ' vs prior 30 days';
         }
         var lbl = k.label;
