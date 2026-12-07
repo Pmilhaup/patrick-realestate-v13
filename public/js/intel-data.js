@@ -198,6 +198,20 @@ function windowSum(series, span, offset) {
            value: slice.reduce((s,p) => s + p.value, 0),
            n: slice.length };
 }
+/* Median of the points in a calendar window of `days` ending `offsetDays`
+   before the newest point. Prices, $/sq ft, sale-to-list and days on market
+   come from a handful of closings a day, so a 7-point median still swung the
+   headline strip 40% in a month (2026-12-07). Two 30-day windows compare like
+   with like. Returns null below 5 points. */
+function windowMedian(series, days, offsetDays) {
+  const v = validPoints(series);
+  if (!v.length) return null;
+  const end = Date.parse(v[v.length-1].d + 'T00:00:00Z') - (offsetDays || 0) * 864e5;
+  const start = end - days * 864e5;
+  const slice = v.filter(p => { const t = Date.parse(p.d + 'T00:00:00Z'); return t > start && t <= end; });
+  if (slice.length < 5) return null;
+  return { d: slice[slice.length-1].d, value: medianOf(slice.map(p => p.value)), n: slice.length };
+}
 /* Flow metrics must be summed over a window, never read at a point. Nightly
    new_listings is already a trailing count (a level), so it is not summed. */
 const FLOW_METRICS = { closed_sales: 1 };

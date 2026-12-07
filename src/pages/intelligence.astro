@@ -86,6 +86,7 @@ const lds = [{
   .mom-hold .b b { color: var(--ink-1); font-weight: 400; font-family: var(--font-serif); font-size: 17px; font-variant-numeric: lining-nums; }
   @media (max-width: 760px) { .mom-hold { grid-template-columns: 1fr; } }
 
+  .kpi-cap { font-family: var(--font-sans); font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-4); margin: 22px 0 0; }
   .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; margin-top: 18px;
     border-top: 1px solid var(--line, rgba(243,237,226,.12)); }
   .kcard { background: transparent; border: 0; border-right: 1px solid var(--line, rgba(243,237,226,.12)); border-radius: 0;
@@ -105,7 +106,7 @@ const lds = [{
     .kcard { border-right: 0; border-bottom: 1px solid var(--line, rgba(243,237,226,.12)); padding: 14px 12px; }
     .kcard:nth-child(odd) { border-right: 1px solid var(--line, rgba(243,237,226,.12)); }
     .kcard:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
-    .kcard .l { letter-spacing: .16em; }
+    .kcard .l { letter-spacing: .16em; min-height: 2.8em; }
     .kcard .v { font-size: 26px; }
   }
   details.adv { margin-top: 16px; }
@@ -210,6 +211,7 @@ const lds = [{
         <button class="chip cmp" id="cmpToggle" aria-pressed="false">Compare all villages</button>
       </div>
 
+      <p class="kpi-cap fade-up">The last 30 days, against the 30 before</p>
       <div class="kpi-strip fade-up" id="kpiStrip"></div>
 
       <details class="adv fade-up">
@@ -352,12 +354,14 @@ const lds = [{
         var k = kpiById(id); if (!k) return;
         var series = S.data[k.metric] || [];
         /* Flow metrics (event counts) are summed across a trailing 30-day
-           window; level metrics use the trailing-window median. Both avoid
-           reading an incomplete newest snapshot as a finished period — the
-           bug that published "Median Price −89.0%" and "Closed Sales 2". */
+           window; level metrics take the median of a trailing 30-day window,
+           against the 30 days before it. Both avoid reading an incomplete
+           newest snapshot as a finished period (the bug that published
+           "Median Price −89.0%"), and the full window keeps a few closings
+           from swinging the read (a 7-point median showed −40% on 2026-12-07). */
         var isFlow = !!FLOW_METRICS[k.metric];
-        var last  = isFlow ? windowSum(series, 30, 0)  : robustLatest(series, 7);
-        var prior = isFlow ? windowSum(series, 30, 30) : robustNearDaysAgo(series, 30, 7);
+        var last  = isFlow ? windowSum(series, 30, 0)  : windowMedian(series, 30, 0);
+        var prior = isFlow ? windowSum(series, 30, 30) : windowMedian(series, 30, 30);
         var delta = prior && last ? pctChange(last.value, prior.value) : null;
         var card = document.createElement('button');
         card.className = 'kcard' + (S.metric === k.metric ? ' on' : '');
@@ -368,13 +372,15 @@ const lds = [{
         if (delta != null && !isNaN(delta) && Math.abs(delta) <= 60) {
           var fav = k.invert ? delta < 0 : delta > 0;
           cls += Math.abs(delta) < 0.5 ? '' : (fav ? ' up' : ' down');
-          /* A ratio already in percent moves in points, not percent of itself. */
-          var move = k.fmt === 'pct' ? last.value - prior.value : null;
-          txt = move != null ? (move > 0 ? '+' : (move < 0 ? '\u2212' : '')) + Math.abs(move).toFixed(1) + ' pts'
-                            : (delta > 0 ? '+' : (delta < 0 ? '\u2212' : '')) + Math.abs(delta).toFixed(1) + '%';
-          txt += isFlow ? ' vs prior 30 days' : ' vs a month ago';
+          /* A ratio already in percent moves in points, and days on market in days, not percent of themselves. */
+          var move = k.fmt === 'pct' || k.id === 'dom' ? last.value - prior.value : null;
+          var sign = function (x) { return x > 0 ? '+' : (x < 0 ? '\u2212' : ''); };
+          txt = move == null ? sign(delta) + Math.abs(delta).toFixed(1) + '%'
+              : k.id === 'dom' ? sign(Math.round(move)) + Math.abs(Math.round(move)) + (Math.abs(Math.round(move)) === 1 ? ' day' : ' days')
+              : sign(move) + Math.abs(move).toFixed(1) + ' pts';
+          txt += ' vs prior 30 days';
         }
-        var lbl = isFlow ? k.label + ' · 30d' : k.label;
+        var lbl = k.label;
         card.innerHTML = '<span class="l">' + lbl + '</span>' +
           '<span class="v">' + (last ? (FMT[k.fmt] || FMT.int)(last.value) : '—') + '</span>' +
           '<span class="' + cls + '">' + txt + '</span>';
