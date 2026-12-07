@@ -187,30 +187,71 @@ function robustNearDaysAgo(series, days, win) {
   if (med == null) return null;
   return { d: anchor.d, value: med, n: slice.length };
 }
-function windowSum(series, span, offset) {
+/* The points of a series inside a calendar window of `days` ending
+   `offsetDays` before `endD` (default: the newest point). Nightly rows are
+   sparse, with no row on a day without closings, so a count of points is not
+   a count of days: thirty points ran to about 35 days on 2026-12-07. */
+function windowSlice(series, days, offsetDays, endD) {
   const v = validPoints(series);
-  if (!v.length) return null;
-  const end = v.length - (offset || 0);
-  const start = Math.max(0, end - span);
-  if (end <= start) return null;
-  const slice = v.slice(start, end);
+  if (!v.length) return [];
+  const end = Date.parse((endD || v[v.length-1].d) + 'T00:00:00Z') - (offsetDays || 0) * 864e5;
+  const start = end - days * 864e5;
+  return v.filter(p => { const t = Date.parse(p.d + 'T00:00:00Z'); return t > start && t <= end; });
+}
+/* Sum of a flow (closed sales) over a calendar window. */
+function windowSum(series, days, offsetDays, endD) {
+  const slice = windowSlice(series, days, offsetDays, endD);
+  if (!slice.length) return null;
   return { d: slice[slice.length-1].d,
            value: slice.reduce((s,p) => s + p.value, 0),
            n: slice.length };
 }
-/* Median of the points in a calendar window of `days` ending `offsetDays`
-   before the newest point. Prices, $/sq ft, sale-to-list and days on market
-   come from a handful of closings a day, so a 7-point median still swung the
-   headline strip 40% in a month (2026-12-07). Two 30-day windows compare like
-   with like. Returns null below 5 points. */
-function windowMedian(series, days, offsetDays) {
-  const v = validPoints(series);
-  if (!v.length) return null;
-  const end = Date.parse(v[v.length-1].d + 'T00:00:00Z') - (offsetDays || 0) * 864e5;
-  const start = end - days * 864e5;
-  const slice = v.filter(p => { const t = Date.parse(p.d + 'T00:00:00Z'); return t > start && t <= end; });
-  if (slice.length < 5) return null;
-  return { d: slice[slice.length-1].d, value: medianOf(slice.map(p => p.value)), n: slice.length };
+/* Median of points that may carry a weight `w` (default 1). */
+function weightedMedian(points) {
+  const s = points.filter(p => p.value != null && isFinite(p.value)).sort((a,b) => a.value - b.value);
+  const total = s.reduce((t,p) => t + (p.w || 1), 0);
+  let cum = 0;
+  for (let i = 0; i < s.length; i++) {
+    cum += s[i].w || 1;
+    if (cum * 2 > total) return s[i].value;
+    if (cum * 2 === total) return (s[i].value + s[i+1].value) / 2;
+  }
+  return null;
+}
+/* Median over a calendar window, weighted when the points carry weights.
+   Prices, $/sq ft, sale-to-list and days on market come from a handful of
+   closings a day, so a 7-point median swung the headline strip 40% in a
+   month (2026-12-07). Two 30-day windows compare like with like. Returns
+   null below 5 closings (or 5 points when unweighted). */
+function windowMedian(series, days, offsetDays, endD) {
+  const slice = windowSlice(series, days, offsetDays, endD);
+  const n = slice.reduce((t,p) => t + (p.w || 1), 0);
+  if (n < 5) return null;
+  return { d: slice[slice.length-1].d, value: weightedMedian(slice), n: n };
+}
+/* Village-day values of a closing-based level metric (price, $/sq ft,
+   sale-to-list, days on market), each weighted by that village-day's closed
+   sales, so a median over the pool is a median over closings. A median of the
+   daily North Shore figure is a median of village medians: one Kenilworth
+   closing counts as much as a day of Highland Park closings, and it read
+   Median Price -31.6% on 2026-12-07 where the closings read about -18%.
+   Village-days without a closing are left out: sale-to-list rows carry the
+   last value forward on those days. Empty when the scope has no closed-sales
+   rows, and the caller falls back to the daily series. */
+function closingPool(rows, metric, scope) {
+  const w = {};
+  for (const r of rows) {
+    if (r.source === 'mls_daily' && r.scope === scope && r.metric === 'closed_sales' && r.value != null)
+      w[r.village + '|' + r.d] = Number(r.value);
+  }
+  const out = [];
+  for (const r of rows) {
+    if (r.source !== 'mls_daily' || r.scope !== scope || r.metric !== metric || r.value == null) continue;
+    const v = Number(r.value), k = w[r.village + '|' + r.d];
+    if (!isFinite(v) || !(k > 0)) continue;
+    out.push({ d: r.d, value: v, w: k });
+  }
+  return out.sort((a,b) => a.d.localeCompare(b.d));
 }
 /* Flow metrics must be summed over a window, never read at a point. Nightly
    new_listings is already a trailing count (a level), so it is not summed. */
