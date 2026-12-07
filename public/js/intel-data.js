@@ -12,12 +12,12 @@ const KPIS = [
   { id:'median_price',   label:'Median Price',         help:'Median closed-sale price.',                          metric:'median_sale_price',          fmt:'money',  invert:false },
   { id:'units_sold',     label:'Closed Sales',          help:'Number of closed transactions.',                     metric:'closed_sales',               fmt:'int',    invert:false },
   { id:'dom',            label:'Days on Market',        help:'Median days on market for closed sales.',            metric:'median_dom',                 fmt:'int',    invert:true  },
-  { id:'sp_lp',          label:'SP / OLP',              help:'Sale price as % of original list price.',            metric:'median_sp_lp_ratio',         fmt:'pct',    invert:false },
+  { id:'sp_lp',          label:'Sale to Original List', help:'Sale price as % of original list price.',            metric:'median_sp_lp_ratio',         fmt:'pct',    invert:false },
   { id:'new_listings',   label:'New Listings',          help:'Newly listed properties.',                           metric:'new_listings',               fmt:'int',    invert:false },
   { id:'inventory_ratio',label:'Inventory Ratio',       help:'Active inventory / new listings.',                   metric:'inventory_to_new_ratio',     fmt:'dec1',   invert:false },
   { id:'absorption',     label:'Absorption Rate',       help:'Closed ÷ Active. >25% favors sellers.',              metric:'absorption_rate',            fmt:'pct01',  invert:false },
   { id:'months_supply',  label:'Months of Supply',      help:'Active inventory at current pace.',                  metric:'months_supply',              fmt:'dec1',   invert:true  },
-  { id:'ppsf_reduc',     label:'$ / SqFt',              help:'Median sale price per finished sqft.',               metric:'median_price_per_sqft',      fmt:'money0', invert:false },
+  { id:'ppsf_reduc',     label:'Price per Sq Ft',       help:'Median sale price per finished sqft.',               metric:'median_price_per_sqft',      fmt:'money0', invert:false },
   { id:'pending',        label:'Pending Sales',         help:'Under contract count.',                              metric:'under_contract',             fmt:'int',    invert:false },
   { id:'r7_contracts',   label:'7-day Contract Pace',   help:'Pending velocity, last 7 days.',                     metric:'pending_last_7_days',        fmt:'int',    invert:false }
 ];
@@ -198,5 +198,77 @@ function windowSum(series, span, offset) {
            value: slice.reduce((s,p) => s + p.value, 0),
            n: slice.length };
 }
-/* Flow metrics must be summed over a window, never read at a point. */
-const FLOW_METRICS = { closed_sales: 1, new_listings: 1 };
+/* Flow metrics must be summed over a window, never read at a point. Nightly
+   new_listings is already a trailing count (a level), so it is not summed. */
+const FLOW_METRICS = { closed_sales: 1 };
+
+/* ─────────────────────────────────────────────────────────────────────────
+   WHERE THE RECORD CHANGES FOOTING (2026-12-07)
+   Counts of homes (for sale, new, under contract, newly pending) and the
+   ratios built on them are not comparable across these dates:
+   · 2026-03-01  the monthly Infosparks record ends and the nightly MLS table
+     begins. The two count inventory differently (docs/REDESIGN-2026-11.md:
+     Lake Forest, 46 homes for sale in one, 113 in the other).
+   · 2026-11-18  the MLS feed changed what it counts. Homes for sale fell
+     426 to 341 and new listings 77 to 23 overnight, in all seven villages at
+     once, and new contracts have read near zero since.
+   Prices, days on market and sale-to-list come from closed sales and agree
+   across both dates, so they are still drawn as one line. A count line
+   breaks at each date instead of joining two different measures.
+   ───────────────────────────────────────────────────────────────────────── */
+const SEAMS = [
+  { d: '2026-03-01', label: 'Nightly MLS' },
+  { d: '2026-11-18', label: 'MLS feed change' }
+];
+const COUNT_BASIS = { active_inventory: 1, new_listings: 1, under_contract: 1, pending_last_7_days: 1,
+  months_supply: 1, absorption_rate: 1, inventory_to_new_ratio: 1 };
+function seamsFor(metric) { return COUNT_BASIS[metric] ? SEAMS : []; }
+/* The nightly table starts on 1 Mar 2026, but its inventory counts hold one
+   placeholder value per village until 22 Apr 2026, the first day they move
+   (checked 2026-12-07: one distinct value per village for every count below
+   across those seven weeks). Those weeks are left out rather than drawn as a
+   flat line that reads like a steady market. */
+const PLACEHOLDER = { from: '2026-03-01', to: '2026-04-22', metrics: { active_inventory: 1, new_listings: 1,
+  under_contract: 1, months_supply: 1, absorption_rate: 1, inventory_to_new_ratio: 1 } };
+function dropPlaceholder(series, metric) {
+  if (!PLACEHOLDER.metrics[metric]) return series;
+  return series.filter(p => p.d < PLACEHOLDER.from || p.d >= PLACEHOLDER.to);
+}
+/* Split a dated series into runs that each sit on one footing. */
+function segmentsOf(series, metric) {
+  const cuts = seamsFor(metric).map(s => s.d);
+  const out = [[]];
+  let k = 0;
+  for (const p of series) {
+    while (k < cuts.length && p.d >= cuts[k]) { if (out[out.length - 1].length) out.push([]); k++; }
+    out[out.length - 1].push(p);
+  }
+  return out.filter(a => a.length);
+}
+/* True when a comparison from date a to date b straddles a change of footing. */
+function crossesSeam(metric, a, b) {
+  return seamsFor(metric).some(s => a < s.d && b >= s.d);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   CONTRACT-PACE CHECK (2026-12-07)
+   The momentum model weighs new contracts (pending_last_7_days against new
+   listings) at 35%. When the feed under-reports contracts the model reads
+   every village as cooling, which is what happened after 2026-11-18: two
+   new contracts a week across the seven villages, against a dozen or more a
+   week all autumn. In the monthly record the slowest month for new contracts is
+   never below 40% of the four months before it, so a week below a quarter
+   of the prior four months' median is a feed fault, not a market.
+   Returns { ok, latest, base, d } from the North Shore series.
+   ───────────────────────────────────────────────────────────────────────── */
+function contractPace(series) {
+  const v = validPoints(series);
+  if (v.length < 30) return null;
+  const last = v[v.length - 1];
+  const t = new Date(last.d + 'T00:00:00Z').getTime();
+  const hi = new Date(t - 21 * 864e5).toISOString().slice(0, 10);
+  const lo = new Date(t - 141 * 864e5).toISOString().slice(0, 10);
+  const base = medianOf(v.filter(p => p.d >= lo && p.d < hi).map(p => p.value));
+  if (base == null || base < 4) return null;   // too thin to judge
+  return { ok: last.value >= 0.25 * base, latest: last.value, base: base, d: last.d };
+}

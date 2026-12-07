@@ -77,6 +77,14 @@ const lds = [{
   .lw-sub { font-family: var(--font-sans, Jost, sans-serif); font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #97A3B8; }
   .foot-note2 { font-family: var(--font-sans); font-size: 11px; color: var(--ink-4);
     letter-spacing: .02em; line-height: 1.7; margin-top: 12px; max-width: 720px; }
+  .foot-note2 a { color: var(--ink-3); text-decoration: underline; text-decoration-color: rgba(194,162,101,.55); text-underline-offset: 3px; }
+  .mom-hold { margin-top: 30px; border-top: 1px solid rgba(194,162,101,.55); border-bottom: 1px solid var(--line, rgba(243,237,226,.12));
+    padding: 26px 0 28px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 18px 48px; }
+  .mom-hold .l { font-family: var(--font-sans); font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-4); display: block; margin-bottom: 10px; }
+  .mom-hold .t { font-family: var(--font-serif); font-weight: 400; font-size: clamp(24px, 2.4vw, 30px); line-height: 1.2; color: var(--ink-1); margin: 0; }
+  .mom-hold .b { font-family: var(--font-sans); font-size: 14px; font-weight: 300; line-height: 1.7; color: var(--ink-3); margin: 0; }
+  .mom-hold .b b { color: var(--ink-1); font-weight: 400; font-family: var(--font-serif); font-size: 17px; font-variant-numeric: lining-nums; }
+  @media (max-width: 760px) { .mom-hold { grid-template-columns: 1fr; } }
 
   .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; margin-top: 18px;
     border-top: 1px solid var(--line, rgba(243,237,226,.12)); }
@@ -92,6 +100,14 @@ const lds = [{
     display: block; margin-top: 8px; font-variant-numeric: lining-nums tabular-nums; }
   .kcard .dl { font-family: var(--font-sans); font-size: 11px; margin-top: 6px; display: block; color: var(--ink-4); }
   .kcard .dl.up { color: #F3EDE2; } .kcard .dl.down { color: #97A3B8; }
+  @media (max-width: 560px) {
+    .kpi-strip { grid-template-columns: 1fr 1fr; }
+    .kcard { border-right: 0; border-bottom: 1px solid var(--line, rgba(243,237,226,.12)); padding: 14px 12px; }
+    .kcard:nth-child(odd) { border-right: 1px solid var(--line, rgba(243,237,226,.12)); }
+    .kcard:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
+    .kcard .l { letter-spacing: .16em; }
+    .kcard .v { font-size: 26px; }
+  }
   details.adv { margin-top: 16px; }
   details.adv summary { font-family: var(--font-sans); font-size: 11px; letter-spacing: .24em;
     text-transform: uppercase; color: var(--ink-4); cursor: pointer; list-style: none; }
@@ -177,7 +193,7 @@ const lds = [{
     <div class="inner">
       <span class="act-eyebrow fade-up">Intelligence &middot; Act II</span>
       <h2 class="headline" data-headline="">One chart. Every <em>signal</em>.</h2>
-      <p class="lede fade-up">Pick the dataset, the village, and the window. Reconciled each morning against a five-year Infosparks baseline.</p>
+      <p class="lede fade-up">Pick the dataset, the village and the window. The monthly Infosparks record runs from 2008 to February 2026; nightly MLS figures carry it to today.</p>
 
       <div class="controls fade-up">
         <div class="chipset" id="villageChips" role="tablist" aria-label="Village"></div>
@@ -202,7 +218,7 @@ const lds = [{
       </details>
 
       <div class="chart-shell terminal fade-up" style="margin-top:18px;">
-        <div class="lw-head"><span class="lw-title" id="lwTitle">Median Price · North Shore</span><span class="lw-sub">30-day rolling · weekly samples · crosshair, pan &amp; zoom</span></div>
+        <div class="lw-head"><span class="lw-title" id="lwTitle">Median Price · North Shore</span><span class="lw-sub">Monthly medians · crosshair, pan &amp; zoom</span></div>
         <div id="lwchart"></div>
       </div>
       <div class="chart-shell fade-up" style="margin-top:18px;">
@@ -210,7 +226,11 @@ const lds = [{
       </div>
       <p class="foot-note2 fade-up">
         &ldquo;North Shore&rdquo; medians are medians of the village medians &middot; $/SqFt and ratio metrics reflect the subset of
-        comps reporting the underlying fields &middot; Luxury scope begins where its data begins &mdash; ranges without data are not shown.
+        comps reporting the underlying fields &middot; Luxury scope begins where its data begins &mdash; ranges without data are not shown.<br>
+        Counts of homes (for sale, new, under contract, new contracts) and supply change footing twice: in March 2026, when nightly MLS
+        figures take over from the monthly record, and on 18 November 2026, when the MLS feed changed what it counts. Those lines break
+        at both dates rather than join two different measures; prices, days on market and sale-to-list are unaffected.
+        Monthly chart by <a href="https://www.tradingview.com/" rel="noopener" target="_blank">TradingView</a> Lightweight Charts.
       </p>
     </div>
   </section>
@@ -246,7 +266,9 @@ const lds = [{
        linearInterpolate, latestOf, findNearDaysAgo, pctChange */
     if (typeof loadVillageSeries === 'undefined') return;
 
-    var CONSUMER = ['median_price','units_sold','dom','sp_lp','months_supply'];
+    /* Months of supply moved to Advanced (2026-12-07): on the nightly basis it is not reconciled with the
+       monthly record (docs/REDESIGN-2026-11.md), so the strip carries price per square foot instead. */
+    var CONSUMER = ['median_price','units_sold','dom','sp_lp','ppsf_reduc'];
     var S = { village: 'North Shore', scope: 'all', range: 3,
               metric: 'median_price', data: null };
     var CACHE = {};
@@ -290,8 +312,8 @@ const lds = [{
     /* ── data ── */
     function load(village, scope) {
       var key = village + '|' + scope;
-      if (CACHE[key]) return Promise.resolve(CACHE[key]);
-      return loadVillageSeries(village, scope).then(function (rows) {
+      if (CACHE[key]) return CACHE[key];
+      return (CACHE[key] = loadVillageSeries(village, scope).then(function (rows) {
         var data = (village === 'North Shore')
           ? (function () {
               var agg = aggregateNorthShore(rows, scope), d = {};
@@ -300,9 +322,8 @@ const lds = [{
               return d;
             })()
           : indexByMetric(rows, scope);
-        CACHE[key] = data;
         return data;
-      });
+      }).catch(function (e) { delete CACHE[key]; throw e; }));
     }
 
     function refresh() {
@@ -343,10 +364,15 @@ const lds = [{
         var cls = 'dl', txt = '—';
         /* A >60% month-over-month move in any of these is a data artefact,
            not a market event. Suppress rather than publish it. */
+        if (prior && last && crossesSeam(k.metric, prior.d, last.d)) { delta = null; var sd = seamsFor(k.metric).filter(function (x) { return prior.d < x.d && last.d >= x.d; }).pop().d; txt = 'new basis since ' + new Date(sd + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
         if (delta != null && !isNaN(delta) && Math.abs(delta) <= 60) {
           var fav = k.invert ? delta < 0 : delta > 0;
           cls += Math.abs(delta) < 0.5 ? '' : (fav ? ' up' : ' down');
-          txt = (delta > 0 ? '+' : '') + delta.toFixed(1) + '% vs 30d';
+          /* A ratio already in percent moves in points, not percent of itself. */
+          var move = k.fmt === 'pct' ? last.value - prior.value : null;
+          txt = move != null ? (move > 0 ? '+' : (move < 0 ? '\u2212' : '')) + Math.abs(move).toFixed(1) + ' pts'
+                            : (delta > 0 ? '+' : (delta < 0 ? '\u2212' : '')) + Math.abs(delta).toFixed(1) + '%';
+          txt += isFlow ? ' vs prior 30 days' : ' vs a month ago';
         }
         var lbl = isFlow ? k.label + ' · 30d' : k.label;
         card.innerHTML = '<span class="l">' + lbl + '</span>' +
@@ -389,10 +415,35 @@ const lds = [{
     function seriesFor(data, k) {
       var raw = data[k.metric] || [], cut = cutFor();
       var series = S.range >= 99 ? raw : raw.filter(function (p) { return p.d >= cut; });
-      var dense = linearInterpolate(series.filter(function (p) { return p && p.d && p.value != null && !isNaN(p.value); })).filter(function (p) { return p.value != null; });
+      var clean = dropPlaceholder(series.filter(function (p) { return p && p.d && p.value != null && !isNaN(p.value); }), k.metric);
       /* Rolling MEDIAN resists sparse-day spikes (one $9M closing must not move a
-         30-day read); a light 7-day mean afterwards gives the line its curve. */
-      return { raw: raw, r30: rollingMean(rollingMedian(dense, 30), 7), r90: rollingMean(rollingMedian(dense, 90), 7) };
+         30-day read); a light 7-day mean afterwards gives the line its curve.
+         Count metrics are smoothed one footing at a time (SEAMS in intel-data.js),
+         with a null between runs so the line breaks instead of joining two measures. */
+      var r30 = [], r90 = [], seams = [];
+      segmentsOf(clean, k.metric).forEach(function (seg, i) {
+        if (i) { r30.push({ d: seg[0].d, value: null }); r90.push({ d: seg[0].d, value: null }); seams.push(seg[0].d); }
+        var dense = linearInterpolate(seg).filter(function (p) { return p.value != null; });
+        r30 = r30.concat(rollingMean(rollingMedian(dense, 30), 7));
+        r90 = r90.concat(rollingMean(rollingMedian(dense, 90), 7));
+      });
+      return { raw: raw, r30: r30, r90: r90, seams: seams };
+    }
+    /* Dashed rules where a count changes footing. A label is dropped when the next rule sits too close to
+       it at the current width (the 3Y and All views on a laptop); the footnote names both dates. */
+    function seamMarks(dates, line) {
+      if (!dates || !dates.length) return undefined;
+      var w = document.getElementById('bigchart').clientWidth, plot = Math.max(1, w - 140);
+      var t0 = line && line.length ? Date.parse(line[0].d) : NaN, t1 = line && line.length ? Date.parse(line[line.length - 1].d) : NaN;
+      var px = function (d) { return (Date.parse(d) - t0) / Math.max(1, t1 - t0) * plot; };
+      return { silent: true, symbol: 'none', lineStyle: { color: '#97A3B8', type: [3, 5], width: 1, opacity: 0.6 },
+        label: { show: w >= 700, color: '#97A3B8', fontFamily: 'Jost, sans-serif', fontSize: 9.5, position: 'end', distance: 6,
+          formatter: function (p) { return String(p.name || '').toUpperCase(); } },
+        data: dates.map(function (d, i) {
+          var s = SEAMS.filter(function (x) { return x.d <= d; }).pop();
+          var crowded = i < dates.length - 1 && !isNaN(t0) && px(dates[i + 1]) - px(d) < 110;
+          return { xAxis: d, name: s ? s.label : '', label: crowded ? { show: false } : undefined };
+        }) };
     }
     function rollingMedian(series, days) {
       var out = [], ms = days * 86400000, q = [];
@@ -406,20 +457,27 @@ const lds = [{
       }
       return out;
     }
-    function pts(a) { return a.map(function (p) { return [p.d, Math.round(p.value * 100) / 100]; }); }
+    function pts(a) { return a.map(function (p) { return [p.d, p.value == null ? '-' : Math.round(p.value * 100) / 100]; }); }
+    /* On a phone, dollar axes read $1.2M rather than $1,200,000 so the plot keeps its width. */
+    function compactMoney(v) {
+      if (v == null || isNaN(v)) return '—'; var a = Math.abs(v);
+      return a >= 1e6 ? '$' + (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + 'M' : a >= 1e3 ? '$' + Math.round(v / 1e3) + 'K' : '$' + Math.round(v);
+    }
+    function axisFmt(k, el) { var f = FMT[k.fmt] || FMT.int; return el.clientWidth < 700 && /^money/.test(k.fmt) && k.fmt !== 'money0' ? compactMoney : f; }
     function draw() {
       if (typeof echarts === 'undefined' || !S.data) return;
       var k = kpiByMetric(S.metric) || kpiById('median_price');
       var fmt = FMT[k.fmt] || FMT.int;
       var el = document.getElementById('bigchart');
+      var afmt = axisFmt(k, el), narrow = el.clientWidth < 700;
       if (!EC) { EC = echarts.init(el, null, { renderer: 'canvas' }); window.addEventListener('resize', function () { EC.resize(); }); }
       var series = [], sub;
       if (S.compare && S.cmpData) {
         VILLAGES.filter(function (v) { return v !== 'North Shore'; }).forEach(function (v, i) {
           var d = S.cmpData[v]; if (!d) return;
-          var sv; try { sv = seriesFor(d, k).r30; } catch (e) { return; } if (!sv.length) return;
+          var sf; try { sf = seriesFor(d, k); } catch (e) { return; } var sv = sf.r30; if (!sv.length) return;
           var star = v === 'Lake Forest', col = VHUE[v] || '#97A3B8';
-          series.push({ name: v, type: 'line', smooth: 0.35, showSymbol: false, sampling: 'lttb', z: star ? 3 : 2,
+          series.push({ name: v, type: 'line', smooth: 0.35, showSymbol: false, sampling: 'lttb', z: star ? 3 : 2, markLine: series.length ? undefined : seamMarks(sf.seams, sv),
             lineStyle: star ? { width: 1.5, color: col, shadowBlur: 9, shadowColor: 'rgba(194,162,101,0.7)' } : { width: 1.2, color: col }, itemStyle: { color: col }, emphasis: { focus: 'series', lineStyle: { width: 2.4 } },
             data: pts(sv) });
         });
@@ -429,10 +487,10 @@ const lds = [{
         series = [
           { name: '90-day trend', type: 'line', smooth: 0.4, showSymbol: false, sampling: 'lttb', z: 1,
             lineStyle: { width: 1.3, color: 'rgba(243,237,226,0.6)', type: [6, 5] }, itemStyle: { color: '#F3EDE2' }, data: pts(sf.r90) },
-          { name: '30-day rolling', type: 'line', smooth: 0.4, showSymbol: false, sampling: 'lttb', z: 2,
+          { name: '30-day rolling', type: 'line', smooth: 0.4, showSymbol: false, sampling: 'lttb', z: 2, markLine: seamMarks(sf.seams, sf.r30),
             lineStyle: { width: 2.2, color: '#6499E8' }, itemStyle: { color: '#6499E8' },
             areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: 'rgba(0,71,171,0.5)' }, { offset: 1, color: 'rgba(0,71,171,0)' }]) },
-            endLabel: { show: true, formatter: function (p) { return fmt(p.value[1]); }, color: '#F3EDE2', fontFamily: 'Jost, sans-serif', fontSize: 11, offset: [6, 0] },
+            endLabel: { show: true, formatter: function (p) { return afmt(p.value[1]); }, color: '#F3EDE2', fontFamily: 'Jost, sans-serif', fontSize: 11, offset: [6, 0] },
             data: pts(sf.r30) }
         ];
         sub = S.village + ' · ' + (S.scope === 'luxury' ? '$2M+ Luxury' : 'All single-family');
@@ -444,14 +502,14 @@ const lds = [{
           textStyle: { fontFamily: 'Cormorant Garamond, serif', fontSize: 24, fontWeight: 500, color: '#F3EDE2' },
           subtextStyle: { fontFamily: 'Jost, sans-serif', fontSize: 10, color: '#97A3B8' } },
         legend: { top: 58, icon: 'rect', itemWidth: 16, itemHeight: 2, textStyle: { color: '#97A3B8', fontFamily: 'Jost, sans-serif', fontSize: 12 }, inactiveColor: '#3A4660' },
-        grid: { left: 14, right: 86, top: 96, bottom: 86, containLabel: true },
+        grid: { left: narrow ? 4 : 14, right: narrow ? 58 : 86, top: 96, bottom: 86, containLabel: true },
         tooltip: { trigger: 'axis', backgroundColor: 'rgba(11,22,38,0.94)', borderColor: 'rgba(194,162,101,0.55)',
           textStyle: { color: '#F3EDE2', fontFamily: 'Jost, sans-serif', fontSize: 12 },
           axisPointer: { type: 'cross', crossStyle: { color: 'rgba(243,237,226,0.3)' }, label: { backgroundColor: '#1A3150', fontFamily: 'Jost, sans-serif', fontSize: 10 } },
           valueFormatter: function (v) { return fmt(v); } },
         xAxis: { type: 'time', axisLine: { lineStyle: { color: 'rgba(243,237,226,0.16)' } }, axisTick: { show: false },
-          axisLabel: { color: '#97A3B8', fontFamily: 'Jost, sans-serif', fontSize: 10 }, splitLine: { show: false } },
-        yAxis: { type: 'value', scale: true, axisLabel: { color: '#97A3B8', fontFamily: 'Jost, sans-serif', fontSize: 10, formatter: function (v) { return fmt(v); } },
+          axisLabel: { color: '#97A3B8', fontFamily: 'Jost, sans-serif', fontSize: 10, hideOverlap: true }, splitLine: { show: false } },
+        yAxis: { type: 'value', scale: true, axisLabel: { color: '#97A3B8', fontFamily: 'Jost, sans-serif', fontSize: 10, formatter: function (v) { return afmt(v); } },
           splitLine: { lineStyle: { color: 'rgba(243,237,226,0.07)' } }, axisLine: { show: false } },
         dataZoom: [ { type: 'inside', zoomOnMouseWheel: 'ctrl', moveOnMouseMove: true },
           { type: 'slider', height: 22, bottom: 20, borderColor: 'rgba(243,237,226,0.12)', backgroundColor: 'rgba(243,237,226,0.02)',
@@ -479,22 +537,37 @@ const lds = [{
     function drawTerminal(k, raw, series) {
       if (typeof LightweightCharts === 'undefined') return;
       var el = document.getElementById('lwchart'); if (!el) return;
-      var fmt = FMT[k.fmt] || FMT.int;
-      var buckets = {};
-      series.forEach(function (p) { if (p.value == null || isNaN(p.value)) return; var m = p.d.slice(0, 7); (buckets[m] = buckets[m] || []).push(Number(p.value)); });
-      var data = Object.keys(buckets).sort().map(function (m) {
-        var a = buckets[m].slice().sort(function (x, y) { return x - y; });
-        return { time: m + '-01', value: a[Math.floor(a.length / 2)] };
+      var lfmt = axisFmt(k, el);
+      /* One run of monthly medians per footing, each drawn as its own series, so the line stops at a change of
+         footing instead of joining two different measures (a whitespace point does not break a line in v4). */
+      var runs = [[]];
+      series.forEach(function (p) { if (p.value == null) { if (runs[runs.length - 1].length) runs.push([]); return; } if (!isNaN(p.value)) runs[runs.length - 1].push(p); });
+      runs = runs.filter(function (r) { return r.length; });
+      var sets = runs.map(function (run) {
+        var start = run[0].d, buckets = {}, out = [];
+        run.forEach(function (p) { var m = p.d.slice(0, 7); (buckets[m] = buckets[m] || []).push(Number(p.value)); });
+        Object.keys(buckets).sort().forEach(function (m) {
+          var a = buckets[m].slice().sort(function (x, y) { return x - y; }), t = m + '-01';
+          if (t < start) t = start;
+          out.push({ time: t, value: a[Math.floor(a.length / 2)] });
+        });
+        return out;
       });
-      var cur = robustLatest(raw, 7);
-      if (cur && data.length) {
-        var lastM = data[data.length - 1].time.slice(0, 7);
-        if (cur.d.slice(0, 7) === lastM) data[data.length - 1] = { time: cur.d, value: cur.value };
-        else if (cur.d > data[data.length - 1].time) data.push({ time: cur.d, value: cur.value });
+      /* Two runs can share a month (the 18 Nov change): the earlier run keeps that month only up to the change. */
+      for (var i = 1; i < sets.length; i++) {
+        var first = sets[i][0] && sets[i][0].time;
+        sets[i - 1] = sets[i - 1].filter(function (pt) { return pt.time < first; });
+      }
+      sets = sets.filter(function (d) { return d.length; });
+      var cur = robustLatest(raw, 7), tail = sets[sets.length - 1];
+      if (cur && tail && tail.length) {
+        var lastM = tail[tail.length - 1].time.slice(0, 7);
+        if (cur.d.slice(0, 7) === lastM && cur.d >= tail[tail.length - 1].time) tail[tail.length - 1] = { time: cur.d, value: cur.value };
+        else if (cur.d > tail[tail.length - 1].time) tail.push({ time: cur.d, value: cur.value });
       }
       if (!LW) {
-        LW = { chart: LightweightCharts.createChart(el, {
-          layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#97A3B8', fontFamily: "Jost, sans-serif", fontSize: 10 },
+        LW = { series: [], chart: LightweightCharts.createChart(el, {
+          layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#97A3B8', fontFamily: "Jost, sans-serif", fontSize: 10, attributionLogo: false },
           grid: { vertLines: { color: 'rgba(243,237,226,0.05)' }, horzLines: { color: 'rgba(243,237,226,0.05)' } },
           rightPriceScale: { borderColor: 'rgba(243,237,226,0.12)' },
           timeScale: { borderColor: 'rgba(243,237,226,0.12)', timeVisible: false },
@@ -502,11 +575,16 @@ const lds = [{
             vertLine: { color: 'rgba(243,237,226,0.3)', width: 1, style: 2, labelBackgroundColor: '#1A3150' },
             horzLine: { color: 'rgba(243,237,226,0.3)', width: 1, style: 2, labelBackgroundColor: '#1A3150' } },
           handleScroll: true, handleScale: true, autoSize: true }) };
-        LW.series = LW.chart.addAreaSeries({ lineColor: '#6499E8', topColor: 'rgba(0,71,171,0.5)', bottomColor: 'rgba(0,71,171,0)', lineWidth: 2, lastValueVisible: true, priceLineVisible: false,
-          crosshairMarkerBorderColor: '#0B1626', crosshairMarkerBackgroundColor: '#F7F3EA' });
       }
-      LW.series.applyOptions({ priceFormat: { type: 'custom', formatter: function (v) { return fmt(v); } } });
-      LW.series.setData(data);
+      LW.series.forEach(function (s) { LW.chart.removeSeries(s); });
+      LW.series = sets.map(function (d, i) {
+        var s = LW.chart.addAreaSeries({ lineColor: '#6499E8', topColor: 'rgba(0,71,171,0.5)', bottomColor: 'rgba(0,71,171,0)', lineWidth: 2,
+          lastValueVisible: i === sets.length - 1, priceLineVisible: false,
+          crosshairMarkerBorderColor: '#0B1626', crosshairMarkerBackgroundColor: '#F7F3EA',
+          priceFormat: { type: 'custom', formatter: function (v) { return lfmt(v); } } });
+        s.setData(d);
+        return s;
+      });
       LW.chart.timeScale().fitContent();
       var t = document.getElementById('lwTitle'); if (t) t.textContent = k.label + ' · ' + S.village;
     }
@@ -525,7 +603,7 @@ const lds = [{
         d.innerHTML = '<div class="head"><span>Momentum</span><span class="tier"><i style="background:' + (TIER_COLOR[tierOf(m)] || '#97A3B8') + '"></i>' + (m.tier || '') + '</span></div>' +
           '<div class="vn">' + m.village + '</div>' +
           '<div class="score">' + (m.composite_score != null ? (m.composite_score > 0 ? '+' : '') + Number(m.composite_score).toFixed(1) : '—') + '</div>' +
-          '<div class="narr">' + (m.narrative || m.summary || '') + '</div>';
+          '<div class="narr">' + plainNarr(m.narrative || m.summary || '') + '</div>';
         g.appendChild(d);
       });
       if (typeof echarts === 'undefined') return;
@@ -546,7 +624,40 @@ const lds = [{
           markLine: { silent: true, symbol: 'none', lineStyle: { color: 'rgba(243,237,226,0.25)', type: 'dashed' }, data: [{ xAxis: 0 }] } }]
       }, true);
     }
-    supaRpc('get_smart_momentum', { scope_filter: 'all' }).then(function (rows) {
+    /* The model's narrative is written for the database; say it in plain words (the tier is already on the card). */
+    function plainNarr(t) {
+      return String(t).replace(/^[^.]*\.\s*/, '').replace('Pending-to-new ratio', 'New contracts per new listing')
+        .replace('A/P inventory ratio', 'homes for sale per pending sale').replace('price-cut rate', 'price cuts')
+        .replace(/n\/a/g, '\u2014').replace(/; /g, ' \u00b7 ');
+    }
+    /* Hold the read while the feed under-reports new contracts (contractPace in intel-data.js). */
+    /* style.display, not [hidden]: these blocks set their own display in the page CSS */
+    function hideMomentumChart() {
+      [document.getElementById('tierChips').parentNode, document.getElementById('momChart').parentNode]
+        .forEach(function (el) { el.style.display = 'none'; });
+    }
+    function momentumUnavailable() {
+      hideMomentumChart();
+      document.getElementById('momGrid').innerHTML = '<p class="lede">Momentum signals are recalculating — see the map above for the live picture.</p>';
+    }
+    function holdMomentum(p) {
+      hideMomentumChart(); document.getElementById('momGrid').style.display = 'none';
+      var wk = new Date(p.d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+      var n = function (v) { return Math.round(v).toLocaleString(); };
+      var box = document.createElement('div'); box.className = 'mom-hold';
+      box.innerHTML = '<div><span class="l">Momentum &middot; on hold</span><p class="t">The read waits for a complete contract count.</p></div>' +
+        '<p class="b">The MLS feed logged <b>' + n(p.latest) + '</b> new contract' + (Math.round(p.latest) === 1 ? '' : 's') + ' in the week to ' + wk +
+        ' across the seven villages, against a typical <b>' + n(p.base) + '</b> a week in the four months before. That is a gap in the feed, not in the market, ' +
+        'and a score built on it would read every village colder than it is. The read returns when the count does. Prices, days on market and sale-to-list above ' +
+        'come from closed sales and are unaffected.</p>';
+      var g = document.getElementById('momGrid'); g.parentNode.insertBefore(box, g);
+    }
+    Promise.all([
+      supaRpc('get_smart_momentum', { scope_filter: 'all' }),
+      load('North Shore', 'all').then(function (d) { return contractPace(d.pending_last_7_days || []); }).catch(function () { return null; })
+    ]).then(function (res) {
+      var rows = res[0], pace = res[1];
+      if (pace && !pace.ok) { holdMomentum(pace); return; }
       MOM = rows || [];
       var tc = document.getElementById('tierChips'); tc.innerHTML = '';
       var tiers = ['ALL']; MOM.forEach(function (m) { var t = tierOf(m); if (t && tiers.indexOf(t) === -1) tiers.push(t); });
@@ -556,11 +667,9 @@ const lds = [{
         b.addEventListener('click', function () { TIER = t; tc.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('on', c === b); }); renderMomentum(); });
         tc.appendChild(b);
       });
-      if (!MOM.length) { document.getElementById('momGrid').innerHTML = '<p class="lede">Momentum signals are recalculating — see the map above for the live picture.</p>'; return; }
+      if (!MOM.length) { momentumUnavailable(); return; }
       renderMomentum();
-    }).catch(function () {
-      document.getElementById('momGrid').innerHTML = '<p class="lede">Momentum signals are recalculating — see the map above for the live picture.</p>';
-    });
+    }).catch(momentumUnavailable);
 
     /* ── briefing signup → leads (source: briefing) ── */
     var bf = document.getElementById('briefForm');
