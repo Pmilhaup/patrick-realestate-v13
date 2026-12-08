@@ -2,11 +2,11 @@
 -- PORTAL_DB). Nothing in this database is ever committed: client homes, snapshots and password hashes live here only.
 -- Apply once, statement by statement, through the Cloudflare connector (d1_database_query). Safe to re-run.
 
--- One row per client home. Patrick adds and edits rows in /portal/admin; the nightly job reads them.
+-- One row per client home. Patrick adds and edits rows in /portal/admin; the daily job reads them.
 create table if not exists portal_home (
   slug            text primary key check (length(slug) = 26 and slug not glob '*[^a-z2-7]*'),
   title           text not null,                 -- what the page and the letter call the home (the address by default)
-  address         text not null,                 -- as typed; the nightly job matches it to the parcel and the MLS
+  address         text not null,                 -- as typed; the daily job matches it to the parcel and the MLS
   village         text not null,
   projected_price integer not null check (projected_price > 0),
   price_set_on    text not null,                 -- YYYY-MM-DD
@@ -25,7 +25,7 @@ create table if not exists portal_home (
   updated_at      text not null default (datetime('now'))
 );
 
--- The page's data for one home, written nightly by the client-portal agent. A row is accepted only when SQLite's
+-- The page's data for one home, written each morning by the client-portal agent. A row is accepted only when SQLite's
 -- fingerprint of the body equals the one computed in Supabase (see tools.mjs in claude-os); otherwise the last good
 -- row stays.
 create table if not exists portal_snapshot (
@@ -72,13 +72,13 @@ create table if not exists portal_attempt (
 );
 create index if not exists portal_attempt_k_at on portal_attempt (k, at);
 
--- The key that signs sign-in cookies, made by the website on first use. The nightly job never reads it.
+-- The key that signs sign-in cookies, made by the website on first use. The daily job never reads it.
 create table if not exists portal_key (
   id integer primary key check (id = 1),
   k  text not null
 );
 
--- The nightly job's own ledger of what it wrote, so the admin page can show a missed night.
+-- The daily job's own ledger of what it wrote, so the admin page can show a missed morning.
 create table if not exists portal_run (
   run_at  text primary key,
   ok      integer not null,

@@ -8,7 +8,7 @@ patrick.realestate/portal/<page>: one private page per client home, each behind 
   letters and password hashes live there only, never in this repo.
 - **Admin:** /portal/admin, behind the Pages secret `PORTAL_ADMIN_PASSWORD`. Add a home, make its password (shown
   once), open any page as the client sees it, read held Friday letters, lock a page.
-- **Figures:** written nightly by the client-portal agent in claude-os (`_system/agents/client-portal`), which
+- **Figures:** written each morning by the client-portal agent in claude-os (`_system/agents/client-portal`), which
   reads the market data and writes each snapshot through the Cloudflare connector. A snapshot is accepted only when
   D1's fingerprint of it matches the source's; otherwise the last good one stays. The website itself never reads
   any other database.

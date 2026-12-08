@@ -18,7 +18,7 @@ async function boot() {
   if (r.status === 401) return location.reload();        // signed out or the password changed: back to the sign-in card
   if (!r.ok) return message('The page could not load just now. Try again in a minute.');
   const p = await r.json();
-  if (p.pending) return message('Your page is ready; its first figures arrive with tonight’s market refresh.');
+  if (p.pending) return message('Your page is ready; its first figures arrive with the next morning’s market refresh.');
   render(p);
 }
 function message(t) { app.innerHTML = `<div class="wrap loading">${esc(t)}</div>`; }
@@ -150,7 +150,7 @@ function render(p) {
       <h2>${ms != null ? `${village} has ${Number(ms).toFixed(1)} months of supply, ${kind}` : `${village} this week`}</h2>
       <p class="dek">The whole village, every price. Months of supply is homes for sale divided by the monthly pace of sales; under four usually favours sellers, over six buyers.</p></div></div>
       <div class="pulse">${tile('homes_for_sale', 'For sale', fmt.int)}${tile('under_contract', 'Under contract', fmt.int)}${tile('rolling7_new_unique', 'New, 7 days', fmt.int)}${tile('trailing30_closed_sales', 'Closed, 30 days', fmt.int)}${tile('trailing30_median_price', 'Median, 30 days', fmt.short)}${tile('trailing30_median_dom', 'Days on market', (x) => Math.round(x))}</div>
-      <p class="foot">Source: nightly MLS feed for ${village}, as of ${fmt.date(asOf.market)}. Counts follow the feed’s definition since November 18, 2026.</p></div></section>`;
+      <p class="foot">Source: daily MLS feed for ${village}, as of ${fmt.date(asOf.market)}. Counts follow the feed’s definition since November 18, 2026.</p></div></section>`;
   }
 
   // 6. Zillow ---------------------------------------------------------------

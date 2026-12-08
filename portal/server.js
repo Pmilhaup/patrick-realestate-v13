@@ -192,8 +192,8 @@ async function admin(req, env, db, parts, url) {
 
 // what a redirect after a change says (a fixed list: no text travels in the link)
 const DONE = {
-  added: 'Added. Make a password when you are ready to share the page; figures arrive after tonight’s refresh.',
-  saved: 'Saved. The page shows the change after tonight’s refresh.',
+  added: 'Added. Make a password when you are ready to share the page; figures arrive with the next morning’s refresh.',
+  saved: 'Saved. The page shows the change after the next morning’s refresh.',
   locked: 'Locked. The page is closed and its figures stop refreshing.',
   unlocked: 'Unlocked. The old password works again.',
 };

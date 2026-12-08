@@ -137,7 +137,7 @@ function homeFields(h = {}) {
 }
 
 function dataCell(h, snap) {
-  if (!snap) return `<span class="st warn">Waiting for tonight’s refresh</span>`;
+  if (!snap) return `<span class="st warn">Waiting for the morning refresh</span>`;
   const age = hoursSince(snap.built_at);
   const st = age <= 26 ? `<span class="st ok">Current</span>` : `<span class="st warn">Stale, ${Math.floor(age / 24)} ${Math.floor(age / 24) === 1 ? 'day' : 'days'}</span>`;
   return `${st}<small>Sales through ${day(snap.as_of)} · built ${when(snap.built_at)}</small>`;
@@ -179,7 +179,7 @@ export function adminPage({ origin, homes, snaps, markets, run, letters, config,
       </td></tr>
       <tr class="more${h.active ? '' : ' locked'}"><td colspan="5"><details><summary>Edit${ls.length ? ` · ${ls.length} held ${ls.length === 1 ? 'letter' : 'letters'}` : ''}</summary>
         <form method="post" action="/portal/admin" class="edit"><input type="hidden" name="op" value="edit"><input type="hidden" name="slug" value="${esc(h.slug)}">
-          ${homeFields(h)}<button class="btn" type="submit">Save</button> <span class="hint">Changes reach the page after tonight’s refresh.</span></form>
+          ${homeFields(h)}<button class="btn" type="submit">Save</button> <span class="hint">Changes reach the page after the next morning’s refresh.</span></form>
         ${ls.length ? `<ul class="letters">${ls.map((l) => `<li><span class="d">${day(l.week_of)}</span><span class="s"><a class="linkbtn" href="/portal/admin/letter/${esc(h.slug)}/${esc(l.week_of)}" target="_blank" rel="noopener">Read the letter</a></span><span class="st ${esc(l.status)}">${esc(l.status)}</span></li>`).join('')}</ul>` : ''}
       </details></td></tr>`;
   }).join('');
@@ -190,10 +190,10 @@ export function adminPage({ origin, homes, snaps, markets, run, letters, config,
   <section class="ahead">
     <p class="eyebrow">Client pages</p>
     <h1>${open.length} open ${open.length === 1 ? 'page' : 'pages'}, ${current} with current figures</h1>
-    <p class="dek">Each home has a private page with its own password. Figures refresh every night from your market data; nothing here reads MASTER, and nothing is emailed.</p>
+    <p class="dek">Each home has a private page with its own password. Figures refresh every morning from your market data; nothing here reads MASTER, and nothing is emailed.</p>
   </section>
   <div class="health">
-    <div class="tile"><div class="k">Nightly refresh</div><div class="v ${runOk ? 'ok' : 'bad'}">${run ? (runOk ? 'On time' : runAge > 26 ? 'Missed' : 'Failed') : 'Not run yet'}</div><div class="n">${run ? `${when(run.run_at)} · ${run.written} written${run.refused ? `, ${run.refused} refused` : ''}` : 'Starts once the job is switched on'}</div></div>
+    <div class="tile"><div class="k">Morning refresh</div><div class="v ${runOk ? 'ok' : 'bad'}">${run ? (runOk ? 'On time' : runAge > 26 ? 'Missed' : 'Failed') : 'Not run yet'}</div><div class="n">${run ? `${when(run.run_at)} · ${run.written} written${run.refused ? `, ${run.refused} refused` : ''}` : 'Starts once the job is switched on'}</div></div>
     <div class="tile"><div class="k">Village fields</div><div class="v ${need.length && fieldsOk === need.length ? 'ok' : 'bad'}">${fieldsOk} of ${need.length}</div><div class="n">villages with pages; five years of sales, weekly</div></div>
     <div class="tile"><div class="k">Launch field</div><div class="v ${launch && hoursSince(launch.built_at) <= 24 * 8 ? 'ok' : 'bad'}">${launch ? day(launch.as_of) : 'None yet'}</div><div class="n">Zillow saves by day on market, weekly</div></div>
     <div class="tile"><div class="k">Friday letters</div><div class="v">${config?.send_mode === 'send' ? 'Sending' : 'Held'}</div><div class="n">Written each Friday for you to read; sending is a later step</div></div>
