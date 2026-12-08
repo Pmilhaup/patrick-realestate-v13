@@ -127,10 +127,12 @@ export function indexChart(box, index, mark) {
   });
 }
 
-// ---------------------------------------------------------------- 2. every closed sale since 2008 (Canvas)
+// ---------------------------------------------------------------- 2. every closed sale in the village, five years (Canvas)
 export function fieldChart(box, field, band, projected, asOf) {
   const t = tip(box);
   const epoch = ms(field.epoch), n = field.d.length;
+  // the x axis starts where the data does (field.from, January five years back); days count from field.epoch
+  const t0 = field.from ? ms(field.from) : epoch, y0 = new Date(t0).getFullYear();
   const T = new Float64Array(n), P = new Float64Array(n), S = new Float64Array(n);
   for (let i = 0; i < n; i++) { T[i] = epoch + field.d[i] * DAY; P[i] = field.p[i]; S[i] = field.s[i] || 0; }
   const sorted = Array.from(P).sort((a, b) => a - b);
@@ -143,10 +145,10 @@ export function fieldChart(box, field, band, projected, asOf) {
     const cv = document.createElement('canvas');
     cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
     cv.setAttribute('role', 'img');
-    cv.setAttribute('aria-label', `Every closed sale since 2008: ${n.toLocaleString()} sales, price by date`);
+    cv.setAttribute('aria-label', `Every closed sale since ${y0}: ${n.toLocaleString()} sales, price by date`);
     box.prepend(cv);
     const c = cv.getContext('2d'); c.scale(dpr, dpr);
-    const x = lin(epoch, t1, m.l, W - m.r), y = logs(pLo, pHi, H - m.b, m.t);
+    const x = lin(t0, t1, m.l, W - m.r), y = logs(pLo, pHi, H - m.b, m.t);
     // the band a buyer at this price also shops, in today's dollars
     c.fillStyle = css('--cobalt-faint');
     c.fillRect(m.l, y(band.hi), W - m.l - m.r, y(band.lo) - y(band.hi));
@@ -158,9 +160,9 @@ export function fieldChart(box, field, band, projected, asOf) {
       c.fillText(fmt.short(v), m.l - 10, y(v) + 4);
     }
     c.textAlign = 'center';
-    const every = W < 560 ? 6 : 2;
-    for (let yr = 2008; yr <= new Date(t1).getFullYear(); yr++) {
-      if ((yr - 2008) % every) continue;
+    const every = W < 560 ? 2 : 1;
+    for (let yr = y0; yr <= new Date(t1).getFullYear(); yr++) {
+      if ((yr - y0) % every) continue;
       c.fillText(String(yr), x(new Date(yr, 0, 1).getTime()), H - m.b + 20);
     }
     // dots: context in slate, the band's sales in cobalt, the last twelve months a touch brighter

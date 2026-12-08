@@ -173,11 +173,57 @@ table.data td.r, table.data th.r { text-align: right; }
 
 .loading { padding: 120px 0; text-align: center; color: var(--ink-3); font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; }
 
+/* how fresh the figures are (hero) */
+.asof { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); letter-spacing: 0.02em; }
+.asof::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 9px; vertical-align: 1px; }
+.asof.stale { color: var(--warn); }
+.asof.stale::before { background: var(--warn); }
+.mast form { margin: 0; }
+.advisor .grow { flex: 1; min-width: 240px; font-size: 13px; color: var(--ink-3); }
+
+/* Patrick's admin */
+.admin { padding: 40px 0 80px; }
+.ahead h1 { font-size: clamp(32px, 4vw, 46px); font-weight: 400; color: var(--ink); margin: 0; line-height: 1.1; }
+.ahead .dek { margin: 10px 0 28px; color: var(--ink-3); max-width: 760px; }
+.health { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule-2); border: 1px solid var(--rule-2); border-radius: var(--r); overflow: hidden; margin-bottom: 32px; }
+.health .tile .v { font-size: 26px; }
+.health .tile .v.ok { color: var(--ok); }
+.health .tile .v.bad { color: var(--warn); }
+.tablewrap.flat { max-height: none; }
+table.homes td { vertical-align: top; }
+table.homes td b { display: block; font: 400 20px/1.25 var(--serif); font-variant-numeric: lining-nums; color: var(--ink); }
+table.homes td small { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+table.homes .fig { font: 400 20px var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+table.homes tr.more td { padding-top: 0; }
+table.homes tr:not(.more) td { border-bottom: 0; }
+table.homes tr.locked td { opacity: 0.55; }
+table.homes .acts { white-space: nowrap; }
+table.homes .acts > * { display: block; margin: 0; }
+table.homes details summary { cursor: pointer; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-text); padding: 4px 0 8px; }
+table.homes details[open] { padding-bottom: 18px; }
+.st { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+.st.ok { color: var(--ok); }
+.st.warn { color: var(--warn); }
+.fgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 18px; margin: 12px 0 6px; }
+.fgrid .span2 { grid-column: span 2; }
+.fgrid .field input, .fgrid .field select { height: 42px; font-size: 15px; color-scheme: dark; }
+.hint { font-size: 13px; color: var(--ink-3); margin-left: 12px; }
+.add { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--rule); }
+.add h2 { font-size: 32px; font-weight: 400; color: var(--ink); margin: 0; }
+.add .dek { color: var(--ink-3); margin: 8px 0 8px; }
+.flash { background: var(--surface); border: 1px solid var(--rule); border-top: 1px solid var(--gold-hair); border-radius: var(--r); padding: 18px 22px; margin-bottom: 28px; }
+.flash p { margin: 0 0 8px; }
+.flash .row { margin: 6px 0 10px; }
+.flash .link { font-size: 14px; color: var(--ink); word-break: break-all; }
+.flash.pw { border-color: var(--gold-hair); }
+
 @media (max-width: 900px) {
   .value, .zgrid, .colophon .wrap { grid-template-columns: 1fr; gap: 28px; }
   .compare { grid-template-columns: repeat(2, 1fr); }
   .pulse { grid-template-columns: repeat(3, 1fr); }
   .advisor .panel { grid-template-columns: 1fr; }
+  .health { grid-template-columns: repeat(2, 1fr); }
+  .fgrid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 560px) {
   .wrap { padding: 0 18px; }

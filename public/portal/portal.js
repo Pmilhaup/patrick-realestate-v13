@@ -1,230 +1,27 @@
 // Private client portal: one home's value against the market, before listing, at launch and after.
-// Reads one payload from Supabase (client_portal_view, SQL 303 in claude-os). Holds no client data: everything shown
-// arrives at sign-in, for the signed-in client's own home only. A wrong or expired code shows nothing.
+// The page at /portal/<page> is a shell served after its password; this script fetches <page>/data from the same
+// site (Cloudflare, behind the sign-in cookie) and draws it. Nothing here holds client data, and nothing is fetched
+// from anywhere else.
 import { fmt, esc, indexChart, fieldChart, competitionChart, launchChart, zillowChart, table } from './charts.js';
-import { renderLetter } from './letter.js';
 
-const SB = { url: 'https://itupjrknklzvmmqicuyc.supabase.co', key: 'sb_publishable_fQnZLJnaC-dAHBuGBHJgjQ_RUHCe_7S' };
-const TOKEN = 'pm.portal.token';      // client session (localStorage, 30 days, server-checked every load)
-const ADV = 'pm.portal.advisor';      // Patrick's Supabase session (sessionStorage: gone when the tab closes)
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 const PHASES = [['pre_listing', 'Pre-listing'], ['launch', 'Launch'], ['live', 'On market'], ['under_contract', 'Under contract'], ['closed', 'Closed']];
+const base = location.pathname.replace(/\/+$/, '');
+const STALE_HOURS = 72;
 
-// ---------------------------------------------------------------- Supabase
-async function rpc(name, body = {}, bearer) {
-  const r = await fetch(`${SB.url}/rest/v1/rpc/${name}`, {
-    method: 'POST',
-    headers: { apikey: SB.key, Authorization: 'Bearer ' + (bearer || SB.key), 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!r.ok) { const e = new Error('rpc ' + r.status); e.status = r.status; throw e; }
-  const t = await r.text();
-  return t ? JSON.parse(t) : null;
-}
-async function gotrue(path, body) {
-  const r = await fetch(`${SB.url}/auth/v1/${path}`, { method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.msg || j.error_description || j.message || 'auth ' + r.status);
-  return j;
-}
-const adv = {
-  get() { try { return JSON.parse(sessionStorage.getItem(ADV)); } catch { return null; } },
-  set(s) { sessionStorage.setItem(ADV, JSON.stringify({ access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600) })); },
-  clear() { sessionStorage.removeItem(ADV); },
-  async token() {
-    const s = this.get(); if (!s) return null;
-    if (s.expires_at - 60 > Date.now() / 1000) return s.access_token;
-    try { const n = await gotrue('token?grant_type=refresh_token', { refresh_token: s.refresh_token }); this.set(n); return n.access_token; }
-    catch { this.clear(); return null; }
-  },
-};
-
-// ---------------------------------------------------------------- boot
-const params = new URLSearchParams(location.search);
 boot();
 async function boot() {
-  $('#signout').onclick = signOut;
-  if (adv.get()) return advisorStart();
-  const tok = localStorage.getItem(TOKEN);
-  if (!tok) return gate();
-  try {
-    const p = await rpc('client_portal_view', { p_token: tok });
-    if (!p) { localStorage.removeItem(TOKEN); return gate('That sign-in has ended. Enter your email and access code again.'); }
-    $('#signout').hidden = false;
-    render(p);
-  } catch (e) { gate('The portal could not reach its data just now. Try again in a minute.'); }
-}
-async function signOut() {
-  const tok = localStorage.getItem(TOKEN);
-  if (tok) { rpc('client_portal_sign_out', { p_token: tok }).catch(() => {}); localStorage.removeItem(TOKEN); }
-  if (adv.get()) { const t = await adv.token(); if (t) fetch(`${SB.url}/auth/v1/logout`, { method: 'POST', headers: { apikey: SB.key, Authorization: 'Bearer ' + t } }).catch(() => {}); adv.clear(); }
-  $('#advisor').hidden = true; $('#advisor').innerHTML = '';
-  $('#signout').hidden = true;
-  history.replaceState(null, '', location.pathname);
-  gate('You are signed out.');
-}
-
-// ---------------------------------------------------------------- sign in
-function gate(message = '') {
-  document.title = 'Private client portal · Patrick Milhaupt';
-  app.innerHTML = `
-  <section class="gate"><div class="card">
-    <p class="eyebrow">Private client portal</p>
-    <h1>Your home, against the market.</h1>
-    <p>Sign in with your email and the access code Patrick sent you.</p>
-    <form id="client" autocomplete="on" novalidate>
-      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
-      <label class="field"><span>Access code</span><input class="code" name="code" autocomplete="one-time-code" maxlength="8" spellcheck="false" autocapitalize="characters" required></label>
-      <button class="btn wide" type="submit">Sign in</button>
-      <p class="msg" role="status">${esc(message)}</p>
-    </form>
-    <div class="alt"><button class="linkbtn" id="toAdvisor" type="button">Advisor sign-in</button></div>
-  </div></section>`;
-  const f = $('#client');
-  f.onsubmit = async (e) => {
-    e.preventDefault();
-    const msg = $('.msg', f), b = $('button', f);
-    const email = f.email.value.trim(), code = f.code.value.replace(/\s/g, '').toUpperCase();
-    if (!email || code.length !== 8) { msg.textContent = 'Enter your email and the eight-character code.'; return; }
-    b.disabled = true; msg.textContent = '';
-    try {
-      const r = await rpc('client_portal_sign_in', { p_email: email, p_code: code });
-      if (r?.ok && r.token) { localStorage.setItem(TOKEN, r.token); return boot(); }
-      msg.textContent = r?.locked ? 'Too many tries. Wait fifteen minutes, or ask Patrick for a new code.' : 'That email and code don’t match. Check the code in Patrick’s note.';
-    } catch { msg.textContent = 'The portal could not reach its data just now. Try again in a minute.'; }
-    b.disabled = false;
-  };
-  $('#toAdvisor').onclick = advisorGate;
-}
-
-function advisorGate() {
-  app.innerHTML = `
-  <section class="gate"><div class="card">
-    <p class="eyebrow">Advisor</p>
-    <h1>Patrick’s sign-in</h1>
-    <p>Your cockpit account. We email a six-digit code, or use your password.</p>
-    <form id="adv" novalidate>
-      <label class="field"><span>Email</span><input name="email" type="email" autocomplete="username" required></label>
-      <label class="field" id="pwf"><span>Password (or leave blank for a code)</span><input name="password" type="password" autocomplete="current-password"></label>
-      <label class="field" id="codef" hidden><span>Six-digit code</span><input class="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
-      <button class="btn wide" type="submit">Continue</button>
-      <p class="msg" role="status"></p>
-    </form>
-    <div class="alt"><button class="linkbtn" id="toClient" type="button">Client sign-in</button></div>
-  </div></section>`;
-  const f = $('#adv'), msg = $('.msg', f);
-  let codeSent = false;
-  f.onsubmit = async (e) => {
-    e.preventDefault();
-    const email = f.email.value.trim(); if (!email) { msg.textContent = 'Enter your email.'; return; }
-    const b = $('button', f); b.disabled = true; msg.textContent = '';
-    try {
-      if (codeSent) adv.set(await gotrue('verify', { type: 'email', email, token: f.code.value.trim() }));
-      else if (f.password.value) adv.set(await gotrue('token?grant_type=password', { email, password: f.password.value }));
-      else {
-        await gotrue('otp', { email, create_user: false });
-        codeSent = true; $('#codef').hidden = false; $('#pwf').hidden = true;
-        msg.textContent = 'Check your email for the six-digit code.'; b.disabled = false; f.code.focus(); return;
-      }
-      return advisorStart();
-    } catch (err) {
-      msg.textContent = /signups not allowed|not found/i.test(err.message) ? 'That email is not the advisor account.' : /expired|invalid/i.test(err.message) ? 'That code or password didn’t work.' : err.message;
-    }
-    b.disabled = false;
-  };
-  $('#toClient').onclick = () => gate();
-}
-
-// ---------------------------------------------------------------- advisor
-let homes = [];
-async function advisorStart() {
-  const t = await adv.token();
-  if (!t) return advisorGate();
-  app.innerHTML = '<div class="loading">Loading your clients’ homes</div>';
-  let list;
-  try { list = await rpc('client_portal_homes', {}, t); } catch { list = null; }
-  if (!list) { adv.clear(); gate('That account is not the portal’s advisor.'); return; }
-  homes = list;
-  $('#signout').hidden = false;
-  if (!homes.length) { app.innerHTML = '<div class="wrap loading">No active seller homes yet. Run client_portal_sync().</div>'; return; }
-  const id = homes.some((h) => h.id === params.get('home')) ? params.get('home') : homes[0].id;
-  advisorOpen(id);
-}
-async function advisorOpen(id) {
-  const t = await adv.token(); if (!t) return advisorGate();
-  params.set('home', id); history.replaceState(null, '', '?' + params);
-  app.innerHTML = '<div class="loading">Loading</div>';
-  const p = await rpc('client_portal_view', { p_home: id }, t).catch(() => null);
-  if (!p) { app.innerHTML = '<div class="wrap loading">That home could not be loaded.</div>'; return; }
-  advisorBar(p);
+  let r;
+  try { r = await fetch(base + '/data', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } }); }
+  catch { return message('The page could not load just now. Try again in a minute.'); }
+  if (r.status === 401) return location.reload();        // signed out or the password changed: back to the sign-in card
+  if (!r.ok) return message('The page could not load just now. Try again in a minute.');
+  const p = await r.json();
+  if (p.pending) return message('Your page is ready; its first figures arrive with tonight’s market refresh.');
   render(p);
 }
-function advisorBar(p) {
-  const bar = $('#advisor'); bar.hidden = false;
-  const d = p.delivery || {}, access = p.access || [];
-  bar.innerHTML = `<div class="wrap">
-    <div class="row">
-      <label class="field grow"><span>Advisor view · ${homes.length} homes</span>
-        <select id="homeSel">${homes.map((h) => `<option value="${esc(h.id)}"${h.id === p.home.id ? ' selected' : ''}>${esc(h.address)} · ${esc(h.village)} · ${esc(phaseLabel(h.phase))} · ${fmt.short(h.projected_price)}${h.invited ? ' · invited' : ''}</option>`).join('')}</select></label>
-      <span class="badge ${d.send_mode === 'send' ? 'send' : 'hold'}">${d.send_mode === 'send' ? 'Friday letters sending' : 'Friday letters held'}</span>
-    </div>
-    <details${params.get('manage') ? ' open' : ''}><summary>Manage this home</summary><div class="panel">
-      <div class="stack"><h3>Projected price</h3>
-        <p>Step 3.06B. The market-adjusted value runs from the day you set it. Today: ${fmt.money(p.home.projected_price)}, set ${fmt.date(p.home.price_set_on)}.</p>
-        <form id="priceF" class="row"><label class="field grow"><span>New projected price</span><input name="price" inputmode="numeric" placeholder="${esc(p.home.projected_price)}"></label><button class="btn">Set</button></form>
-        <p class="msg" id="priceMsg"></p></div>
-      <div class="stack"><h3>Client access</h3>
-        <ul class="access">${access.length ? access.map((a) => `<li><span>${esc(a.email)}</span><small>${a.revoked ? 'withdrawn' : a.last_seen ? 'seen ' + fmt.date(String(a.last_seen).slice(0, 10)) : 'not yet signed in'}</small>${a.revoked ? '' : `<button class="linkbtn" data-revoke="${esc(a.email)}" type="button">Withdraw</button>`}</li>`).join('') : '<li><span>No one invited yet.</span></li>'}</ul>
-        <form id="inviteF" class="row"><label class="field grow"><span>Client email</span><input name="email" type="email"></label><button class="btn">Create code</button></form>
-        <div id="codeOut"></div></div>
-      <div class="stack"><h3>Friday letters</h3>
-        ${d.send_mode === 'send'
-          ? `<p>Sending every Friday from ${esc(d.sender)} since ${fmt.date(String(d.approved_at || '').slice(0, 10))}.</p><button class="btn" id="holdB" type="button">Hold letters</button>`
-          : `<p>Letters are written every Friday and held here for you to read. Nothing goes out until you switch sending on.</p>
-             <form id="sendF" class="row"><label class="field grow"><span>Send from</span><input name="sender" type="email" placeholder="your work address"></label><button class="btn">Start sending</button></form>`}
-        <button class="linkbtn" id="previewL" type="button">Preview this Friday’s letter</button>
-        <p class="msg" id="delMsg"></p></div>
-    </div></details></div>`;
-  $('#homeSel').onchange = (e) => advisorOpen(e.target.value);
-  $('#priceF').onsubmit = async (e) => {
-    e.preventDefault();
-    const v = parseInt(String(e.target.price.value).replace(/[^0-9]/g, ''), 10);
-    if (!(v > 0)) { $('#priceMsg').textContent = 'Enter a price in dollars.'; return; }
-    const ok = await rpc('client_portal_set_price', { p_home: p.home.id, p_price: v }, await adv.token()).catch(() => null);
-    if (ok) { homes = (await rpc('client_portal_homes', {}, await adv.token()).catch(() => null)) || homes; advisorOpen(p.home.id); }
-    else $('#priceMsg').textContent = 'Not saved.';
-  };
-  $('#inviteF').onsubmit = async (e) => {
-    e.preventDefault();
-    const r = await rpc('client_portal_invite', { p_home: p.home.id, p_email: e.target.email.value }, await adv.token()).catch(() => null);
-    const out = $('#codeOut');
-    if (!r?.ok) { out.innerHTML = '<p class="msg">Check the email address.</p>'; return; }
-    out.innerHTML = `<p>Code for ${esc(r.email)}, shown once. Send it to your client yourself, with the link patrick.realestate/portal.</p><span class="codebox">${esc(r.code)}</span> <button class="linkbtn" id="copyC" type="button">Copy</button>`;
-    $('#copyC').onclick = () => navigator.clipboard?.writeText(r.code);
-    e.target.reset();
-  };
-  bar.querySelectorAll('[data-revoke]').forEach((b) => b.onclick = async () => {
-    await rpc('client_portal_revoke', { p_home: p.home.id, p_email: b.dataset.revoke }, await adv.token()).catch(() => null);
-    params.set('manage', '1'); advisorOpen(p.home.id);
-  });
-  const sendF = $('#sendF');
-  if (sendF) sendF.onsubmit = async (e) => {
-    e.preventDefault();
-    const s = e.target.sender.value.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s)) { $('#delMsg').textContent = 'Enter the address letters go out from.'; return; }
-    if (!window.confirm(`Start sending Friday letters to every invited client, from ${s}?`)) return;
-    const r = await rpc('client_portal_set_delivery', { p_mode: 'send', p_sender: s }, await adv.token()).catch(() => null);
-    $('#delMsg').textContent = r?.ok ? 'Sending is on from this Friday.' : 'Not saved.';
-    if (r?.ok) advisorOpen(p.home.id);
-  };
-  $('#previewL').onclick = () => {
-    const friday = new Date(); friday.setDate(friday.getDate() + ((5 - friday.getDay() + 7) % 7));
-    showLetter(renderLetter(p, { weekOf: friday.toISOString().slice(0, 10) }).html);
-  };
-  const holdB = $('#holdB');
-  if (holdB) holdB.onclick = async () => { await rpc('client_portal_set_delivery', { p_mode: 'hold', p_sender: null }, await adv.token()).catch(() => null); advisorOpen(p.home.id); };
-}
+function message(t) { app.innerHTML = `<div class="wrap loading">${esc(t)}</div>`; }
 
 // ---------------------------------------------------------------- the page
 const phaseLabel = (k) => (PHASES.find((p) => p[0] === k) || [k, k])[1];
@@ -256,6 +53,10 @@ function render(p) {
   const h = p.home, v = p.value || {}, band = p.band, asOf = p.as_of || {};
   const village = esc(h.village);
   document.title = `${h.address} · Private client portal`;
+  // how fresh the figures are, on the page itself: a refresh that stops is visible to the client and to Patrick
+  const built = p.built_at ? new Date(String(p.built_at).replace(' ', 'T') + 'Z') : null;
+  const stale = !built || (Date.now() - built.getTime()) / 36e5 > STALE_HOURS;
+  const asofLine = `<p class="asof${stale ? ' stale' : ''}">${stale ? 'Not refreshed since ' : 'Figures as of '}${built ? built.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : '—'} · MLS sales through ${fmt.date(asOf.sales)}${asOf.market ? ` · MLS feed ${fmt.date(asOf.market)}` : ''}</p>`;
   const lo = fmt.short(band.lo), hi = fmt.short(band.hi);
 
   // hero ------------------------------------------------------------
@@ -279,6 +80,7 @@ function render(p) {
     <p class="eyebrow">${village} · ${esc(phaseLabel(h.phase))}</p>
     <h1>${esc(h.address)}</h1>
     ${facts ? `<p class="facts">${esc(facts)}</p>` : ''}
+    ${asofLine}
     <ol class="phases" aria-label="Where your sale stands">${phases}</ol>
     <div class="value">
       <div><div class="label">${label}</div><div class="big">${big}</div><p class="sub">${sub}</p></div>
@@ -307,12 +109,13 @@ function render(p) {
   const F = p.field || { d: [], p: [], s: [] };
   const nF = F.d.length;
   const epoch = F.epoch ? new Date(F.epoch + 'T12:00:00').getTime() : 0;
+  const fromYear = F.from ? String(F.from).slice(0, 4) : '2008';
   const yearAgoDay = asOf.sales ? (new Date(asOf.sales + 'T12:00:00').getTime() - epoch) / 864e5 - 365 : 0;
   let k12 = 0; for (let i = 0; i < nF; i++) if (F.d[i] >= yearAgoDay && F.p[i] >= band.lo && F.p[i] <= band.hi) k12++;
   if (nF > 20) {
-    html += section('field', `${fmt.int(nF)} homes have sold in ${village} since 2008. ${k12 ? `${fmt.int(k12)} of them sold in your band in the last twelve months.` : 'None sold in your band in the last twelve months.'}`,
+    html += section('field', `${fmt.int(nF)} homes have sold in ${village} since ${fromYear}. ${k12 ? `${fmt.int(k12)} of them sold in your band in the last twelve months.` : 'None sold in your band in the last twelve months.'}`,
       `Each dot is one closed sale. Blue dots sold between ${lo} and ${hi}, the range a buyer at your price also tours; the gold line is your projected price.`,
-      `Source: MLS closed sales in ${village}, January 2008 to ${fmt.date(asOf.sales)}, sales of $50,000 and up. Price scale is logarithmic.`,
+      `Source: MLS closed sales in ${village}, January ${fromYear} to ${fmt.date(F.as_of || asOf.sales)}, sales of $50,000 and up. Price scale is logarithmic.`,
       { toggle: true, legend: `<div class="legend"><span><i style="background:var(--cobalt)"></i>Sold in your band</span><span><i style="background:#C5CEDC;opacity:.5"></i>Other sales</span><span><i class="line" style="background:var(--gold)"></i>Your price</span></div>` });
   }
 
@@ -380,14 +183,14 @@ function render(p) {
   const letters = p.letters || [];
   if (letters.length || p.advisor) {
     html += `<section class="sec" id="letters"><div class="wrap"><div class="head"><div><h2>Friday letters</h2>
-      <p class="dek">${p.advisor ? 'Every letter written for this home. Held letters wait for you; clients see only letters that went out.' : 'Each Friday, the week’s market and your number, in your inbox. Every one sent is listed here.'}</p></div></div>
-      ${letters.length ? `<ul class="letters">${letters.map((l, i) => `<li><span class="d">${fmt.date(l.week_of)}</span><span class="s">${esc(l.subject)}</span>${p.advisor ? `<span class="st ${l.status}">${esc(l.status)}</span>${l.html ? `<button class="linkbtn" data-letter="${i}" type="button">Preview</button>` : ''}` : ''}</li>`).join('')}</ul>` : '<p class="dek">No letter yet. The first is written on Friday.</p>'}
-      <div id="letterPreview"></div></div></section>`;
+      <p class="dek">${p.advisor ? 'Every letter written for this home. Held letters wait for you; your client sees only letters that went out.' : 'Each Friday, the week’s market and your number. Every letter sent to you is kept here.'}</p></div></div>
+      ${letters.length ? `<ul class="letters">${letters.map((l) => `<li><span class="d">${fmt.date(l.week_of)}</span><span class="s"><a class="linkbtn" href="${base}/letter/${esc(l.week_of)}" target="_blank" rel="noopener">Read the letter</a></span>${p.advisor ? `<span class="st ${esc(l.status)}">${esc(l.status)}</span>` : ''}</li>`).join('')}</ul>` : `<p class="dek">${p.advisor ? 'No letter yet. The first is written on Friday and held for you.' : 'No letter yet.'}</p>`}
+      </div></section>`;
   }
 
   html += `<footer class="colophon"><div class="wrap">
     <div><b>Patrick Milhaupt</b>, Global Real Estate Advisor and Associate Broker, Jameson Sotheby’s International Realty. 1050 N Western Ave, Lake Forest, IL 60045. License 475.177332.</div>
-    <div>Updated ${fmt.date(String(asOf.generated || '').slice(0, 10))}. Market figures come from MLS records and are not an appraisal. Your number moves with the market every week; the price we list at is a decision we make together.</div>
+    <div>Updated ${built ? fmt.date(built.toISOString().slice(0, 10)) : fmt.date(String(asOf.generated || '').slice(0, 10))}. Market figures come from MLS records and are not an appraisal. Your number moves with the market every week; the price we list at is a decision we make together.</div>
   </div></footer>`;
 
   app.innerHTML = html;
@@ -422,13 +225,4 @@ function render(p) {
     $('.head > div', s).appendChild(dek);
     wireToggle('launch', () => table([{ h: 'Day', k: 'd' }, { h: 'Views', r: 1, f: (r) => fmt.int(r.v) }, { h: 'Saves', r: 1, f: (r) => fmt.int(r.s) }, { h: 'Typical saves', r: 1, f: (r) => { const q = launchStats.stats.find((x) => x.d === r.d); return q ? fmt.int(q.med) : '—'; } }], launchStats.mine));
   }
-  document.querySelectorAll('[data-letter]').forEach((b) => b.onclick = () => showLetter(letters[+b.dataset.letter].html));
-}
-// Letters render in a sandboxed frame: no scripts, no access to this page.
-function showLetter(html) {
-  const box = $('#letterPreview'); if (!box) return;
-  box.innerHTML = '';
-  const f = document.createElement('iframe');
-  f.className = 'preview'; f.setAttribute('sandbox', ''); f.title = 'Letter preview'; f.srcdoc = html;
-  box.appendChild(f); f.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

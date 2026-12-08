@@ -1,7 +1,7 @@
-// The Friday letter: one email-safe page per home, rendered from the same payload the portal reads
-// (client_portal_letter_data, SQL 303 in claude-os). Pure string building, no DOM, so it runs in the browser (the
-// advisor's preview) and in Node (the Friday agent). Paper theme: ivory, Mystic Navy, gold hairlines.
-// Every figure comes from the payload; when a figure is missing the line is left out, never guessed.
+// The Friday letter: one email-safe page per home. The portal's Function (portal/server.js) renders it on request
+// from the snapshot frozen that Friday (D1 portal_letter), so what Patrick reads is what would be sent. Pure string
+// building, no DOM. Paper theme: ivory, Mystic Navy, gold hairlines. Every figure comes from the snapshot; when a
+// figure is missing the line is left out, never guessed.
 
 const C = { paper: '#F7F3EA', card: '#FFFDF8', navy: '#13273F', ink: '#13273F', ink2: '#3C4B60', ink3: '#5F7699', rule: '#E4DCCB', gold: '#C2A265', goldText: '#7A5F33', cobalt: '#0047AB', faint: '#D6E0F0' };
 // Times New Roman, not Georgia, as the fallback: Georgia only has old-style figures, and every brand numeral is lining.
