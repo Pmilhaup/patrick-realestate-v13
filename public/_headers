@@ -18,6 +18,12 @@
 /library/*
   X-Robots-Tag: noindex
 
+# Private client portal: never indexed, never cached stale (the shell holds no client data; data comes signed in).
+/portal*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
+  Referrer-Policy: no-referrer
+
 # Atlas basemap: static vector tiles, served as Mapbox Vector Tiles so the CDN compresses them, cached for a week.
 /atlas/tiles/*
   Content-Type: application/vnd.mapbox-vector-tile
