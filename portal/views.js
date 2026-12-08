@@ -1,8 +1,12 @@
 // Client portal: the server-rendered pages (sign-in, the page shell, Patrick's admin). Plain strings, no client data
 // in this file: everything shown comes from D1 at request time.
 
+import { SITES, FIELDS, siteLabel, utcToCtInput } from './listing.js';
+
 export const VILLAGES = ['Glencoe', 'Highland Park', 'Kenilworth', 'Lake Bluff', 'Lake Forest', 'Wilmette', 'Winnetka'];
 export const PHASES = [['pre_listing', 'Pre-listing'], ['launch', 'Launch'], ['live', 'On market'], ['under_contract', 'Under contract'], ['closed', 'Closed']];
+// where the market-area map opens for a home with no saved centre and no parcel match yet (village halls, public)
+const VILLAGE_CENTRE = { Glencoe: [42.135, -87.7581], 'Highland Park': [42.1817, -87.8003], Kenilworth: [42.0859, -87.7173], 'Lake Bluff': [42.2786, -87.8342], 'Lake Forest': [42.2586, -87.8406], Wilmette: [42.0723, -87.7228], Winnetka: [42.1081, -87.7359] };
 const phaseLabel = (k) => (PHASES.find((p) => p[0] === k) || [k, k])[1];
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,7 +32,7 @@ function doc(title, body, opts = {}) {
 <link rel="icon" href="/brand/mark/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/brand/fonts.css">
 <link rel="stylesheet" href="/portal/portal.css">
-${opts.script ? '<script type="module" src="/portal/portal.js"></script>' : ''}
+${opts.script ? '<script type="module" src="/portal/portal.js"></script>' : ''}${opts.admin ? '<script type="module" src="/portal/admin.js"></script>' : ''}
 </head>
 <body${opts.bodyClass ? ` class="${opts.bodyClass}"` : ''}>
 ${body}
@@ -143,7 +147,95 @@ function dataCell(h, snap) {
   return `${st}<small>Sales through ${day(snap.as_of)} · built ${when(snap.built_at)}</small>`;
 }
 
-export function adminPage({ origin, homes, snaps, markets, run, letters, config, flash, password }) {
+// ---------------------------------------------------------------- admin: the live listing and the market area
+const short = (v) => (v == null ? '—' : v >= 1e6 ? '$' + (v / 1e6).toFixed(v >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M' : '$' + Math.round(v / 1e3) + 'K');
+const ctTime = (t) => { if (!t) return '—'; const [d, hm] = String(t).split(' '); const [H, M] = (hm || '0:0').split(':').map(Number); return `${day(d)}, ${((H + 11) % 12) + 1}:${String(M).padStart(2, '0')} ${H < 12 ? 'AM' : 'PM'}`; };
+
+function areaForm(h, a = {}, snap) {
+  const c = a.lat != null ? [a.lat, a.lng] : snap && snap.lat != null ? [snap.lat, snap.lng] : VILLAGE_CENTRE[h.village] || [42.2, -87.8];
+  const r = a.radius_mi ?? 1;
+  const village = a.radius_mi == null;
+  const anchor = a.list_price || h.projected_price;
+  const lo = Math.round(anchor * (1 - (a.lo_pct ?? 25) / 100)), hi = Math.round(anchor * (1 + (a.hi_pct ?? 33) / 100));
+  const now = snap && snap.n_comp != null ? `As of this morning: ${snap.n_comp} for sale in the ${village ? 'village' : 'area'} between ${short(snap.lo)} and ${short(snap.hi)}${snap.n_contracts ? `, ${snap.n_contracts} under contract` : ''}.` : 'Counts appear after the next morning’s refresh.';
+  return `<form method="post" action="/portal/admin" class="area" data-area>
+    <input type="hidden" name="op" value="area"><input type="hidden" name="slug" value="${esc(h.slug)}">
+    <input type="hidden" name="lat" value="${esc(c[0])}"><input type="hidden" name="lng" value="${esc(c[1])}">
+    <div class="areagrid">
+      <div>
+        <h3>Market and competition area</h3>
+        <p class="hint0">Click the map to move the centre; the slider sets the radius. The page compares your home with sales and listings inside the circle, in the price range below.</p>
+        <div class="seg" role="radiogroup" aria-label="Area">
+          <label><input type="radio" name="scope" value="radius"${village ? '' : ' checked'}> Radius</label>
+          <label><input type="radio" name="scope" value="village"${village ? ' checked' : ''}> Whole village</label>
+        </div>
+        <label class="field"><span>Radius <b data-rlabel>${esc(r)} mi</b></span><input type="range" name="radius_mi" min="0.25" max="5" step="0.25" value="${esc(r)}"${village ? ' disabled' : ''}></label>
+        <div class="fgrid two">
+          <label class="field"><span>Agreed list price</span><input name="list_price" inputmode="numeric" value="${a.list_price ? esc(a.list_price) : ''}" placeholder="${esc(h.projected_price)}"></label>
+          <label class="field"><span>Agreed on</span><input name="list_price_on" type="date" value="${esc(a.list_price_on || '')}"></label>
+          <label class="field"><span>Range: % below</span><input name="lo_pct" inputmode="numeric" value="${esc(a.lo_pct ?? 25)}"></label>
+          <label class="field"><span>Range: % above</span><input name="hi_pct" inputmode="numeric" value="${esc(a.hi_pct ?? 33)}"></label>
+        </div>
+        <p class="hint0" data-range data-anchor="${esc(anchor)}">Watching ${short(lo)} to ${short(hi)} around ${a.list_price ? 'the agreed list price' : 'the projected price, until you enter a list price'}.</p>
+        <p class="hint0">${esc(now)}</p>
+        <button class="btn" type="submit">Save area</button>
+      </div>
+      <div class="mapbox"><div class="map" data-map data-lat="${esc(c[0])}" data-lng="${esc(c[1])}" data-r="${esc(r)}"${village ? ' data-village="1"' : ''} role="img" aria-label="Map of the market area"></div>
+        <div class="mapctl"><button type="button" class="linkbtn" data-zoom="1" aria-label="Zoom in">Zoom in</button><button type="button" class="linkbtn" data-zoom="-1" aria-label="Zoom out">Zoom out</button><span class="attr">Map © OpenStreetMap contributors</span></div>
+      </div>
+    </div>
+  </form>`;
+}
+
+function listingForm(h, l = {}, links = []) {
+  const by = Object.fromEntries(links.map((x) => [x.site, x]));
+  return `<form method="post" action="/portal/admin" class="listingf">
+    <input type="hidden" name="op" value="listing"><input type="hidden" name="slug" value="${esc(h.slug)}">
+    <h3>The live listing</h3>
+    <div class="fgrid">
+      <label class="field"><span>MLS number</span><input name="mls_number" inputmode="numeric" value="${esc(l.mls_number || '')}" placeholder="Found from the MLS if blank"></label>
+      <label class="field"><span>Live since (Central)</span><input name="live_at" type="datetime-local" value="${esc(utcToCtInput(l.live_at))}"></label>
+      <label class="field span2"><span>ShowingTime feedback</span><select name="feedback_mode">${opt('auto', 'Shows on the page as it arrives', l.feedback_mode || 'auto')}${opt('review', 'Arrives hidden until I show it', l.feedback_mode || 'auto')}</select></label>
+      ${SITES.map(([k, label]) => { const x = by[k]; return `<label class="field span2"><span>${esc(label)}${x && !x.hidden ? ` <i>${x.source === 'auto' ? 'found by the morning run' : 'yours'}</i>` : ''}</span><input name="link_${k}" type="url" maxlength="400" value="${x && !x.hidden && x.url ? esc(x.url) : ''}" placeholder="https://"></label>`; }).join('')}
+    </div>
+    <button class="btn" type="submit">Save listing</button> <span class="hint">The check runs on the first morning 24 hours after go-live, and again 24 hours after any MLS price or status change.</span>
+  </form>`;
+}
+
+function checkTable(rows) {
+  if (!rows || !rows.length) return `<p class="hint0">No listing check yet. It runs on the first morning at least 24 hours after the listing goes live.</p>`;
+  const at = rows[0].checked_at;
+  const sites = SITES.map((s) => s[0]).filter((k) => rows.some((r) => r.site === k));
+  const cell = (r) => !r ? '<td>—</td>'
+    : r.result === 'ok' ? `<td class="ok" title="${esc(r.site_value || '')}">✓</td>`
+    : r.result === 'issue' ? `<td class="bad">✗<small>MLS ${esc(r.mls_value ?? '—')}<br>shows ${esc(r.site_value ?? '—')}</small></td>`
+    : `<td class="un">not visible</td>`;
+  const issues = rows.filter((r) => r.result === 'issue').length;
+  return `<h3>Listing check, ${when(at)} <span class="st ${issues ? 'warn' : 'ok'}">${issues ? `${issues} ${issues === 1 ? 'issue' : 'issues'}` : 'no issues found'}</span></h3>
+    <div class="tablewrap flat"><table class="data check"><thead><tr><th></th>${sites.map((k) => `<th>${esc(siteLabel(k))}</th>`).join('')}</tr></thead>
+    <tbody>${FIELDS.map(([f, label]) => `<tr><th>${esc(label)}</th>${sites.map((k) => cell(rows.find((r) => r.site === k && r.field === f))).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="hint0">“Not visible” is not a pass: the check reads Zillow through its own connector and never scrapes a listing site, so open the others and look at photos and description yourself.</p>`;
+}
+
+function feedbackList(h, fb = []) {
+  if (!fb.length) return `<p class="hint0">No ShowingTime feedback yet.</p>`;
+  return `<h3>ShowingTime feedback</h3><ul class="fb">${fb.map((f) => `<li class="${f.hidden ? 'off' : ''}">
+    <div class="d">${esc(ctTime(f.shown_at))}</div>
+    <div class="b">${[f.interest, f.experience && 'Showing: ' + f.experience, f.price_view && 'Price: ' + f.price_view, f.rating && f.rating + ' of 5'].filter(Boolean).map(esc).join(' · ') || '<i>No answers</i>'}${f.comment ? `<q>${esc(f.comment)}</q>` : ''}</div>
+    <form method="post" action="/portal/admin"><input type="hidden" name="op" value="feedback"><input type="hidden" name="slug" value="${esc(h.slug)}"><input type="hidden" name="ref" value="${esc(f.ref)}"><input type="hidden" name="hide" value="${f.hidden ? '0' : '1'}"><button class="linkbtn" type="submit">${f.hidden ? 'Show to client' : 'Hide'}</button></form>
+  </li>`).join('')}</ul>`;
+}
+
+function listingLine(h, L) {
+  const s = L.shows[h.slug], fb = (L.feedback[h.slug] || []), ck = L.checks[h.slug] || [];
+  const issues = ck.filter((r) => r.result === 'issue').length;
+  const bits = [s && s.shown ? `${s.shown} shown` : null, s && s.booked ? `${s.booked} booked` : null, fb.length ? `${fb.length} feedback` : null,
+    ck.length ? (issues ? `<span class="st warn">${issues} listing ${issues === 1 ? 'issue' : 'issues'}</span>` : 'listing checked') : null].filter(Boolean);
+  return bits.length ? `<small>${bits.join(' · ')}</small>` : '';
+}
+
+export function adminPage({ origin, homes, snaps, markets, run, letters, config, flash, password, listing }) {
+  const L = listing || { listing: {}, links: {}, feedback: {}, checks: {}, shows: {}, area: {} };
   const snap = Object.fromEntries(snaps.map((s) => [s.slug, s]));
   const lettersBy = {};
   for (const l of letters) (lettersBy[l.slug] ||= []).push(l);
@@ -167,8 +259,8 @@ export function adminPage({ origin, homes, snaps, markets, run, letters, config,
   const rows = homes.map((h) => {
     const ls = lettersBy[h.slug] || [];
     return `<tr id="h-${esc(h.slug)}" class="${h.active ? '' : 'locked'}">
-      <td><b>${esc(h.title)}</b>${h.title !== h.address ? `<small>${esc(h.address)}</small>` : ''}<small>${esc(h.village)} · ${esc(phaseLabel(h.phase))}</small></td>
-      <td class="r"><span class="fig">${money(h.projected_price)}</span><small>set ${day(h.price_set_on)}</small></td>
+      <td><b>${esc(h.title)}</b>${h.title !== h.address ? `<small>${esc(h.address)}</small>` : ''}<small>${esc(h.village)} · ${esc(phaseLabel(h.phase))}</small>${listingLine(h, L)}</td>
+      <td class="r"><span class="fig">${money(h.projected_price)}</span><small>set ${day(h.price_set_on)}</small>${L.area[h.slug]?.list_price ? `<small>list ${short(L.area[h.slug].list_price)}${L.area[h.slug].list_price_on ? `, agreed ${day(L.area[h.slug].list_price_on)}` : ''}</small>` : ''}</td>
       <td>${h.active ? dataCell(h, snap[h.slug]) : '<span class="st">Locked</span><small>Not refreshed while locked</small>'}</td>
       <td>${h.pw_hash ? `Set<small>${when(h.pw_set_at)}</small>` : '<span class="st warn">None yet</span>'}</td>
       <td class="acts">
@@ -181,6 +273,13 @@ export function adminPage({ origin, homes, snaps, markets, run, letters, config,
         <form method="post" action="/portal/admin" class="edit"><input type="hidden" name="op" value="edit"><input type="hidden" name="slug" value="${esc(h.slug)}">
           ${homeFields(h)}<button class="btn" type="submit">Save</button> <span class="hint">Changes reach the page after the next morning’s refresh.</span></form>
         ${ls.length ? `<ul class="letters">${ls.map((l) => `<li><span class="d">${day(l.week_of)}</span><span class="s"><a class="linkbtn" href="/portal/admin/letter/${esc(h.slug)}/${esc(l.week_of)}" target="_blank" rel="noopener">Read the letter</a></span><span class="st ${esc(l.status)}">${esc(l.status)}</span></li>`).join('')}</ul>` : ''}
+      </details>
+      <details><summary>Market area, listing and showings</summary>
+        ${areaForm(h, L.area[h.slug], snap[h.slug])}
+        <div class="lgrid">
+          <div>${listingForm(h, L.listing[h.slug], L.links[h.slug])}</div>
+          <div>${checkTable(L.checks[h.slug])}${feedbackList(h, L.feedback[h.slug])}</div>
+        </div>
       </details></td></tr>`;
   }).join('');
 
@@ -206,5 +305,5 @@ export function adminPage({ origin, homes, snaps, markets, run, letters, config,
     <p class="dek">Address and projected price are all it needs; the page matches the parcel and any listing on its own. Make the password after adding.</p>
     <form method="post" action="/portal/admin"><input type="hidden" name="op" value="add">${homeFields()}<button class="btn" type="submit">Add home</button></form>
   </section>
-</div></main>`, { bodyClass: 'adm' });
+</div></main>`, { bodyClass: 'adm', admin: true });
 }

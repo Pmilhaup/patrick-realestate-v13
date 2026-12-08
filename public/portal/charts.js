@@ -255,19 +255,21 @@ export function competitionChart(box, comps, band, projected) {
 }
 
 // ---------------------------------------------------------------- 4. launch: saves by day against every tracked launch
-export function launchChart(box, launch) {
+export function launchChart(box, launch, opts = {}) {
+  const typical = opts.typical || 'Typical launch';
   const t = tip(box);
   const mine = launch.mine.map(([d, v, s]) => ({ d, v, s })).filter((p) => p.s != null);
   const byDay = new Map();
   for (const [d, s] of launch.field) (byDay.get(d) || byDay.set(d, []).get(d)).push(s);
   const days = [...byDay.keys()].sort((a, b) => a - b);
-  const stats = days.map((d) => { const a = byDay.get(d).sort((p, q) => p - q); return { d, q1: quantile(a, 0.25), med: quantile(a, 0.5), q3: quantile(a, 0.75), n: a.length, all: a }; });
+  // the band and the typical line need a crowd: a day with fewer than ten launches (the newest days) is dots only
+  const stats = days.map((d) => { const a = byDay.get(d).sort((p, q) => p - q); return { d, q1: quantile(a, 0.25), med: quantile(a, 0.5), q3: quantile(a, 0.75), n: a.length, all: a }; }).filter((p) => p.n >= 10);
   const dmax = Math.max(14, ...days, ...mine.map((p) => p.d));
   const smax = Math.max(10, quantile([...launch.field.map((f) => f[1])].sort((a, b) => a - b), 0.98) || 0, ...mine.map((p) => p.s)) * 1.1;
   responsive(box, (W) => {
     box.querySelector('svg')?.remove();
     const H = W < 560 ? 260 : 320, m = { l: 44, r: W < 560 ? 18 : 110, t: 24, b: 36 };
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Zillow saves by day on market, this listing against every tracked launch' });
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': opts.aria || 'Zillow saves by day on market, this listing against every tracked launch' });
     box.prepend(svg);
     const x = lin(0, dmax, m.l, W - m.r), y = lin(0, smax, H - m.b, m.t);
     const ax = el('g', { class: 'axis' }, svg), grid = el('g', { class: 'grid' }, svg);
@@ -288,7 +290,7 @@ export function launchChart(box, launch) {
       el('path', { d: top + bot + 'Z', fill: css('--cobalt-faint') }, svg);
       el('path', { d: stats.map((p, i) => (i ? 'L' : 'M') + x(p.d) + ' ' + y(p.med)).join(''), fill: 'none', stroke: css('--slate-solid'), 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }, svg);
       const l = stats[stats.length - 1];
-      if (W >= 560) el('text', { x: x(l.d) + 8, y: y(l.med) + 4, class: 'lbl' }, svg).textContent = 'Typical launch';
+      if (W >= 560) el('text', { x: x(l.d) + 8, y: y(l.med) + 4, class: 'lbl' }, svg).textContent = typical;
     }
     if (mine.length) {
       el('path', { d: mine.map((p, i) => (i ? 'L' : 'M') + x(p.d) + ' ' + y(p.s)).join(''), fill: 'none', stroke: css('--cobalt'), 'stroke-width': 2 }, svg);
@@ -311,6 +313,73 @@ export function launchChart(box, launch) {
     hit.addEventListener('pointerleave', () => t.hide());
   });
   return { mine, stats };
+}
+
+// ---------------------------------------------------------------- showings: day by time of day
+// One column per day since the listing went live, the time of day down the side, one dot per appointment: filled
+// once shown, a ring while booked, an ivory halo when the buyer's agent sent feedback. Weekends are shaded; a gold
+// rule marks today. shows: [{at: 'YYYY-MM-DD HH:MM' Central, status: 'shown'|'booked'}]; fbAt: the slots with feedback.
+export function showingsChart(box, since, shows, today, fbAt = []) {
+  const t = tip(box);
+  const DAYMS = 864e5;
+  const day = (k) => Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8, 10));
+  const d0 = day(since), dT = day(today);
+  const last = shows.reduce((m, s) => Math.max(m, day(s.at)), dT);
+  const n = Math.max(21, Math.round((last - d0) / DAYMS) + 2);
+  const fb = new Set(fbAt), fbDay = new Set(fbAt.map((a) => a.slice(0, 10)));
+  const mins = (a) => { const [H, M] = a.slice(11, 16).split(':').map(Number); return Math.max(480, Math.min(1200, H * 60 + M)); };
+  const hm = (a) => { const [H, M] = a.slice(11, 16).split(':').map(Number); return `${((H + 11) % 12) + 1}:${String(M).padStart(2, '0')} ${H < 12 ? 'AM' : 'PM'}`; };
+  const label = (ms, o) => new Date(ms).toLocaleDateString('en-US', { timeZone: 'UTC', ...o });
+  responsive(box, (W) => {
+    box.querySelector('svg')?.remove();
+    const narrow = W < 560;
+    const H = narrow ? 240 : 300, m = { l: narrow ? 40 : 56, r: narrow ? 10 : 24, t: 30, b: 30 };
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Showings by day and time of day since the listing went live' });
+    box.prepend(svg);
+    const cw = (W - m.l - m.r) / n;
+    const xd = (ms) => m.l + (Math.round((ms - d0) / DAYMS) + 0.5) * cw;
+    const y = lin(480, 1200, m.t, H - m.b);
+    const ax = el('g', { class: 'axis' }, svg), grid = el('g', { class: 'grid' }, svg);
+    // weekends, then the hours
+    for (let i = 0; i < n; i++) {
+      const wd = new Date(d0 + i * DAYMS).getUTCDay();
+      if (wd === 0 || wd === 6) el('rect', { x: m.l + i * cw, y: m.t, width: cw, height: H - m.t - m.b, fill: css('--ink'), opacity: 0.035 }, svg);
+    }
+    for (const [v, txt] of [[540, '9 AM'], [720, 'Noon'], [900, '3 PM'], [1080, '6 PM']]) {
+      el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, grid);
+      el('text', { x: m.l - 10, y: y(v) + 4, 'text-anchor': 'end' }, ax).textContent = txt;
+    }
+    el('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: 'base' }, ax);
+    // dates: the first day, then each Monday (every other one when the columns are narrow)
+    let mondays = 0;
+    for (let i = 0; i < n; i++) {
+      const ms = d0 + i * DAYMS, wd = new Date(ms).getUTCDay();
+      if (i === 0 || (wd === 1 && i > 2 && (cw * 7 > 64 || mondays++ % 2 === 0))) {
+        el('line', { x1: xd(ms), x2: xd(ms), y1: H - m.b, y2: H - m.b + 5, class: 'base' }, ax);
+        el('text', { x: xd(ms), y: H - m.b + 19, 'text-anchor': i === 0 ? 'start' : 'middle', dx: i === 0 ? -cw / 2 : 0 }, ax).textContent = label(ms, { month: 'short', day: 'numeric' });
+      }
+    }
+    el('text', { x: m.l, y: m.t - 12, class: 'lbl' }, svg).textContent = 'Went live';
+    // today
+    if (dT >= d0) {
+      el('line', { x1: xd(dT), x2: xd(dT), y1: m.t - 6, y2: H - m.b, stroke: css('--gold'), 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg);
+      el('text', { x: xd(dT), y: m.t - 12, 'text-anchor': 'middle', class: 'story' }, svg).textContent = 'Today';
+    }
+    // appointments: two at the same minute sit side by side
+    const r = Math.max(3, Math.min(7, cw * 0.3));
+    const seen = new Map();
+    for (const s of shows) {
+      const k = s.at.slice(0, 16), nth = seen.get(k) || 0; seen.set(k, nth + 1);
+      const cx = xd(day(s.at)) + nth * r * 1.2, cy = y(mins(s.at));
+      if (fb.has(k)) el('circle', { cx, cy, r: r + 3.5, fill: 'none', stroke: css('--ink'), 'stroke-width': 1, opacity: 0.75 }, svg);
+      if (s.status === 'booked') el('circle', { cx, cy, r: r - 0.75, fill: 'none', stroke: css('--cobalt'), 'stroke-width': 1.5 }, svg);
+      else el('circle', { cx, cy, r, fill: css('--cobalt') }, svg);
+      const hit = el('circle', { cx, cy, r: Math.max(r + 5, 10), fill: 'transparent' }, svg);
+      const same = shows.filter((x) => x.at.slice(0, 10) === s.at.slice(0, 10));
+      hit.addEventListener('pointerenter', () => t.show(`<b>${label(day(s.at), { weekday: 'short', month: 'short', day: 'numeric' })}, ${hm(s.at)}</b>${row('Status', s.status === 'booked' ? 'Booked' : 'Shown')}${fb.has(k) ? row('Feedback', 'received') : fbDay.has(s.at.slice(0, 10)) && same.length > 1 ? row('Feedback', 'for one showing this day') : ''}${same.length > 1 ? row('That day', same.length + ' showings') : ''}`, cx, cy));
+      hit.addEventListener('pointerleave', () => t.hide());
+    }
+  });
 }
 
 // ---------------------------------------------------------------- 5. Zestimate history

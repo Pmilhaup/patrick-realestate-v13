@@ -7,6 +7,7 @@
 // Fails closed: no D1 binding, no page; no admin secret, no admin.
 import { renderLetter } from '../public/portal/letter.js';
 import * as A from './auth.js';
+import * as L from './listing.js';
 import * as V from './views.js';
 
 const SLUG = /^[a-z2-7]{26}$/;
@@ -23,12 +24,16 @@ const BASE = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 const PAGE_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'";
+// The admin page also draws OpenStreetMap tiles under the market-area map (Patrick only; client pages load nothing
+// from another site).
+const ADMIN_CSP = PAGE_CSP.replace("img-src 'self' data:", "img-src 'self' data: https://tile.openstreetmap.org");
 // Letters are email HTML: no scripts, no forms, a sandbox of their own.
 const LETTER_CSP = "sandbox allow-popups allow-popups-to-escape-sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src https: data:; font-src https: data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
 
 function html(body, status = 200, extra = {}) {
   return new Response(body, { status, headers: { ...BASE, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': PAGE_CSP, 'X-Frame-Options': 'DENY', ...extra } });
 }
+const adminHtml = (body, status = 200) => html(body, status, { 'Content-Security-Policy': ADMIN_CSP });
 function json(obj, status = 200) {
   return new Response(JSON.stringify(obj), { status, headers: { ...BASE, 'Content-Type': 'application/json; charset=utf-8' } });
 }
@@ -75,6 +80,8 @@ async function miss(db, k) {
   ]);
 }
 const getHome = (db, slug) => db.prepare('select * from portal_home where slug = ?1').bind(slug).first();
+// Until the live-listing tables (schema.sql) are in D1, pages and admin carry on without them instead of failing.
+const noTables = (empty) => (e) => { if (/no such table/i.test(String(e && e.message))) return empty; throw e; };
 
 async function isAdmin(req, env, db) {
   if (!env.PORTAL_ADMIN_PASSWORD) return false;
@@ -114,13 +121,14 @@ async function client(req, env, db, parts, url) {
   return html(V.notice(), 404);
 }
 
-// Snapshot + the village's field + the launch field + the letter list: one JSON for portal.js.
+// Snapshot + the village's field + the launch field + the letter list + the live listing: one JSON for portal.js.
 async function pageData(db, home, advisor) {
-  const [snap, field, launch, letters] = await Promise.all([
+  const [snap, field, launch, letters, listing] = await Promise.all([
     db.prepare('select as_of, built_at, body from portal_snapshot where slug = ?1').bind(home.slug).first(),
     db.prepare('select as_of, built_at, body from portal_market where key = ?1').bind('field:' + home.village).first(),
     db.prepare("select as_of, built_at, body from portal_market where key = 'launch'").first(),
     db.prepare(`select week_of, status from portal_letter where slug = ?1 ${advisor ? '' : "and status = 'sent'"} order by week_of desc limit 26`).bind(home.slug).all(),
+    L.listingData(db, home.slug, advisor).catch(noTables({ links: [], showings: [], feedback: [], now: L.nowCT() })),
   ]);
   if (!snap) return { pending: true, title: home.title, advisor };
   const p = JSON.parse(snap.body);
@@ -130,9 +138,10 @@ async function pageData(db, home, advisor) {
   p.field = field ? JSON.parse(field.body) : null;
   if (p.launch) {
     const L = launch ? JSON.parse(launch.body) : null;
-    p.launch = { ...p.launch, field: L ? L.field : [], n_launches: L ? L.n_launches : 0 };
+    p.launch = { ...p.launch, field: L ? L.field : [], n_launches: L ? L.n_launches : 0, villages: (L && L.villages) || [], n_by_village: (L && L.n_by_village) || {} };
   }
   p.letters = (letters.results || []).map((l) => ({ week_of: l.week_of, status: l.status }));
+  p.listing = listing;
   return p;
 }
 
@@ -172,7 +181,7 @@ async function admin(req, env, db, parts, url) {
   if (!secret) return html(V.adminLogin('', true), 503);
   if (!ok) return parts.length ? redirect('/portal/admin') : html(V.adminLogin());
 
-  if (parts.length === 0) return html(await adminView(db, url, { flash: DONE[url.searchParams.get('done')] }));
+  if (parts.length === 0) return adminHtml(await adminView(db, url, { flash: DONE[url.searchParams.get('done')] }));
   // /portal/admin/letter/<page>/<week | next>
   if (parts[0] === 'letter' && parts.length === 3 && SLUG.test(parts[1])) {
     const home = await getHome(db, parts[1]);
@@ -196,6 +205,10 @@ const DONE = {
   saved: 'Saved. The page shows the change after the next morning’s refresh.',
   locked: 'Locked. The page is closed and its figures stop refreshing.',
   unlocked: 'Unlocked. The old password works again.',
+  listing: 'Listing saved. Links show on the page at once; the next morning’s run checks them.',
+  hidden: 'Hidden. Your client no longer sees that feedback.',
+  shown: 'Shown. Your client sees that feedback on the page.',
+  area: 'Market area saved. The page follows it from the next morning’s refresh.',
 };
 
 async function overall(db) {
@@ -210,15 +223,17 @@ function nextFriday() {
 }
 
 async function adminView(db, url, extra = {}) {
-  const [homes, snaps, markets, run, letters, config] = await Promise.all([
+  const [homes, snaps, markets, run, letters, config, listing] = await Promise.all([
     db.prepare('select * from portal_home order by active desc, updated_at desc').all(),
-    db.prepare('select slug, as_of, built_at from portal_snapshot').all(),
+    db.prepare(`select slug, as_of, built_at, json_extract(body, '$.home.lat') lat, json_extract(body, '$.home.lng') lng,
+      json_array_length(body, '$.competition') n_comp, json_extract(body, '$.contracts') n_contracts, json_extract(body, '$.band.lo') lo, json_extract(body, '$.band.hi') hi from portal_snapshot`).all(),
     db.prepare('select key, as_of, built_at from portal_market').all(),
     db.prepare('select * from portal_run order by run_at desc limit 1').first(),
     db.prepare('select slug, week_of, status from portal_letter order by week_of desc').all(),
     db.prepare('select send_mode, sender from portal_config where id = 1').first(),
+    L.adminListing(db).catch(noTables({ listing: {}, links: {}, feedback: {}, checks: {}, shows: {}, area: {} })),
   ]);
-  return V.adminPage({ origin: url.origin, homes: homes.results || [], snaps: snaps.results || [], markets: markets.results || [], run, letters: letters.results || [], config, ...extra });
+  return V.adminPage({ origin: url.origin, homes: homes.results || [], snaps: snaps.results || [], markets: markets.results || [], run, letters: letters.results || [], config, listing, ...extra });
 }
 
 // Reads and checks the add / edit form. Returns [row, error].
@@ -243,11 +258,50 @@ function homeForm(form) {
   return [row, null];
 }
 
+// Reads and checks the listing form (MLS number, go-live time, feedback mode, links). Returns [row, error].
+function listingForm(form) {
+  const s = (k, n = 400) => String(form.get(k) || '').trim().slice(0, n);
+  const mls = s('mls_number', 20).replace(/\D/g, '');
+  const liveIn = s('live_at', 20);
+  const row = { mls_number: mls || null, live_at: L.ctToUtc(liveIn), feedback_mode: s('feedback_mode') === 'review' ? 'review' : 'auto', links: {} };
+  if (mls && !(mls.length >= 6 && mls.length <= 10)) return [null, 'The MLS number is six to ten digits.'];
+  if (liveIn && !row.live_at) return [null, 'Enter the go-live time as a date and time.'];
+  for (const [site] of L.SITES) {
+    const [u, err] = L.cleanLink(site, form.get('link_' + site));
+    if (err) return [null, err];
+    row.links[site] = u;
+  }
+  return [row, null];
+}
+
+// Reads and checks the market-area form (agreed list price, price range, radius and centre). Returns [row, error].
+function areaForm(form) {
+  const s = (k, n = 40) => String(form.get(k) || '').trim().slice(0, n);
+  const int = (k) => { const v = s(k).replace(/[^0-9]/g, ''); return v ? parseInt(v, 10) : null; };
+  const num = (k) => { const v = s(k); return v === '' ? null : Number(v); };
+  const row = {
+    list_price: int('list_price'), list_price_on: s('list_price_on') || null,
+    lat: num('lat'), lng: num('lng'), radius_mi: s('scope') === 'village' ? null : num('radius_mi'),
+    lo_pct: int('lo_pct') ?? 25, hi_pct: int('hi_pct') ?? 33,
+  };
+  if (row.list_price != null && !(row.list_price > 10000 && row.list_price < 1e9)) return [null, 'Enter the agreed list price in whole dollars.'];
+  if (row.list_price != null && !row.list_price_on) row.list_price_on = V.todayCT();
+  if (row.list_price == null) row.list_price_on = null;
+  if (row.list_price_on && !ISO.test(row.list_price_on)) return [null, 'The date the list price was agreed is year, month, day.'];
+  if (row.lo_pct > 90 || row.hi_pct > 300) return [null, 'The price range is at most 90% below and 300% above.'];
+  if (row.radius_mi != null) {
+    if (!(row.radius_mi >= 0.1 && row.radius_mi <= 10)) return [null, 'The radius is between 0.1 and 10 miles.'];
+    if (!(Number.isFinite(row.lat) && Number.isFinite(row.lng) && Math.abs(row.lat) <= 90 && Math.abs(row.lng) <= 180)) return [null, 'Click the map to set the centre of the area.'];
+    row.lat = Math.round(row.lat * 1e4) / 1e4; row.lng = Math.round(row.lng * 1e4) / 1e4; row.radius_mi = Math.round(row.radius_mi * 100) / 100;
+  } else { row.lat = null; row.lng = null; }
+  return [row, null];
+}
+
 async function adminOp(db, op, form, url) {
   const slug = String(form.get('slug') || '');
   if (op === 'add') {
     const [r, err] = homeForm(form);
-    if (err) return html(await adminView(db, url, { flash: 'Not added. ' + err }), 400);
+    if (err) return adminHtml(await adminView(db, url, { flash: 'Not added. ' + err }), 400);
     const s = A.newSlug();
     await db.prepare(`insert into portal_home (slug, title, address, village, projected_price, price_set_on, phase, list_date, contract_date, close_date, recipients)
       values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`)
@@ -259,7 +313,7 @@ async function adminOp(db, op, form, url) {
   if (!home) return redirect('/portal/admin');
   if (op === 'edit') {
     const [r, err] = homeForm(form);
-    if (err) return html(await adminView(db, url, { flash: 'Not saved. ' + err }), 400);
+    if (err) return adminHtml(await adminView(db, url, { flash: 'Not saved. ' + err }), 400);
     await db.prepare(`update portal_home set title = ?2, address = ?3, village = ?4, projected_price = ?5, price_set_on = ?6, phase = ?7,
       list_date = ?8, contract_date = ?9, close_date = ?10, recipients = ?11, updated_at = datetime('now') where slug = ?1`)
       .bind(slug, r.title, r.address, r.village, r.projected_price, r.price_set_on, r.phase, r.list_date, r.contract_date, r.close_date, r.recipients).run();
@@ -272,7 +326,43 @@ async function adminOp(db, op, form, url) {
       .bind(slug, h.hash, h.salt, h.iter).run();
     await db.prepare('delete from portal_attempt where k = ?1').bind(slug).run();
     // shown in this response only: never in a link, a log or the database
-    return html(await adminView(db, url, { password: { slug, title: home.title, pw } }));
+    return adminHtml(await adminView(db, url, { password: { slug, title: home.title, pw } }));
+  }
+  if (op === 'listing') {
+    const [r, err] = listingForm(form);
+    if (err) return adminHtml(await adminView(db, url, { flash: 'Not saved. ' + err }), 400);
+    const old = await db.prepare('select site, url, source, hidden from portal_link where slug = ?1').bind(slug).all();
+    const was = Object.fromEntries((old.results || []).map((x) => [x.site, x]));
+    const stmts = [db.prepare(`insert into portal_listing (slug, mls_number, live_at, feedback_mode) values (?1, ?2, ?3, ?4)
+      on conflict (slug) do update set mls_number = excluded.mls_number, live_at = excluded.live_at, feedback_mode = excluded.feedback_mode, updated_at = datetime('now')`)
+      .bind(slug, r.mls_number, r.live_at, r.feedback_mode)];
+    for (const [site] of L.SITES) {
+      const now = r.links[site], before = was[site];
+      const shown = before && !before.hidden ? before.url : null;
+      if (now === shown) continue;                  // unchanged: an automatic link stays automatic
+      // a new or changed link becomes Patrick's; a cleared one is kept hidden so the job does not put it back
+      stmts.push(db.prepare(`insert into portal_link (slug, site, url, source, hidden, found_at) values (?1, ?2, ?3, 'patrick', ?4, datetime('now'))
+        on conflict (slug, site) do update set url = excluded.url, source = 'patrick', hidden = excluded.hidden, found_at = excluded.found_at`)
+        .bind(slug, site, now, now ? 0 : 1));
+    }
+    await db.batch(stmts);
+    return redirect(`/portal/admin?done=listing#h-${slug}`);
+  }
+  if (op === 'area') {
+    const [r, err] = areaForm(form);
+    if (err) return adminHtml(await adminView(db, url, { flash: 'Not saved. ' + err }), 400);
+    await db.prepare(`insert into portal_area (slug, list_price, list_price_on, lat, lng, radius_mi, lo_pct, hi_pct) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+      on conflict (slug) do update set list_price = excluded.list_price, list_price_on = excluded.list_price_on, lat = excluded.lat, lng = excluded.lng,
+      radius_mi = excluded.radius_mi, lo_pct = excluded.lo_pct, hi_pct = excluded.hi_pct, updated_at = datetime('now')`)
+      .bind(slug, r.list_price, r.list_price_on, r.lat, r.lng, r.radius_mi, r.lo_pct, r.hi_pct).run();
+    return redirect(`/portal/admin?done=area#h-${slug}`);
+  }
+  if (op === 'feedback') {
+    const ref = String(form.get('ref') || '');
+    const hide = form.get('hide') === '1' ? 1 : 0;
+    if (!/^\d{1,20}$/.test(ref)) return redirect('/portal/admin');
+    await db.prepare('update portal_feedback set hidden = ?3 where ref = ?1 and slug = ?2').bind(ref, slug, hide).run();
+    return redirect(`/portal/admin?done=${hide ? 'hidden' : 'shown'}#h-${slug}`);
   }
   if (op === 'lock' || op === 'unlock') {
     await db.prepare("update portal_home set active = ?2, updated_at = datetime('now') where slug = ?1").bind(slug, op === 'unlock' ? 1 : 0).run();
