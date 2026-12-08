@@ -1,6 +1,7 @@
 ---
 // One interactive visualization. The chart engine (Apache ECharts) is loaded only when the figure nears the viewport.
 // kind: history | motion | seasons | record | budget | eras (ECharts) · field | calendar | schools (Canvas and HTML, src/scripts/dense.js)
+// calendar takes metric="contracts" to place each home on its contract date instead of its closing date.
 const { kind, village, metric, span, lock = false, height = 460, tier, budget, data, label = 'Interactive chart' } = Astro.props;
 ---
 <figure class={`viz viz--${kind} rv`} data-viz={kind} data-village={village} data-metric={metric} data-span={span} data-tier={tier} data-budget={budget} data-lock-village={lock ? '' : undefined}>

@@ -194,6 +194,12 @@ const lds = [{
         <p class="lede">One dot for every day, sized by the homes that closed on it. Spring builds, June ends with a rush, and the weekends never close.</p>
       </div>
       <Viz kind="calendar" height={460} label="Closings per day in the seven villages since 2008, one dot per day" />
+      <div class="sec-head" style="margin-top: clamp(48px, 7vh, 88px)">
+        <p class="label">The same homes, by contract date</p>
+        <h2 class="h2">The contracts keep an <em>earlier</em> one.</h2>
+        <p class="lede">One dot for every day, sized by the homes that went under contract on it. The year starts in February, spring does the work, and the weekends stay open.</p>
+      </div>
+      <Viz kind="calendar" metric="contracts" height={460} label="Contracts per day in the seven villages since 2008, by the date each home went under contract, one dot per day" />
     </div>
   </section>
 

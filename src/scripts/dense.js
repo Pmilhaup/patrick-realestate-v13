@@ -1,6 +1,7 @@
 // Dense, sale-level-looking figures drawn from aggregates: thousands of marks on Canvas, no chart engine.
 //   field     every single-family sale since 2008 as one dot, placed by quarter and price band (field.json)
-//   calendar  every day since 2008 as one dot, sized by that day's closings (calendar.json)
+//   calendar  every day since 2008 as one dot, sized by that day's closings (calendar.json), or with metric="contracts"
+//             by the homes that went under contract that day and later closed (contracts.json)
 //   schools   median price by elementary-school area and year, as a ranked heat strip (schools.json)
 // The files are counts and medians baked by tools/build_atlas_data.py from Supabase (tools/sql/atlas_*.sql).
 // A dot in the field is placed inside its quarter-and-band cell by a low-discrepancy sequence: it stands for a
@@ -165,20 +166,37 @@ async function field(el) {
 }
 
 // ── 2. The calendar: every day since 2008 ───────────────────────────────
+// metric="contracts" draws the same homes on the day they went under contract (contracts.json) instead of the day they
+// closed. Contracts from the last 90 days before the data date are mostly still closing: they are drawn pale and left
+// out of the story figures.
 async function calendar(el) {
-  const K = await get('calendar');
+  const byContract = el.dataset.metric === 'contracts';
+  const K = await get(byContract ? 'contracts' : 'calendar');
+  const noun = byContract ? 'contracts' : 'closings', Noun = byContract ? 'Contracts' : 'Closings';
   const cap = el.querySelector('.viz-cap');
   const years = K.d.map((s) => Array.from(s, (c) => A62.indexOf(c)));
   const leap = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
   // Day of year to a calendar date. Columns follow the month-day, so 29 February has its own column every year.
   const dateOf = (y, d) => { const t = new Date(Date.UTC(y, 0, d)); return t.toISOString().slice(0, 10); };
   const col = (y, d) => { const t = new Date(Date.UTC(y, 0, d)), m = t.getUTCMonth(), dd = t.getUTCDate(); return new Date(Date.UTC(2024, m, dd)).getTime() / 864e5 - new Date(Date.UTC(2024, 0, 1)).getTime() / 864e5; };
-  let max = 0, best = null, tot = 0; const md = new Float64Array(366), mdn = new Float64Array(366);
-  years.forEach((a, yi) => a.forEach((c, i) => { const y = K.from + yi; tot += c; if (c > max) { max = c; best = [y, i + 1, c]; } const k = col(y, i + 1); md[k] += c; mdn[k]++; }));
-  // The story column: the month-day with the most closings on average.
-  let top = 0; for (let k = 0; k < 366; k++) if (md[k] / mdn[k] > md[top] / mdn[top]) top = k;
-  const topDate = new Date(Date.UTC(2024, 0, 1 + top));
-  const topName = MON[topDate.getUTCMonth()] + ' ' + topDate.getUTCDate();
+  const doyOf = (iso) => (Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(+iso.slice(0, 4), 0, 1)) / 864e5 + 1;
+  const open = K.still_closing_from || null, oy = open ? +open.slice(0, 4) : 0, od = open ? doyOf(open) : 0;
+  const isOpen = (y, d) => !!open && (y > oy || (y === oy && d >= od));
+  let max = 0, best = [], tot = 0, wkd = 0; const md = new Float64Array(366), mdn = new Float64Array(366);
+  years.forEach((a, yi) => a.forEach((c, i) => {
+    const y = K.from + yi; tot += c;
+    const dow = new Date(Date.UTC(y, 0, i + 1)).getUTCDay(); if (dow === 0 || dow === 6) wkd += c;
+    if (isOpen(y, i + 1)) return;
+    if (c > max) { max = c; best = [[y, i + 1]]; } else if (c === max && c) best.push([y, i + 1]);
+    const k = col(y, i + 1); md[k] += c; mdn[k]++;
+  }));
+  years.forEach((a) => a.forEach((c) => { if (c > max) max = c; }));   // dot scale covers the pale days too
+  // The story column: the month-day with the most on average (ties are named in the caption).
+  const avg = (k) => (mdn[k] ? md[k] / mdn[k] : 0);
+  let top = 0; for (let k = 0; k < 366; k++) if (avg(k) > avg(top)) top = k;
+  const mdName = (k) => { const t = new Date(Date.UTC(2024, 0, 1 + k)); return MON[t.getUTCMonth()] + ' ' + t.getUTCDate(); };
+  const topName = mdName(top);
+  const topTies = []; for (let k = 0; k < 366; k++) if (k !== top && Math.abs(avg(k) - avg(top)) < 1e-9) topTies.push(mdName(k));
   const { plot, ctx, tip, size } = canvasIn(el);
   let L;
   function draw() {
@@ -195,13 +213,18 @@ async function calendar(el) {
       ctx.fillStyle = C.mute; ctx.fillText(MON[mo].toUpperCase(), x + 2, m.t - 10);
       ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(x + 0.5, m.t - 6); ctx.lineTo(x + 0.5, m.t + ph); ctx.stroke();
     }
+    // Still closing: a quiet band from the cut-off to the data date, in the last year's row.
+    if (open && oy === K.from + years.length - 1) {
+      const x0 = m.l + col(oy, od) * cw, x1 = m.l + (col(oy, doyOf(K.asof)) + 1) * cw, y0 = m.t + rh * (oy - K.from);
+      ctx.fillStyle = 'rgba(197,206,220,0.07)'; ctx.fillRect(x0, y0 + 1, x1 - x0, rh - 2);
+    }
     const rmax = Math.min(cw * 0.95, rh * 0.46), cls = (c) => RAMP[Math.min(RAMP.length - 1, Math.floor(Math.sqrt(c / max) * RAMP.length))];
-    // Days with no closing (weekends, holidays) stay as faint points, so the week shows through as diagonal grain.
+    // Days with none (weekends and holidays for closings) stay as faint points, so the week shows through as grain.
     ctx.fillStyle = 'rgba(151,163,184,0.16)'; ctx.beginPath();
     years.forEach((a, yi) => a.forEach((c, i) => { if (c) return; const x = m.l + (col(K.from + yi, i + 1) + 0.5) * cw, y = m.t + rh * (yi + 0.5); ctx.moveTo(x + 0.6, y); ctx.arc(x, y, 0.6, 0, 6.2832); }));
     ctx.fill();
-    const byColor = {};
-    years.forEach((a, yi) => a.forEach((c, i) => { if (!c) return; (byColor[cls(c)] = byColor[cls(c)] || []).push([m.l + (col(K.from + yi, i + 1) + 0.5) * cw, m.t + rh * (yi + 0.5), Math.max(0.9, rmax * Math.sqrt(c / max))]); }));
+    const byColor = {}, PALE = 'rgba(197,206,220,0.42)';
+    years.forEach((a, yi) => a.forEach((c, i) => { if (!c) return; const k = isOpen(K.from + yi, i + 1) ? PALE : cls(c); (byColor[k] = byColor[k] || []).push([m.l + (col(K.from + yi, i + 1) + 0.5) * cw, m.t + rh * (yi + 0.5), Math.max(0.9, rmax * Math.sqrt(c / max))]); }));
     Object.entries(byColor).forEach(([color, pts]) => { ctx.fillStyle = color; ctx.beginPath(); pts.forEach(([x, y, r]) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832); }); ctx.fill(); });
     // The gilt line: the busiest day of the year, on average.
     const x = m.l + (top + 0.5) * cw;
@@ -210,10 +233,19 @@ async function calendar(el) {
   }
   const where = 'the seven villages';
   const yearTot = years.map((a) => a.reduce((s, c) => s + c, 0));
-  cap.innerHTML = `Each dot is one day since January 2008, sized and shaded by how many single-family sales closed that day in ${where}; faint points are days with none, which is why every weekend shows. ` +
-    `The gilt line is <b>${topName}</b>, the busiest date of the year on average (${(md[top] / mdn[top]).toFixed(1)} closings). The busiest single day on record: <b>${day(dateOf(best[0], best[1]))}</b>, ${best[2]} closings. ` +
-    `${tot.toLocaleString('en-US')} closings in all. Data as of <b>${day(K.asof)}</b> · Source: MLS.`;
-  table(el, ['Year', 'Closings', 'Busiest day', 'On it'], years.map((a, yi) => { let bi = 0; a.forEach((c, i) => { if (c > a[bi]) bi = i; }); return [K.from + yi === 2026 ? '2026 to date' : String(K.from + yi), yearTot[yi].toLocaleString('en-US'), day(dateOf(K.from + yi, bi + 1)), a[bi]]; }), 'Table: closings by year');
+  const tied = (list) => (list.length ? ` (tied with ${list.join(' and ')})` : '');
+  const record = `<b>${day(dateOf(best[0][0], best[0][1]))}</b>, ${max} ${noun}${tied(best.slice(1).map(([y, d]) => day(dateOf(y, d))))}`;
+  cap.innerHTML = byContract
+    ? `Each dot is one day since January 2008, sized and shaded by how many single-family homes in ${where} went under contract that day and later closed; faint points are days with none. ` +
+      `${Math.round((wkd / tot) * 100)}% went under contract on a Saturday or Sunday, so the weekend grain of the closings all but disappears. ` +
+      `The gilt line is <b>${topName}</b>${tied(topTies)}, the busiest date of the year on average (${avg(top).toFixed(1)} contracts). The busiest single day on record: ${record}. ` +
+      `${tot.toLocaleString('en-US')} contracts in all; half closed within ${K.lag_median_days} days. ` +
+      (open ? `Many contracts since <b>${day(open)}</b> have yet to close (${Math.round(K.close_within_90 * 10)} in 10 close within 90 days), so those days show pale and sit outside the averages; ` : '') +
+      `deals that fell through are not in the record. Data as of <b>${day(K.asof)}</b> · Source: MLS.`
+    : `Each dot is one day since January 2008, sized and shaded by how many single-family sales closed that day in ${where}; faint points are days with none, which is why every weekend shows. ` +
+      `The gilt line is <b>${topName}</b>${tied(topTies)}, the busiest date of the year on average (${avg(top).toFixed(1)} closings). The busiest single day on record: ${record}. ` +
+      `${tot.toLocaleString('en-US')} closings in all. Data as of <b>${day(K.asof)}</b> · Source: MLS.`;
+  table(el, ['Year', Noun, 'Busiest day', 'On it'], years.map((a, yi) => { let bi = 0; a.forEach((c, i) => { if (c > a[bi]) bi = i; }); return [K.from + yi === 2026 ? '2026 to date' : String(K.from + yi), yearTot[yi].toLocaleString('en-US'), day(dateOf(K.from + yi, bi + 1)), a[bi]]; }), `Table: ${noun} by year`);
   plot.addEventListener('mousemove', (e) => {
     const r = plot.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     const yi = Math.floor((y - L.m.t) / L.rh), k = Math.floor((x - L.m.l) / L.cw);
@@ -221,9 +253,10 @@ async function calendar(el) {
     const yr = K.from + yi, d0 = new Date(Date.UTC(2024, 0, 1 + k)), mo = d0.getUTCMonth(), dd = d0.getUTCDate();
     if (mo === 1 && dd === 29 && !leap(yr)) { tip.hidden = true; return; }
     const doy = (Date.UTC(yr, mo, dd) - Date.UTC(yr, 0, 1)) / 864e5;
-    const c = years[yi][doy]; if (c == null) { tip.hidden = true; return; }
     const iso = new Date(Date.UTC(yr, mo, dd)).toISOString().slice(0, 10);
-    showTip(tip, plot, x, y, `<div class="t">${new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div><div class="r"><span>Closings</span><b>${c}</b></div>`);
+    const pale = isOpen(yr, doy + 1);
+    const c = years[yi][doy] ?? (pale && iso <= K.asof ? 0 : null); if (c == null) { tip.hidden = true; return; }
+    showTip(tip, plot, x, y, `<div class="t">${new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</div><div class="r"><span>${pale ? 'Closed so far' : Noun}</span><b>${c}</b></div>`);
   });
   plot.addEventListener('mouseleave', () => (tip.hidden = true));
   draw(); new ResizeObserver(draw).observe(plot);

@@ -4,6 +4,7 @@
   public/data/atlas/hexes.json     neighborhood hexagons (150 m), 5+ sales each      <- tools/sql/atlas_hexes.sql
   public/data/atlas/field.json     every sale since 2008, counted by village, quarter and price band  <- atlas_field.sql
   public/data/atlas/calendar.json  closings per day since 2008, all seven villages   <- atlas_calendar_schools.sql
+  public/data/atlas/contracts.json the same homes per day by contract date            <- atlas_contracts.sql
   public/data/atlas/schools.json   median price by elementary-school area and year   <- atlas_calendar_schools.sql
 
 Source: MLS closed sales in Supabase `raw_sales`, which is not public. Run the queries (Supabase SQL editor or MCP),
@@ -21,7 +22,11 @@ MD5 = {   # from the database, 2026-12-06 (data through 2026-12-04)
             'Lake Bluff': 'da2f373222a8399975e4c732da24686c', 'Lake Forest': 'fd58a7e0d67f263e49a5912781c7cea3', 'Wilmette': '785572853888bf7d10d5d1e87036c86f',
             'Winnetka': 'daa3c78a6d5e2d643a23c043d7b5b3e5'},
   'hex': '512af782c3439402454350a2ae3e8d4f', 'calendar': '8ac43a4ae2167e3f261fa5055be44218', 'schools': '5ba4448a6dc6156e36497b9f7e861142',
+  'contracts': '6cfb7c7e95d5d1e1d844dc1787afe5a5',   # 2026-12-08 (data through 2026-12-04)
 }
+# The other columns of atlas_contracts.sql, from the same run: contracts counted, the median days from contract to
+# closing, and the share of 2023-H1 2025 contracts that closed within 90 days (why the last 90 days read light).
+CONTRACTS = {'asof': '2026-12-04', 'n': 28341, 'lag_median_days': 49, 'close_within_90': 0.906, 'left_out': 15}
 md5 = lambda s: hashlib.md5(s.encode()).hexdigest()
 def check(name, got, want):
     if got != want: sys.exit(f'{name}: checksum mismatch ({got} != {want}); re-copy the query output')
@@ -51,6 +56,17 @@ years = cal.split('|')
 if len(years) != 19: sys.exit('calendar: expected 19 years')
 if sum(A62.index(c) for c in cal if c != '|') != total: sys.exit('calendar total does not match field total')
 write('calendar', {'asof': asof, 'from': 2008, 'd': years})
+
+import datetime
+ct = open(f'{here}/data/contracts_raw.txt').read().strip(); check('contracts', md5(ct), MD5['contracts'])
+cyears = ct.split('|')
+if len(cyears) != 19: sys.exit('contracts: expected 19 years')
+if CONTRACTS['asof'] != asof: sys.exit(f'contracts: data date {CONTRACTS["asof"]} differs from {asof}; re-run every query together')
+if sum(A62.index(c) for c in ct if c != '|') != CONTRACTS['n']: sys.exit('contracts: total does not match the query')
+# Contracts struck in the last 90 days before the data date have mostly not closed yet: the chart shades them.
+still_closing = (datetime.date.fromisoformat(asof) - datetime.timedelta(days=90)).isoformat()
+write('contracts', {'asof': asof, 'from': 2008, 'basis': 'contract date of closed single-family sales', 'still_closing_from': still_closing,
+                    'close_within_90': CONTRACTS['close_within_90'], 'lag_median_days': CONTRACTS['lag_median_days'], 'd': cyears})
 
 sc = open(f'{here}/data/schools_raw.txt').read().strip(); check('schools', md5(sc), MD5['schools'])
 areas = []
