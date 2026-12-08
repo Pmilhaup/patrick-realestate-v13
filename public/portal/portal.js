@@ -1,5 +1,5 @@
 // Private client portal: one home's value against the market, before listing, at launch and after.
-// Reads one payload from Supabase (client_portal_view, SQL 300). Holds no client data: everything shown
+// Reads one payload from Supabase (client_portal_view, SQL 303 in claude-os). Holds no client data: everything shown
 // arrives at sign-in, for the signed-in client's own home only. A wrong or expired code shows nothing.
 import { fmt, esc, indexChart, fieldChart, competitionChart, launchChart, zillowChart, table } from './charts.js';
 import { renderLetter } from './letter.js';

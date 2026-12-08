@@ -1,5 +1,5 @@
 // The Friday letter: one email-safe page per home, rendered from the same payload the portal reads
-// (client_portal_letter_data, SQL 300). Pure string building, no DOM, so it runs in the browser (the
+// (client_portal_letter_data, SQL 303 in claude-os). Pure string building, no DOM, so it runs in the browser (the
 // advisor's preview) and in Node (the Friday agent). Paper theme: ivory, Mystic Navy, gold hairlines.
 // Every figure comes from the payload; when a figure is missing the line is left out, never guessed.
 
