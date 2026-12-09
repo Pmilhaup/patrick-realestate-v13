@@ -284,6 +284,23 @@ ul.fb .d { font-family: var(--serif); font-size: 16px; color: var(--ink); }
 ul.fb q { display: block; margin-top: 4px; font: italic 400 16px/1.4 var(--serif); color: var(--ink); quotes: "\201C" "\201D"; }
 ul.fb form { margin: 0; }
 
+/* the listing on the map and in time (timeline.js, geo desk). The map's marks take the geo palette, not the brand's. */
+.tl-map { position: relative; width: 100%; border-radius: var(--r); overflow: hidden; background: #080b11; }
+.tl-map canvas { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
+.tl-read { position: absolute; left: 16px; top: 13px; display: flex; flex-direction: column; gap: 3px; pointer-events: none; font-size: 11px; letter-spacing: 0.06em; color: var(--ink-3); text-shadow: 0 1px 8px rgba(5, 7, 13, 0.95); }
+.tl-read b { font: 300 24px var(--serif); font-variant-numeric: lining-nums; letter-spacing: 0.02em; color: var(--ink); }
+.tl-attr { position: absolute; right: 12px; bottom: 8px; pointer-events: none; font-size: 9.5px; letter-spacing: 0.06em; color: rgba(246, 242, 235, 0.34); }
+.tl-track { position: relative; margin-top: 12px; }
+.tl-track svg { display: block; width: 100%; overflow: visible; }
+.tl-track input { position: absolute; top: 0; height: 86px; margin: 0; padding: 0; opacity: 0; cursor: ew-resize; }
+.tl-track:has(input:focus-visible) { outline: 1px solid var(--cobalt); outline-offset: 6px; border-radius: 6px; }
+.tl-track .tl-lbl { font: 400 10px var(--sans); letter-spacing: 0.08em; fill: var(--ink-3); }
+.tl-track .tl-ms { font: 500 9.5px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; fill: var(--gold-text); }
+.tl-track .tl-story { font: italic 500 14px var(--serif); font-variant-numeric: lining-nums; fill: var(--gold-text); }
+.tl-glow { filter: drop-shadow(0 0 3px rgba(220, 204, 166, 0.55)); }
+.tl-odds { margin-top: 20px; }
+.legend i.ring { background: none; border: 1.5px solid var(--gold-text); }
+
 @media (max-width: 900px) {
   .value, .zgrid, .colophon .wrap { grid-template-columns: 1fr; gap: 28px; }
   .compare { grid-template-columns: repeat(2, 1fr); }
@@ -311,5 +328,8 @@ ul.fb form { margin: 0; }
   ul.feedback blockquote { font-size: 17px; }
   ul.sites .nm { font-size: 19px; }
   .map { height: 320px; }
+  .tl-read b { font-size: 19px; }
+  .tl-odds .tile .v { font-size: 22px; }
+  .tl-read span { max-width: 230px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

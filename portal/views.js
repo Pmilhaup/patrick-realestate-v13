@@ -133,6 +133,7 @@ function homeFields(h = {}) {
     <label class="field"><span>Phase</span><select name="phase">${PHASES.map(([k, l]) => opt(k, l, h.phase || 'pre_listing')).join('')}</select></label>
     <label class="field"><span>Projected price</span><input name="projected_price" required inputmode="numeric" value="${h.projected_price ? esc(h.projected_price) : ''}" placeholder="2450000"></label>
     <label class="field"><span>Price set on</span><input name="price_set_on" type="date" required value="${esc(h.price_set_on || todayCT())}"></label>
+    <label class="field"><span>Agreement signed</span><input name="agreement_on" type="date" value="${esc(h.agreement_on)}"></label>
     <label class="field"><span>List date</span><input name="list_date" type="date" value="${esc(h.list_date)}"></label>
     <label class="field"><span>Contract date</span><input name="contract_date" type="date" value="${esc(h.contract_date)}"></label>
     <label class="field"><span>Close date</span><input name="close_date" type="date" value="${esc(h.close_date)}"></label>

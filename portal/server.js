@@ -82,6 +82,12 @@ async function miss(db, k) {
 const getHome = (db, slug) => db.prepare('select * from portal_home where slug = ?1').bind(slug).first();
 // Until the live-listing tables (schema.sql) are in D1, pages and admin carry on without them instead of failing.
 const noTables = (empty) => (e) => { if (/no such table/i.test(String(e && e.message))) return empty; throw e; };
+// The agreement date has its own column (added 2026-12-09). Until the D1 upgrade line in schema.sql has run, the rest
+// of the home still saves and the flash says the column is missing. Returns false only when the column is missing.
+async function setAgreement(db, slug, on) {
+  try { await db.prepare('update portal_home set agreement_on = ?2 where slug = ?1').bind(slug, on).run(); return true; }
+  catch (e) { if (/no such column/i.test(String(e && e.message))) return on == null; throw e; }
+}
 
 async function isAdmin(req, env, db) {
   if (!env.PORTAL_ADMIN_PASSWORD) return false;
@@ -132,7 +138,7 @@ async function pageData(db, home, advisor) {
   ]);
   if (!snap) return { pending: true, title: home.title, advisor };
   const p = JSON.parse(snap.body);
-  p.home = { ...p.home, address: home.title, slug: home.slug };
+  p.home = { ...p.home, address: home.title, slug: home.slug, agreement_on: home.agreement_on || null };
   p.built_at = snap.built_at;
   p.advisor = advisor;
   p.field = field ? JSON.parse(field.body) : null;
@@ -203,6 +209,8 @@ async function admin(req, env, db, parts, url) {
 const DONE = {
   added: 'Added. Make a password when you are ready to share the page; figures arrive with the next morning’s refresh.',
   saved: 'Saved. The page shows the change after the next morning’s refresh.',
+  added_nocol: 'Added, without the agreement date: the database still needs its agreement_on column (schema.sql, upgrade line).',
+  saved_nocol: 'Saved, without the agreement date: the database still needs its agreement_on column (schema.sql, upgrade line).',
   locked: 'Locked. The page is closed and its figures stop refreshing.',
   unlocked: 'Unlocked. The old password works again.',
   listing: 'Listing saved. Links show on the page at once; the next morning’s run checks them.',
@@ -246,6 +254,7 @@ function homeForm(form) {
     address, village, title: s('title') || address, projected_price: price,
     price_set_on: s('price_set_on'), phase: s('phase') || 'pre_listing',
     list_date: s('list_date') || null, contract_date: s('contract_date') || null, close_date: s('close_date') || null,
+    agreement_on: s('agreement_on') || null,
     recipients: s('recipients', 300).split(/[\s,;]+/).filter(Boolean).join(', ') || null,
   };
   if (address.length < 4) return [null, 'Enter the street address.'];
@@ -253,7 +262,8 @@ function homeForm(form) {
   if (!(price > 10000 && price < 1e9)) return [null, 'Enter the projected price in whole dollars.'];
   if (!ISO.test(row.price_set_on)) return [null, 'Enter the date the price was set.'];
   if (!V.PHASES.some(([k]) => k === row.phase)) return [null, 'Choose a phase.'];
-  for (const k of ['list_date', 'contract_date', 'close_date']) if (row[k] && !ISO.test(row[k])) return [null, 'Dates are year, month, day.'];
+  for (const k of ['list_date', 'contract_date', 'close_date', 'agreement_on']) if (row[k] && !ISO.test(row[k])) return [null, 'Dates are year, month, day.'];
+  if (row.agreement_on && row.list_date && row.agreement_on > row.list_date) return [null, 'The agreement is signed on or before the list date.'];
   if (row.recipients && !row.recipients.split(', ').every((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))) return [null, 'Check the recipient addresses.'];
   return [row, null];
 }
@@ -306,7 +316,8 @@ async function adminOp(db, op, form, url) {
     await db.prepare(`insert into portal_home (slug, title, address, village, projected_price, price_set_on, phase, list_date, contract_date, close_date, recipients)
       values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`)
       .bind(s, r.title, r.address, r.village, r.projected_price, r.price_set_on, r.phase, r.list_date, r.contract_date, r.close_date, r.recipients).run();
-    return redirect(`/portal/admin?done=added#h-${s}`);
+    const ok = await setAgreement(db, s, r.agreement_on);
+    return redirect(`/portal/admin?done=${ok ? 'added' : 'added_nocol'}#h-${s}`);
   }
   if (!SLUG.test(slug)) return redirect('/portal/admin');
   const home = await getHome(db, slug);
@@ -317,7 +328,8 @@ async function adminOp(db, op, form, url) {
     await db.prepare(`update portal_home set title = ?2, address = ?3, village = ?4, projected_price = ?5, price_set_on = ?6, phase = ?7,
       list_date = ?8, contract_date = ?9, close_date = ?10, recipients = ?11, updated_at = datetime('now') where slug = ?1`)
       .bind(slug, r.title, r.address, r.village, r.projected_price, r.price_set_on, r.phase, r.list_date, r.contract_date, r.close_date, r.recipients).run();
-    return redirect(`/portal/admin?done=saved#h-${slug}`);
+    const ok = await setAgreement(db, slug, r.agreement_on);
+    return redirect(`/portal/admin?done=${ok ? 'saved' : 'saved_nocol'}#h-${slug}`);
   }
   if (op === 'password') {
     const pw = A.newPassword();
