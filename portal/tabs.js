@@ -484,14 +484,20 @@ export async function adminTabOp(db, op, form, slug) {
 // POST /portal/sync, server to server under the PORTAL_SYNC_TOKEN secret, one asset a request (server.js checks the
 // token). op 'list': what of the vault is on the page and what Patrick deleted here. op 'put': home, asset_id,
 // kind ('photo' | 'document'), doc_type, caption, file_name, doc_date, status, sign_link, is_cover, w, h, file, thumb.
-// op 'remove': home, asset_id (the vault deleted it). The vault is the one source of truth for a deal's files, so a
-// file sent again replaces its copy here. A document arrives hidden unless the home's switch shows them
-// automatically; a commission document never comes on; nothing Patrick deleted here comes back by itself.
+// op 'remove': home, asset_id (the vault deleted it). op 'pages': every page with its address. The vault is the one
+// source of truth for a deal's files, so a file sent again replaces its copy here. A document arrives hidden unless
+// the home's switch shows them automatically; a commission document never comes on; nothing Patrick deleted here
+// comes back by itself.
 const VAULT_MEDIA = { floor_plan: 'floorplan', marketing: 'brochure' };
 const sha256 = async (f) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('');
 const ASSET = /^[\w-]{1,70}$/;
 export async function syncOp(db, form) {
   const slug = s(form, 'home', 40), op = s(form, 'op', 10);
+  // op 'pages': every client page, so the sync can match each deal to its page by address (no slugs kept elsewhere)
+  if (op === 'pages') {
+    const rows = await all(db.prepare('select slug, title, address, village, phase, active from portal_home order by created_at'));
+    return [200, { ok: true, pages: rows.map((r) => ({ home: r.slug, title: r.title, address: r.address, village: r.village, phase: r.phase, active: !!r.active })) }];
+  }
   const home = ID.test(slug) ? await db.prepare('select slug, active from portal_home where slug = ?1').bind(slug).first() : null;
   if (!home) return [404, { error: 'unknown page' }];
   if (op === 'list') {
