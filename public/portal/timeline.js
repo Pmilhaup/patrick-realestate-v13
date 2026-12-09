@@ -463,6 +463,7 @@ export function mountTimeline(sec, p) {
   // ---------------------------------------------------------------- size, tiles, input
   async function layout() {
     const w = box.clientWidth, hgt = w < 560 ? Math.round(w * 1.16) : Math.min(560, Math.max(380, Math.round(w * 0.52)));
+    if (!w) return; // mounted in a hidden tab: the ResizeObserver lays it out once the tab is shown
     if (w === W && hgt === H && view) { draw(); return drawTrack(); }
     W = w; H = hgt; dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; box.style.height = H + 'px';
