@@ -3,12 +3,21 @@
 //   /portal/<page>                  the sign-in card, or the page once signed in (Patrick sees any page as advisor)
 //   /portal/<page>/data             the page's figures, JSON, signed in only
 //   /portal/<page>/letter/<week>    a sent Friday letter (Patrick: any letter)
+//   /portal/<page>/todo, /book      POST: the client answers a to-do item or fills in the Home Book (JSON back)
+//   /portal/<page>/file/<id>        a photograph or document on the page (?dl=1 to download)
+//   /portal/<page>/docs             POST: the client sends Patrick a document, or removes one they sent
+//   /portal/sync                    POST, server to server: the cockpit's daily deal-vault sync (PORTAL_SYNC_TOKEN)
 //   /portal/admin...                Patrick's admin, behind the PORTAL_ADMIN_PASSWORD secret
+//   /portal/admin/home/<page>       one home's tabs: to-dos, offers, documents, timeline, media, client alerts
+//   /portal/admin/import?home=<page> the window the cockpit's deal vault opens to send photographs and documents
 // Fails closed: no D1 binding, no page; no admin secret, no admin.
 import { renderLetter } from '../public/portal/letter.js';
 import * as A from './auth.js';
 import * as L from './listing.js';
 import * as V from './views.js';
+import * as T from './tabs.js';
+import * as F from './files.js';
+import * as VH from './views-home.js';
 
 const SLUG = /^[a-z2-7]{26}$/;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -26,7 +35,10 @@ const BASE = {
 const PAGE_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'";
 // The admin page also draws OpenStreetMap tiles under the market-area map (Patrick only; client pages load nothing
 // from another site).
-const ADMIN_CSP = PAGE_CSP.replace("img-src 'self' data:", "img-src 'self' data: https://tile.openstreetmap.org");
+const ADMIN_CSP = PAGE_CSP.replace("img-src 'self' data:", "img-src 'self' data: blob: https://tile.openstreetmap.org");
+// The cockpit (Life OS) may hand files to the import window by postMessage; nothing else may. PORTAL_COCKPIT_ORIGIN
+// (a plain setting, not a secret) replaces the default if the cockpit moves.
+const COCKPIT_ORIGIN = 'https://life-os-cockpit-patrick-milhaupt.vercel.app';
 // Letters are email HTML: no scripts, no forms, a sandbox of their own.
 const LETTER_CSP = "sandbox allow-popups allow-popups-to-escape-sandbox; default-src 'none'; style-src 'unsafe-inline'; img-src https: data:; font-src https: data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'";
 
@@ -48,9 +60,12 @@ export async function handle(ctx) {
   const url = new URL(req.url);
   const parts = url.pathname.replace(/^\/portal\/?/, '').split('/').filter(Boolean);
 
-  // the page's own scripts and styles are ordinary static files
+  // the page's own scripts and styles are ordinary static files, and so is the Nocturne backdrop
   if (parts.length === 1 && /^[\w-]+\.(js|css)$/.test(parts[0])) return ctx.next();
+  if (parts.length === 2 && parts[0] === 'nocturne' && /^[\w-]+\.(webp|png)$/.test(parts[1])) return ctx.next();
   if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'POST') return html(V.notice(), 405, { Allow: 'GET, POST' });
+  // the vault sync comes from the cockpit's server, not a browser: no Origin, a bearer token instead
+  if (parts.length === 1 && parts[0] === 'sync') return env.PORTAL_DB ? sync(req, env, env.PORTAL_DB).catch((e) => { console.error('portal sync', e && e.stack || e); return json({ error: 'unavailable' }, 503); }) : json({ error: 'unavailable' }, 503);
   // every POST must come from this site's own pages
   if (req.method === 'POST' && req.headers.get('Origin') !== url.origin) return html(V.notice(), 403);
   if (!env.PORTAL_DB) return html(V.unavailable(), 503);
@@ -58,7 +73,7 @@ export async function handle(ctx) {
   const db = env.PORTAL_DB;
   try {
     if (!parts.length) return html(V.notice());
-    if (parts[0] === 'admin') return await admin(req, env, db, parts.slice(1), url);
+    if (parts[0] === 'admin') return await admin(req, env, db, parts.slice(1), url, ctx);
     if (!SLUG.test(parts[0])) return html(V.notice(), 404);
     return await client(req, env, db, parts, url);
   } catch (e) {
@@ -119,6 +134,19 @@ async function client(req, env, db, parts, url) {
   if (!signedIn) return parts[1] === 'data' ? json({ error: 'signed out' }, 401) : html(V.gate(slug), 401);
 
   if (parts[1] === 'data' && parts.length === 2) return json(await pageData(db, home, advisor));
+  const write = { todo: T.clientTodo, book: T.clientBook, intake: T.clientIntake, block: T.clientBlock, docs: T.clientDoc }[parts[1]];
+  if (req.method === 'POST' && parts.length === 2 && write) {
+    if (!home.active && !advisor) return json({ error: 'locked' }, 403);
+    const form = await req.formData();
+    const [status, body] = await write(db, home, form, advisor).catch(noTables([503, { error: 'not ready' }]));
+    return json(body, status);
+  }
+  if (parts[1] === 'file' && parts.length === 3 && req.method !== 'POST') {
+    const id = parts[2];
+    if (!(await F.visibleTo(db, slug, id, advisor).catch(noTables(false)))) return html(V.notice(), 404);
+    const r = await F.fileResponse(db, slug, id, req, BASE, url.searchParams.get('dl') === '1');
+    return r || html(V.notice(), 404);
+  }
   if (parts[1] === 'letter' && parts.length === 3 && ISO.test(parts[2])) {
     const l = await db.prepare('select week_of, status, body from portal_letter where slug = ?1 and week_of = ?2').bind(slug, parts[2]).first();
     if (!l || (!advisor && l.status !== 'sent')) return html(V.notice(), 404);
@@ -148,6 +176,7 @@ async function pageData(db, home, advisor) {
   }
   p.letters = (letters.results || []).map((l) => ({ week_of: l.week_of, status: l.status }));
   p.listing = listing;
+  Object.assign(p, await T.tabsData(db, home, advisor));
   return p;
 }
 
@@ -157,8 +186,21 @@ function letterResponse(home, body, weekOf, origin) {
   return new Response(page, { headers: { ...BASE, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': LETTER_CSP, 'X-Frame-Options': 'SAMEORIGIN' } });
 }
 
+// ---------------------------------------------------------------- the deal-vault sync
+// Fails closed: no PORTAL_SYNC_TOKEN secret, no sync. Wrong tokens count against a lock like the sign-in's.
+async function sync(req, env, db) {
+  if (!env.PORTAL_SYNC_TOKEN || req.method !== 'POST') return json({ error: 'not found' }, 404);
+  const key = await A.signingKey(db);
+  const ipKey = 'sync:' + (await A.mac(key, 'ip|' + (req.headers.get('CF-Connecting-IP') || 'unknown'))).slice(0, 16);
+  if (await locked(db, ipKey)) return json({ error: 'locked' }, 429);
+  const got = String(req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!A.same(await A.mac(key, 'sync|' + got), await A.mac(key, 'sync|' + env.PORTAL_SYNC_TOKEN))) { await miss(db, ipKey); return json({ error: 'unauthorized' }, 401); }
+  const [status, body] = await T.syncOp(db, await req.formData()).catch(noTables([503, { error: 'The database still needs the client-tab tables (schema.sql).' }]));
+  return json(body, status);
+}
+
 // ---------------------------------------------------------------- admin
-async function admin(req, env, db, parts, url) {
+async function admin(req, env, db, parts, url, ctx) {
   const secret = env.PORTAL_ADMIN_PASSWORD;
   const key = await A.signingKey(db);
   const ok = secret ? await A.adminOk(key, secret, A.readCookie(req, ADMIN)) : false;
@@ -174,20 +216,34 @@ async function admin(req, env, db, parts, url) {
       if (await locked(db, ipKey) || await overall(db)) return html(V.adminLogin('Too many tries. Wait fifteen minutes.', false, true));
       if (await A.adminPasswordOk(key, secret, form.get('password'))) {
         await db.prepare('delete from portal_attempt where k = ?1').bind(ipKey).run();
-        return redirect('/portal/admin', A.setCookie(ADMIN, await A.adminCookie(key, secret), A.ADMIN_HOURS * 3600));
+        return redirect(backTo(form.get('next')), A.setCookie(ADMIN, await A.adminCookie(key, secret), A.ADMIN_HOURS * 3600));
       }
       await miss(db, ipKey);
-      return html(V.adminLogin('That is not the admin password.'));
+      return html(V.adminLogin('That is not the admin password.', false, false, backTo(form.get('next'))));
     }
     if (op === 'logout') return redirect('/portal/admin', A.setCookie(ADMIN, '', 0));
-    if (!ok) return redirect('/portal/admin');
+    if (!ok) return wantsJson(req) ? json({ error: 'signed out' }, 401) : redirect('/portal/admin');
+    if (op.startsWith('t_')) return tabOp(req, db, op, form, url);
     return adminOp(db, op, form, url);
   }
 
   if (!secret) return html(V.adminLogin('', true), 503);
-  if (!ok) return parts.length ? redirect('/portal/admin') : html(V.adminLogin());
+  // signed out on one home's page or the import window: sign in there, then come back to it (only these two)
+  if (!ok) return parts.length && backTo(url.pathname + url.search) === '/portal/admin' ? redirect('/portal/admin') : html(V.adminLogin('', false, false, parts.length ? url.pathname + url.search : ''));
 
   if (parts.length === 0) return adminHtml(await adminView(db, url, { flash: DONE[url.searchParams.get('done')] }));
+  // /portal/admin/home/<page>: one home's tabs
+  if (parts[0] === 'home' && parts.length === 2 && SLUG.test(parts[1])) {
+    const home = await getHome(db, parts[1]);
+    if (!home) return html(V.notice(), 404);
+    return adminHtml(await homeView(db, home, { flash: TAB_DONE[url.searchParams.get('done')] }));
+  }
+  // /portal/admin/import?home=<page>: the window the cockpit opens to hand over photographs and documents
+  if (parts[0] === 'import' && parts.length === 1) {
+    const home = SLUG.test(url.searchParams.get('home') || '') ? await getHome(db, url.searchParams.get('home')) : null;
+    if (!home) return html(V.notice(), 404);
+    return adminHtml(VH.adminImport(home, env.PORTAL_COCKPIT_ORIGIN || COCKPIT_ORIGIN));
+  }
   // /portal/admin/letter/<page>/<week | next>
   if (parts[0] === 'letter' && parts.length === 3 && SLUG.test(parts[1])) {
     const home = await getHome(db, parts[1]);
@@ -205,6 +261,12 @@ async function admin(req, env, db, parts, url) {
   return html(V.notice(), 404);
 }
 
+// where sign-in may return to: one home's admin page or the import window, nothing else
+function backTo(v) {
+  const s = String(v || '');
+  return /^\/portal\/admin\/(home\/[a-z2-7]{26}|import\?home=[a-z2-7]{26})$/.test(s) ? s : '/portal/admin';
+}
+
 // what a redirect after a change says (a fixed list: no text travels in the link)
 const DONE = {
   added: 'Added. Make a password when you are ready to share the page; figures arrive with the next morning’s refresh.',
@@ -218,6 +280,27 @@ const DONE = {
   shown: 'Shown. Your client sees that feedback on the page.',
   area: 'Market area saved. The page follows it from the next morning’s refresh.',
 };
+
+// one home's tabs: what a change says, and the change itself
+const TAB_DONE = {
+  prefs: 'Switches saved.', todo: 'To-do list saved. Your client sees it at once.', milestones: 'Timeline saved. Your client sees it at once.',
+  doc: 'Documents saved.', event: 'Saved to the record of what was sent and decided.', summary: 'The important points are saved.',
+  offer: 'Offers saved.', media: 'Media saved.', alert: 'Alert marked.', showing: 'Showing saved.', intake: 'Showing block saved.',
+};
+const wantsJson = (req) => /application\/json/.test(req.headers.get('Accept') || '');
+async function tabOp(req, db, op, form, url) {
+  const slug = String(form.get('slug') || '');
+  if (!SLUG.test(slug) || !(await getHome(db, slug))) return wantsJson(req) ? json({ error: 'unknown page' }, 404) : redirect('/portal/admin');
+  const [done, err] = await T.adminTabOp(db, op, form, slug).catch(noTables([null, 'The database still needs the client-tab tables (schema.sql, “the client tabs”).']));
+  if (wantsJson(req)) return json(err ? { error: err } : { ok: true }, err ? 400 : 200);
+  if (err) return adminHtml(await homeView(db, await getHome(db, slug), { flash: 'Not saved. ' + err }), 400);
+  return redirect(`/portal/admin/home/${slug}?done=${done}#${done}`);
+}
+async function homeView(db, home, extra = {}) {
+  const d = await T.adminHomeData(db, home).catch(noTables(null));
+  const snap = await db.prepare(`select as_of, built_at, json_extract(body, '$.features') features, json_extract(body, '$.sop') sop from portal_snapshot where slug = ?1`).bind(home.slug).first();
+  return VH.adminHome({ home, d, snap, ...extra });
+}
 
 async function overall(db) {
   const r = await db.prepare("select count(*) n from portal_attempt where k like 'admin:%' and at > ?1").bind(Math.floor(Date.now() / 1000) - LOCK_S).first();

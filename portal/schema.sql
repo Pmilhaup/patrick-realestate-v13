@@ -171,3 +171,240 @@ create table if not exists portal_area (
   hi_pct        integer not null default 33 check (hi_pct between 0 and 300),
   updated_at    text not null default (datetime('now'))
 );
+
+-- ---------------------------------------------------------------- the client tabs (added December 2026)
+-- To-do, Home Book, timeline, listing details, offers and media. Rows here hold contracts, offers and photographs:
+-- they live in this database only, behind the page password, and never in git, a commit, a log or a ledger.
+-- Files (PDFs and photographs) are kept here too, in parts of at most 1 MB, because the account has no R2 storage.
+
+-- Per-home switches. review_mode: what the daily job writes about offers and contracts (offer terms, document key
+-- points, the listing summary) arrives hidden until Patrick shows it ('review'), or shows at once ('auto').
+-- alert_mode: client alerts are always drafts; 'outlook' also leaves each one as a draft in Patrick's Outlook. Nothing
+-- is ever sent by the portal or the job.
+create table if not exists portal_prefs (
+  slug        text primary key references portal_home (slug) on delete cascade,
+  review_mode text not null default 'review' check (review_mode in ('review', 'auto')),
+  alert_mode  text not null default 'hold' check (alert_mode in ('hold', 'outlook')),
+  updated_at  text not null default (datetime('now'))
+);
+
+-- The client's to-do list: things to sign, fill in, approve, confirm or review. Patrick adds them in admin; the job
+-- adds them from the listing (a showing to confirm, an offer to read). ref ties an item to what it is about, so the
+-- job never adds the same one twice: 'showing:<starts_at>', 'offer:<id>', 'doc:<id>', 'book'.
+create table if not exists portal_todo (
+  id         text primary key check (length(id) = 26 and id not glob '*[^a-z2-7]*'),
+  slug       text not null references portal_home (slug) on delete cascade,
+  kind       text not null check (kind in ('sign', 'fill', 'approve', 'confirm', 'review', 'upload', 'task')),
+  title      text not null check (length(title) between 1 and 140),
+  detail     text check (detail is null or length(detail) <= 800),
+  due_on     text check (due_on is null or due_on glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  link       text check (link is null or (link like 'https://%' and length(link) <= 400)),
+  ref        text check (ref is null or length(ref) <= 80),
+  source     text not null default 'patrick' check (source in ('patrick', 'job')),
+  status     text not null default 'open' check (status in ('open', 'done', 'declined', 'waived')),
+  answer     text check (answer is null or length(answer) <= 400),
+  done_at    text,
+  done_by    text check (done_by is null or done_by in ('client', 'patrick')),
+  hidden     integer not null default 0,
+  created_at text not null default (datetime('now')),
+  updated_at text not null default (datetime('now'))
+);
+create unique index if not exists portal_todo_ref on portal_todo (slug, ref) where ref is not null;
+
+-- The Home Book as the client fills it in: one row per field, keyed by the template's field names (public/portal/
+-- homebook.js lists the ones a client may fill). Facts from the MLS and the public record are not stored here: they
+-- come with the morning snapshot and fill a field until the client writes over it.
+create table if not exists portal_book (
+  slug       text not null references portal_home (slug) on delete cascade,
+  k          text not null check (length(k) between 1 and 60 and k not glob '*[^a-z0-9_]*'),
+  v          text not null check (length(v) between 1 and 2000),
+  by_whom    text not null default 'client' check (by_whom in ('client', 'patrick')),
+  updated_at text not null default (datetime('now')),
+  primary key (slug, k)
+);
+
+-- Patrick's word on a timeline milestone (the keys are in public/portal/milestones.js): a date, done, a note, or hidden.
+create table if not exists portal_milestone (
+  slug       text not null references portal_home (slug) on delete cascade,
+  k          text not null check (length(k) between 1 and 24 and k not glob '*[^a-z0-9_]*'),
+  on_date    text check (on_date is null or on_date glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  done       integer check (done is null or done in (0, 1)),
+  note       text check (note is null or length(note) <= 300),
+  hidden     integer not null default 0,
+  updated_at text not null default (datetime('now')),
+  primary key (slug, k)
+);
+
+-- Files: PDFs and photographs, checked by their first bytes on upload, kept in parts of at most 1 MB.
+create table if not exists portal_file (
+  id         text primary key check (length(id) = 26 and id not glob '*[^a-z2-7]*'),
+  slug       text not null references portal_home (slug) on delete cascade,
+  mime       text not null check (mime in ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')),
+  name       text check (name is null or length(name) <= 120),
+  bytes      integer not null check (bytes between 1 and 20971520),
+  parts      integer not null check (parts between 1 and 20),
+  sha256     text not null check (length(sha256) = 64),
+  complete   integer not null default 0,
+  created_at text not null default (datetime('now'))
+);
+create index if not exists portal_file_slug on portal_file (slug);
+create table if not exists portal_file_part (
+  file_id text not null references portal_file (id) on delete cascade,
+  n       integer not null check (n between 0 and 19),
+  data    blob not null check (length(data) between 1 and 1048576),
+  primary key (file_id, n)
+);
+
+-- The media tab: photographs, floor plans, the brochure, and links to the film and the 3D tour. A row from the cockpit
+-- deal vault carries src 'vault:<asset id>', so sending it twice replaces it instead of adding a copy.
+create table if not exists portal_media (
+  id         text primary key check (length(id) = 26 and id not glob '*[^a-z2-7]*'),
+  slug       text not null references portal_home (slug) on delete cascade,
+  kind       text not null check (kind in ('photo', 'floorplan', 'brochure', 'video', 'tour')),
+  file_id    text references portal_file (id) on delete set null,
+  thumb_id   text references portal_file (id) on delete set null,
+  url        text check (url is null or (url like 'https://%' and length(url) <= 400)),
+  caption    text check (caption is null or length(caption) <= 200),
+  w          integer, h integer,
+  ord        integer not null default 0,
+  cover      integer not null default 0,
+  hidden     integer not null default 0,
+  src        text check (src is null or length(src) <= 80),
+  created_at text not null default (datetime('now'))
+);
+create unique index if not exists portal_media_src on portal_media (slug, src) where src is not null;
+
+-- Documents: the listing agreement, disclosures, the contract, amendments, reports. points is a JSON array of short
+-- plain-language key points. status 'to_sign' puts a signing item on the client's to-do list.
+create table if not exists portal_doc (
+  id         text primary key check (length(id) = 26 and id not glob '*[^a-z2-7]*'),
+  slug       text not null references portal_home (slug) on delete cascade,
+  doc_type   text not null check (doc_type in ('listing_agreement', 'buyer_agreement', 'disclosures', 'contract', 'amendment', 'inspection',
+               'appraisal', 'title', 'survey', 'association', 'closing_statement', 'floor_plan', 'marketing', 'other')),
+  title      text not null check (length(title) between 1 and 140),
+  signed_on  text check (signed_on is null or signed_on glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  status     text not null default 'signed' check (status in ('to_sign', 'signed', 'info', 'superseded')),
+  points     text check (points is null or (json_valid(points) and length(points) <= 6000)),
+  file_id    text references portal_file (id) on delete set null,
+  sign_link  text check (sign_link is null or (sign_link like 'https://%' and length(sign_link) <= 400)),
+  hidden     integer not null default 0,
+  src        text check (src is null or length(src) <= 80),   -- 'vault:<asset id>' when it came from the cockpit's deal vault
+  added_by   text not null default 'patrick' check (added_by in ('patrick', 'client', 'vault')),
+  created_at text not null default (datetime('now')),
+  updated_at text not null default (datetime('now'))
+);
+create unique index if not exists portal_doc_src on portal_doc (slug, src) where src is not null;
+
+-- What has been sent and decided: emails, letters, calls, meetings and decisions, one line each, for the listing
+-- details tab. src 'gmail:<message id>' or 'outlook:<id>' keeps the job from adding a message twice.
+create table if not exists portal_event (
+  id         text primary key check (length(id) = 26 and id not glob '*[^a-z2-7]*'),
+  slug       text not null references portal_home (slug) on delete cascade,
+  at         text not null check (at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*'),   -- Central
+  kind       text not null check (kind in ('email', 'letter', 'call', 'meeting', 'text', 'decision', 'note')),
+  title      text not null check (length(title) between 1 and 160),
+  body       text check (body is null or length(body) <= 1200),
+  hidden     integer not null default 0,
+  src        text check (src is null or length(src) <= 80),
+  created_at text not null default (datetime('now'))
+);
+create unique index if not exists portal_event_src on portal_event (slug, src) where src is not null;
+
+-- The listing's important points, as a JSON array of {h, t}: written by Patrick, or by the job from the documents,
+-- offers and messages (hidden until shown when the home's review_mode is 'review').
+create table if not exists portal_summary (
+  slug       text primary key references portal_home (slug) on delete cascade,
+  points     text not null check (json_valid(points) and length(points) <= 8000),
+  by_whom    text not null default 'patrick' check (by_whom in ('patrick', 'job')),
+  visible    integer not null default 1,
+  updated_at text not null default (datetime('now'))
+);
+
+-- Offers. The buyer is a label ('Buyer A'), never a name; no agent, brokerage or contact detail is stored. The job
+-- reads an offer from the website mailbox, writes its terms and a plain summary here, and holds it hidden (visible 0)
+-- until Patrick shows it, unless the home's review_mode is 'auto'. The PDF, when attached, is a portal_file.
+create table if not exists portal_offer (
+  id              text primary key check (length(id) = 26 and id not glob '*[^a-z2-7]*'),
+  slug            text not null references portal_home (slug) on delete cascade,
+  received_at     text not null check (received_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),  -- Central
+  buyer_label     text not null check (length(buyer_label) between 1 and 40),
+  round           integer not null default 1 check (round between 1 and 20),
+  status          text not null default 'received' check (status in ('received', 'countered', 'accepted', 'declined', 'expired', 'withdrawn', 'superseded')),
+  price           integer check (price is null or price > 0),
+  earnest         integer check (earnest is null or earnest >= 0),
+  financing       text check (financing is null or financing in ('cash', 'conventional', 'jumbo', 'fha', 'va', 'other')),
+  down_pct        real check (down_pct is null or down_pct between 0 and 100),
+  appraisal       text check (appraisal is null or length(appraisal) <= 80),
+  inspection_days integer check (inspection_days is null or inspection_days between 0 and 60),
+  attorney_days   integer check (attorney_days is null or attorney_days between 0 and 60),
+  mortgage_days   integer check (mortgage_days is null or mortgage_days between 0 and 120),
+  sale_contingency integer check (sale_contingency is null or sale_contingency in (0, 1)),
+  closing_on      text check (closing_on is null or closing_on glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  possession      text check (possession is null or length(possession) <= 80),
+  credits         integer check (credits is null or credits >= 0),
+  escalation      text check (escalation is null or length(escalation) <= 200),
+  expires_at      text check (expires_at is null or expires_at glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [0-9][0-9]:[0-9][0-9]'),
+  inclusions      text check (inclusions is null or length(inclusions) <= 400),
+  terms           text check (terms is null or (json_valid(terms) and length(terms) <= 3000)),   -- other points, a JSON array of strings
+  summary         text check (summary is null or length(summary) <= 1500),
+  file_id         text references portal_file (id) on delete set null,
+  visible         integer not null default 0,
+  src             text check (src is null or length(src) <= 80),
+  created_at      text not null default (datetime('now')),
+  updated_at      text not null default (datetime('now'))
+);
+create unique index if not exists portal_offer_src on portal_offer (slug, src) where src is not null;
+
+-- Alerts for the client (a new offer, a showing to confirm, a document to sign), always drafts: the email and text
+-- wording wait in admin for Patrick, who sends them himself. 'in_outlook' means the job left the email as a draft in his
+-- Outlook (alert_mode 'outlook'); 'sent' is Patrick's own mark after he sends it.
+create table if not exists portal_alert (
+  id         text primary key check (length(id) = 26 and id not glob '*[^a-z2-7]*'),
+  slug       text not null references portal_home (slug) on delete cascade,
+  kind       text not null check (kind in ('offer', 'showing', 'todo', 'doc', 'milestone', 'note')),
+  ref        text check (ref is null or length(ref) <= 80),
+  subject    text not null check (length(subject) between 1 and 160),
+  email      text not null check (length(email) between 1 and 4000),
+  sms        text check (sms is null or length(sms) <= 480),
+  status     text not null default 'draft' check (status in ('draft', 'in_outlook', 'sent', 'dismissed')),
+  created_at text not null default (datetime('now')),
+  updated_at text not null default (datetime('now'))
+);
+create unique index if not exists portal_alert_ref on portal_alert (slug, kind, ref) where ref is not null;
+
+-- The client's intake: how they like to hear from us, who decides, their move, how showings work at the house, open
+-- houses, preparation. One row per answer, keyed by the question keys in public/portal/intake.js. Answers feed the
+-- client-portal job: the channel each alert draft is written for, the showing instructions Patrick sets in ShowingTime,
+-- and the SOP steps they inform.
+create table if not exists portal_intake (
+  slug       text not null references portal_home (slug) on delete cascade,
+  k          text not null check (length(k) between 1 and 40 and k not glob '*[^a-z0-9_]*'),
+  v          text not null check (length(v) between 1 and 1500),
+  by_whom    text not null default 'client' check (by_whom in ('client', 'patrick')),
+  updated_at text not null default (datetime('now')),
+  primary key (slug, k)
+);
+
+-- Dates the client blocks for showings (a trip, a family event). The page shows them on the Showings tab; the job
+-- flags a ShowingTime request that falls inside one, and Patrick sets the block in ShowingTime.
+create table if not exists portal_block (
+  id         text primary key check (length(id) = 26 and id not glob '*[^a-z2-7]*'),
+  slug       text not null references portal_home (slug) on delete cascade,
+  from_on    text not null check (from_on glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  to_on      text not null check (to_on glob '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' and to_on >= from_on),
+  hours      text check (hours is null or length(hours) <= 60),   -- part of a day, e.g. '2 PM to 5 PM'; null means all day
+  note       text check (note is null or length(note) <= 200),
+  by_whom    text not null default 'client' check (by_whom in ('client', 'patrick')),
+  set_in_st  integer not null default 0,                           -- Patrick's mark: the block is set in ShowingTime
+  created_at text not null default (datetime('now'))
+);
+create index if not exists portal_block_slug on portal_block (slug, from_on);
+
+-- What Patrick deleted here that came from the deal vault, so the daily vault sync does not put it back. Sending the
+-- file again from the vault's own button (the import window) clears the mark.
+create table if not exists portal_tomb (
+  slug       text not null references portal_home (slug) on delete cascade,
+  src        text not null check (length(src) <= 80),
+  at         text not null default (datetime('now')),
+  primary key (slug, src)
+);
