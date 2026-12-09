@@ -93,7 +93,7 @@
 .blocks li { display: grid; grid-template-columns: minmax(150px, auto) 110px 1fr auto auto; gap: 6px 18px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid var(--rule-2); font-size: 12.5px; }
 .blocks li.none { display: block; color: var(--ink-3); }
 .blocks .d { font-weight: 300; font-size: 15px; letter-spacing: 0.08em; color: var(--ink); }
-.blocks .h, .blocks .s { font-size: 10.5px; letter-spacing: 0.14em; color: var(--ink-3); }
+.blocks .h, .blocks .s, .blocks .lk { font-size: 10.5px; letter-spacing: 0.14em; color: var(--ink-3); }
 .blocks .n { color: var(--ink-2); }
 .blockf { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
 .blockf label { display: flex; flex-direction: column; gap: 6px; width: 170px; }
@@ -246,6 +246,11 @@
 .oterms > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--rule-2); font-size: 12.5px; }
 .oterms dt { font-size: 10px; letter-spacing: 0.16em; color: var(--ink-3); }
 .oterms dd { margin: 0; color: var(--ink); text-align: right; letter-spacing: 0.05em; }
+.th summary { cursor: pointer; list-style: none; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--ink-3); }
+.th summary::-webkit-details-marker { display: none; }
+.th[open] summary { color: var(--ink); }
+.th span { display: block; max-width: 34ch; margin-top: 6px; font-size: 12px; line-height: 1.5; letter-spacing: 0.02em; text-transform: none; color: var(--ink-2); }
+.oterms > div:has(.th[open]) { flex-wrap: wrap; }
 .offer footer { display: flex; gap: 18px; margin-top: 10px; }
 
 /* ---------------------------------------------------------------- Media */
@@ -374,3 +379,16 @@ dl.ia dd { margin: 0; color: var(--ink); text-transform: none; letter-spacing: 0
   .ia-prog i, .mgrid-c img, .ms { transition: none; }
   .tabs { scroll-behavior: auto; }
 }
+
+/* the first visit */
+.welcome .wl { display: grid; grid-template-columns: 96px 1fr; gap: 26px; align-items: start; padding: 24px 0 6px; }
+.welcome img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; border: 1px solid var(--rule); }
+.welcome h2 { margin: 0 0 8px; }
+.welcome p, .welcome li { text-transform: none; letter-spacing: 0.02em; font-size: 15px; }
+.welcome p { margin: 0 0 12px; max-width: 62ch; line-height: 1.6; }
+.welcome .wd a, .welcome .wd .linkbtn { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+.welcome ol { margin: 0 0 14px; padding-left: 20px; line-height: 1.9; }
+.welcome ol a { color: var(--ink); }
+.welcome .wd { display: flex; gap: 22px; align-items: center; }
+.welcome .wd a { color: var(--ink); }
+@media (max-width: 560px) { .welcome .wl { grid-template-columns: 1fr; gap: 14px; } .welcome img { width: 72px; height: 72px; } }

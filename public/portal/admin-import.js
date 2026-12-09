@@ -14,6 +14,11 @@ const ASSET = /^[\w-]{1,70}$/;
 // the vault's document types that become media here; 'commission' never goes on a client's page
 const AS_MEDIA = { floor_plan: 'floorplan', marketing: 'brochure' };
 const NEVER = new Set(['commission']);
+// ...nor does commission paperwork filed under another type: its name or key terms give it away (the same two lists
+// as portal/tabs.js; a signed agreement states its compensation, so its key terms are checked for the stronger words)
+const COMMISSION = /(^|[^a-z])(commissions?|compensation|cda|disbursements?|referral ?fees?|invoices?|w-?9)([^a-z0-9]|$)/i;
+const COMMISSION_STRONG = /(^|[^a-z])(cda|disbursements?|referral ?fees?|invoices?|w-?9|commission (split|disbursement|statement)s?)([^a-z0-9]|$)/i;
+const keyText = (k) => (k == null ? '' : typeof k === 'string' ? k : JSON.stringify(k)).slice(0, 4000);
 const KEPT_OFF = 'kept off client pages';
 const DOC_OK = new Set(['listing_agreement', 'buyer_agreement', 'disclosures', 'contract', 'amendment', 'inspection', 'appraisal', 'title', 'closing_statement', 'other']);
 
@@ -58,7 +63,7 @@ async function one(it) {
     return 'photograph, on the page';
   }
   const type = String(it.doc_type || 'other');
-  if (NEVER.has(type)) return null;
+  if (NEVER.has(type) || COMMISSION.test(`${name} ${caption}`) || (/_agreement$/.test(type) ? COMMISSION_STRONG : COMMISSION).test(keyText(it.key_terms))) return null;
   if (AS_MEDIA[type]) {
     fd.set('op', 't_media_add'); fd.set('kind', AS_MEDIA[type]); fd.set('src', 'vault:' + it.asset_id);
     fd.set('file', it.blob, name);

@@ -1,5 +1,5 @@
-// Client portal, the To-Do tab: what the client has to sign, fill in, approve, confirm or read. Each answer goes to
-// Patrick at once (POST <page>/todo); nothing is sent to anyone else. No client data in this file.
+// Client portal, the To-Do tab: what the client has to sign, fill in, approve, confirm or read. Each answer is saved for
+// Patrick's next check (POST <page>/todo); nothing is sent to anyone else. No client data in this file.
 import { fmt, esc } from './charts.js';
 import { post } from './net.js';
 
@@ -41,15 +41,34 @@ function item(t, today) {
   </li>`;
 }
 
+// The first visit: Patrick, a two-line note, the first three things to do and his direct line. Closed once, it stays
+// closed on that browser.
+const WELCOME = 'pc-welcome:' + location.pathname;
+const seen = () => { try { return localStorage.getItem(WELCOME) === '1'; } catch { return false; } };
+function welcome(p, open) {
+  if (seen()) return '';
+  const first = open.slice(0, 3).map((t) => [t.title, t.go || 'todo']);
+  const more = [['Answer a few questions about your plans', 'intake'], ['Check what we already know about your house', 'home'], ['See where your market stands', 'tracker']];
+  for (const m of more) if (first.length < 3 && !first.some(([, g]) => g === m[1])) first.push(m);
+  return `<section class="sec welcome" id="welcome"><div class="wrap"><div class="wl">
+    <img src="/media/brand/patrick-portrait-600.webp" alt="Patrick Milhaupt" width="96" height="96" decoding="async">
+    <div class="wt">
+      <h2>Welcome to your page</h2>
+      <p>Everything about your sale lives here: what needs you, every document, each showing and offer, and the market around your home, refreshed every morning. Ask me anything, any time. <i>Patrick</i></p>
+      <ol>${first.map(([t, g]) => `<li><a href="#${esc(g)}" data-go="${esc(g)}">${esc(t)}</a></li>`).join('')}</ol>
+      <p class="wd"><a href="tel:+18478499828">Call me at (847) 849-9828</a><button type="button" class="linkbtn" data-welcome>Got it</button></p>
+    </div></div></div></section>`;
+}
+
 export function todoPanel(p) {
   const today = String((p.listing && p.listing.now) || new Date().toISOString()).slice(0, 10);
   const all = p.todo || [];
   const open = all.filter((t) => t.status === 'open').sort((a, b) => (a.due_on || '9999').localeCompare(b.due_on || '9999'));
   const done = all.filter((t) => t.status !== 'open').sort((a, b) => String(b.done_at || '').localeCompare(String(a.done_at || '')));
-  return `<section class="sec" id="todo-list"><div class="wrap">
+  return `${welcome(p, open)}<section class="sec" id="todo-list"><div class="wrap">
     <div class="td-head">
       <div class="td-n"><span class="big">${open.length}</span><span class="eyebrow">${open.length === 1 ? 'thing for you' : 'things for you'}</span></div>
-      <p class="dek">${open.length ? 'What is waiting on you, soonest first. Every answer reaches Patrick the moment you give it; if anything is unclear, choose Let’s talk and he will call.' : 'Nothing is waiting on you. New items appear here when an offer arrives, a showing needs your word or a document needs your signature.'}${p.advisor ? ' You are answering as Patrick.' : ''}</p>
+      <p class="dek">${open.length ? 'What is waiting on you, soonest first. Each answer is saved here and Patrick sees it at his next check. If anything is unclear, choose Let’s talk and he will call; if it is urgent, call him at (847) 849-9828.' : 'Nothing is waiting on you. New items appear here when an offer arrives, a showing needs your word or a document needs your signature.'}${p.advisor ? ' You are answering as Patrick.' : ''}</p>
     </div>
     ${open.length ? `<ol class="tds">${open.map((t) => item(t, today)).join('')}</ol>` : ''}
     ${done.length ? `<details class="td-done"><summary>Done · ${done.length}</summary><ul>${done.map((t) => `<li data-key="${esc(keyOf(t))}"><span class="t">${esc(t.title)}</span><span class="a">${esc(t.status === 'declined' ? 'Asked to talk' : t.status === 'waived' ? 'No longer needed' : 'Done')}${t.done_at ? ` · ${esc(fmt.date(String(t.done_at).slice(0, 10)))}` : ''}</span>${t.status !== 'waived' && t.id ? '<button type="button" class="linkbtn" data-act="undo">Undo</button>' : ''}</li>`).join('')}</ul></details>` : ''}
@@ -78,6 +97,11 @@ export function mountTodo(el, p, ctx) {
       li.querySelectorAll('button, input').forEach((x) => { x.disabled = false; });
       msg.textContent = `Not sent: ${err.message}.`;
     }
+  });
+  el.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-welcome]')) return;
+    try { localStorage.setItem(WELCOME, '1'); } catch { /* private browsing: it shows again next visit */ }
+    el.querySelector('#welcome')?.remove();
   });
   el.addEventListener('click', async (e) => {
     const b = e.target.closest('button[data-act]');

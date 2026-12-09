@@ -1,6 +1,6 @@
 // Client portal, the Intake tab: how the client likes to hear from us, who decides, their move, how showings work at
 // the house, open houses and preparation, and the dates they block for showings. Answers save as they are given
-// (POST <page>/intake, <page>/block) and reach Patrick at once. No client data in this file.
+// (POST <page>/intake, <page>/block) and wait for Patrick's next check. No client data in this file.
 import { fmt, esc } from './charts.js';
 import { INTAKE } from './intake.js';
 import { post, saver, savedWords } from './net.js';
@@ -26,7 +26,7 @@ function question([k, label, type, opts, help], v) {
 
 function blocksHtml(p) {
   const bs = p.blocks || [];
-  return `<ul class="blocks">${bs.length ? bs.map((b) => `<li data-id="${esc(b.id)}"><span class="d">${esc(fmt.date(b.from))}${b.to !== b.from ? ` – ${esc(fmt.date(b.to))}` : ''}</span><span class="h">${esc(b.hours || 'All day')}</span><span class="n">${esc(b.note || '')}</span><span class="s">${b.set ? 'Set in ShowingTime' : 'Patrick is setting it'}</span><button type="button" class="linkbtn" data-del>Remove</button></li>`).join('')
+  return `<ul class="blocks">${bs.length ? bs.map((b) => `<li data-id="${esc(b.id)}"><span class="d">${esc(fmt.date(b.from))}${b.to !== b.from ? ` – ${esc(fmt.date(b.to))}` : ''}</span><span class="h">${esc(b.hours || 'All day')}</span><span class="n">${esc(b.note || '')}</span><span class="s">${b.set ? 'Set in ShowingTime' : 'Patrick is setting it'}</span>${p.advisor || (b.by !== 'patrick' && !b.set) ? '<button type="button" class="linkbtn" data-del>Remove</button>' : '<span class="lk">Ask Patrick to lift it</span>'}</li>`).join('')
     : '<li class="none">No date blocked. Add any day or stretch when the house cannot be shown.</li>'}</ul>`;
 }
 
@@ -37,10 +37,10 @@ export function intakePanel(p) {
   return `<section class="sec" id="intake-qs"><div class="wrap">
     <div class="head"><div>
       <h2>${n >= total ? 'Every question is answered. Thank you.' : n ? `${n} of ${total} questions answered` : 'A few questions, so the sale fits your life'}</h2>
-      <p class="dek">How you like to hear from us, your move, and how showings should work at your house. Answer what you can, in any order; each answer saves as you give it and reaches Patrick at once. Codes and alarm numbers never go here: Patrick collects those in person.</p>
+      <p class="dek">How you like to hear from us, your move, and how showings should work at your house. Answer what you can, in any order; each answer saves as you give it, and Patrick sees it at his next check. If something is urgent, call him at (847) 849-9828. Codes and alarm numbers never go here: Patrick collects those in person.</p>
     </div><p class="saved" data-saved role="status"></p></div>
     <div class="ia-prog" aria-hidden="true"><i style="width:${Math.round((100 * n) / total)}%"></i></div>
-    <nav class="ia-nav" aria-label="Intake sections">${INTAKE.map((s) => `<a href="#ia-${s.id}" data-sec="${s.id}">${esc(s.title)}<small data-count="${s.id}">${s.q.filter(([k]) => a[k]).length}/${s.q.length}</small></a>`).join('')}</nav>
+    <nav class="ia-nav" aria-label="Your plans, by section">${INTAKE.map((s) => `<a href="#ia-${s.id}" data-sec="${s.id}">${esc(s.title)}<small data-count="${s.id}">${s.q.filter(([k]) => a[k]).length}/${s.q.length}</small></a>`).join('')}</nav>
     ${INTAKE.map((s) => `<section class="ia-sec" id="ia-${s.id}">
       <header><h3>${esc(s.title)}</h3>${s.dek ? `<p class="dek">${esc(s.dek)}</p>` : ''}</header>
       <div class="iqs">${s.q.map((q) => question(q, a[q[0]])).join('')}</div>

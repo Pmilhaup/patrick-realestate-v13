@@ -15,6 +15,22 @@ const whenCT = (s) => {
   return d.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
 };
 const days = (n) => n == null ? '—' : n === 0 ? 'Waived' : `${n} days`;
+// Each term in one plain sentence, opened with a tap. General meaning only: what a given offer says is in the offer.
+const HELP = {
+  'Earnest money': 'The deposit the buyer puts down once the contract is accepted, held in escrow and credited to the price at closing.',
+  Financing: 'How the buyer will pay: with a loan, or in cash with no lender involved.',
+  Appraisal: 'What happens if the lender’s appraiser values the home below the price: whether the buyer may renegotiate or cancel.',
+  Inspection: 'The days the buyer has to inspect the home and ask for repairs or a credit, or to cancel.',
+  'Attorney review': 'The days both attorneys have to approve the contract or propose changes; either side may cancel during it.',
+  'Mortgage contingency': 'The days the buyer has to get a firm loan commitment; without one they may cancel and have their earnest money back.',
+  'Sale of their home': 'Whether the buyer must sell their current home before they can buy yours.',
+  Possession: 'When you hand over the keys: at closing, or on a later day you agree.',
+  'Credits asked': 'Money the buyer asks you to give back at closing; it lowers what you net.',
+  Escalation: 'A promise to beat any other offer by a set amount, up to a ceiling.',
+  Closing: 'The day the sale completes and the money changes hands.',
+  'Inclusions and exclusions': 'What stays with the house, and what goes with you.',
+};
+const term = (k) => HELP[k] ? `<details class="th"><summary>${esc(k)}</summary><span>${esc(HELP[k])}</span></details>` : esc(k);
 
 function net(o) { return o.price == null ? null : o.price - (o.credits || 0); }
 function left(o, now) {
@@ -46,7 +62,7 @@ function card(o, list, now) {
       <div class="op"><span class="big">${fmt.money(o.price)}</span>${vs != null ? `<span class="vs">${Math.abs(vs) < 0.0005 ? 'at your list price' : `${fmt.pct(vs)} against your list price`}</span>` : ''}</div>
       <p class="ow">Arrived ${esc(whenCT(o.received_at))}${o.expires_at ? ` · answer by ${esc(whenCT(o.expires_at))}` : ''}${t ? ` · <b>${esc(t)}</b>` : ''}</p></header>
     ${o.summary ? `<p class="osum">${esc(o.summary)}</p>` : ''}
-    <dl class="oterms">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <dl class="oterms">${rows.map(([k, v]) => `<div><dt>${term(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     ${o.terms && o.terms.length ? `<ul class="pts">${o.terms.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     <footer>${o.file ? `<a class="linkbtn" href="${esc(fileUrl(o.file))}" target="_blank" rel="noopener">Read the offer</a><a class="linkbtn" href="${esc(fileUrl(o.file, true))}">Download</a>` : ''}</footer>
   </article>`;
@@ -57,7 +73,7 @@ function compare(offers, list) {
   const best = (vals, hi = true) => { const xs = vals.filter((v) => v != null); if (xs.length < 2 || new Set(xs).size < 2) return null; return hi ? Math.max(...xs) : Math.min(...xs); };
   const line = (label, get, show, hi) => {
     const vals = offers.map(get), b = hi == null ? null : best(vals, hi);
-    return `<tr><th scope="row">${esc(label)}</th>${offers.map((o, i) => `<td class="${b != null && vals[i] === b ? 'best' : ''}">${esc(show(o, vals[i]))}</td>`).join('')}</tr>`;
+    return `<tr><th scope="row">${term(label)}</th>${offers.map((o, i) => `<td class="${b != null && vals[i] === b ? 'best' : ''}">${esc(show(o, vals[i]))}</td>`).join('')}</tr>`;
   };
   const finRank = { cash: 3, conventional: 2, jumbo: 2, fha: 1, va: 1, other: 1 };
   return `<div class="tablewrap flat ocmp"><table class="data">
@@ -113,6 +129,6 @@ export function offersPanel(p) {
     ${live.length > 1 ? compare(live, list) : ''}
     <div class="offers">${live.map((o) => card(o, list, now)).join('')}</div>
     ${past.length ? `<details class="td-done"><summary>Earlier offers · ${past.length}</summary><div class="offers">${past.map((o) => card(o, list, now)).join('')}</div></details>` : ''}
-    <p class="foot">Offers come from the buyers’ agents; the figures here are as written in each offer. Nothing on this page is an answer to a buyer: every answer goes through Patrick, with your word.</p>
+    <p class="foot">Tap a term for what it means. Offers come from the buyers’ agents; the figures here are as written in each offer. Nothing on this page is an answer to a buyer: every answer goes through Patrick, with your word.</p>
   </div></section>`;
 }

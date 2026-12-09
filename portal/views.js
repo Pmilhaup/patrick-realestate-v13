@@ -92,10 +92,12 @@ export function gate(slug, message = '', locked = false) {
 }
 
 // The page itself: an empty shell; portal.js fetches the data from <page>/data after sign-in.
+export const DIRECT = `<a class="direct" href="tel:+18478499828" aria-label="Call Patrick, (847) 849-9828"><img src="/media/brand/patrick-portrait-600.webp" alt="" width="36" height="36" decoding="async"><span>Call Patrick<small>(847) 849-9828</small></span></a>`;
+
 export function shell(home, advisor) {
-  const right = advisor
+  const right = DIRECT + (advisor
     ? `<a class="linkbtn" href="/portal/admin">Back to admin</a>`
-    : `<form method="post" action="/portal/${esc(home.slug)}/signout"><button class="linkbtn" type="submit">Sign out</button></form>`;
+    : `<form method="post" action="/portal/${esc(home.slug)}/signout"><button class="linkbtn" type="submit">Sign out</button></form>`);
   const bar = advisor ? `<div class="advisor"><div class="wrap"><div class="row">
     <span class="badge hold">Advisor preview</span>
     <span class="grow">You are seeing ${esc(home.title)} as your client sees it. ${home.pw_hash ? '' : 'No password yet, so your client cannot open it. '}${home.active ? '' : 'This page is locked. '}</span>

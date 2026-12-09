@@ -93,7 +93,7 @@ function derivedTodos(home, d, requested) {
   // the intake, until most of it is answered, while there is still a listing ahead
   const answered = Object.keys(d.intake).length;
   if (['pre_listing', 'launch', 'live'].includes(home.phase) && answered < Math.round(INTAKE_Q.size * 0.6)) {
-    out.push({ ref: 'intake', kind: 'fill', title: answered ? 'Finish the intake questions' : 'Answer the intake questions', detail: 'How you like to hear from us, your move, and how showings should work at your house. Ten minutes; it saves a dozen phone calls.', due_on: home.list_date && home.phase === 'pre_listing' ? new Date(Date.parse(home.list_date + 'T12:00:00Z') - 14 * 864e5).toISOString().slice(0, 10) : null, go: 'intake', status: 'open', derived: true });
+    out.push({ ref: 'intake', kind: 'fill', title: answered ? 'Finish the questions about your plans' : 'Answer a few questions about your plans', detail: 'How you like to hear from us, your move, and how showings should work at your house. Ten minutes; it saves a dozen phone calls.', due_on: home.list_date && home.phase === 'pre_listing' ? new Date(Date.parse(home.list_date + 'T12:00:00Z') - 14 * 864e5).toISOString().slice(0, 10) : null, go: 'intake', status: 'open', derived: true });
   }
   if (home.phase !== 'closed') {
     const due = home.close_date ? new Date(Date.parse(home.close_date + 'T12:00:00Z') - 21 * 864e5).toISOString().slice(0, 10) : null;
@@ -169,8 +169,17 @@ export async function clientBlock(db, home, form, advisor) {
   const del = String(form.get('del') || '');
   if (del) {
     if (!ID.test(del)) return [400, { error: 'bad id' }];
-    const r = await db.prepare('delete from portal_block where id = ?1 and slug = ?2').bind(del, home.slug).run();
-    return r.meta.changes ? [200, { ok: true }] : [404, { error: 'not found' }];
+    // a block Patrick set himself, or already set in ShowingTime, stays until he lifts it there: the client asks him.
+    // One the client removes leaves a note on the record that only Patrick sees, so he does not set it after all.
+    const b = advisor ? null : await db.prepare("select from_on, to_on from portal_block where id = ?1 and slug = ?2 and by_whom = 'client' and set_in_st = 0").bind(del, home.slug).first();
+    const r = await db.prepare(`delete from portal_block where id = ?1 and slug = ?2 ${advisor ? '' : "and by_whom = 'client' and set_in_st = 0"}`).bind(del, home.slug).run();
+    if (r.meta.changes && b) {
+      await db.prepare(`insert into portal_event (id, slug, at, kind, title, hidden, src) values (?1, ?2, ?3, 'note', ?4, 1, ?5) on conflict do nothing`)
+        .bind(newSlug(), home.slug, nowCT(), `Your client removed a showing block: ${b.from_on}${b.to_on !== b.from_on ? ' to ' + b.to_on : ''}`, 'block-removed:' + del).run();
+    }
+    if (r.meta.changes) return [200, { ok: true }];
+    return (await db.prepare('select 1 x from portal_block where id = ?1 and slug = ?2').bind(del, home.slug).first())
+      ? [409, { error: 'It is already set in ShowingTime. Ask Patrick to lift it' }] : [404, { error: 'not found' }];
   }
   const from = String(form.get('from') || ''), to = String(form.get('to') || from);
   if (!ISO.test(from) || !ISO.test(to) || to < from) return [400, { error: 'Give the first and last day.' }];
@@ -489,6 +498,13 @@ export async function adminTabOp(db, op, form, slug) {
 // the home's switch shows them automatically; a commission document never comes on; nothing Patrick deleted here
 // comes back by itself.
 const VAULT_MEDIA = { floor_plan: 'floorplan', marketing: 'brochure' };
+// Commission paperwork never reaches a client page, whatever type it was filed under: its name or key terms give it
+// away. A signed listing or buyer agreement states its compensation, so its key terms are checked for the stronger
+// words only. The job's deal.sql applies the same two lists.
+const COMMISSION = /(^|[^a-z])(commissions?|compensation|cda|disbursements?|referral ?fees?|invoices?|w-?9)([^a-z0-9]|$)/i;
+const COMMISSION_STRONG = /(^|[^a-z])(cda|disbursements?|referral ?fees?|invoices?|w-?9|commission (split|disbursement|statement)s?)([^a-z0-9]|$)/i;
+const commissionPaper = (type, name, terms) => type === 'commission' || COMMISSION.test(name)
+  || (/_agreement$/.test(type) ? COMMISSION_STRONG : COMMISSION).test(terms);
 const sha256 = async (f) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('');
 const ASSET = /^[\w-]{1,70}$/;
 export async function syncOp(db, form) {
@@ -529,7 +545,8 @@ export async function syncOp(db, form) {
   if (!home.active) return [200, { ok: true, skipped: 'the page is locked' }];
   if (await one(db.prepare('select 1 x from portal_tomb where slug = ?1 and src = ?2').bind(slug, src))) return [200, { ok: true, skipped: 'deleted on the portal' }];
   const kind = s(form, 'kind', 20), type = s(form, 'doc_type', 40) || 'other';
-  if (kind === 'document' && type === 'commission') return [200, { ok: true, skipped: 'kept off client pages' }];
+  if (kind === 'document' && commissionPaper(type, `${s(form, 'file_name', 120)} ${s(form, 'caption', 200)}`, s(form, 'key_terms', 2000)))
+    return [200, { ok: true, skipped: 'kept off client pages' }];
   const f = form.get('file');
   if (!f || typeof f === 'string' || !f.size) return [400, { error: 'no file' }];
   // the same bytes again: nothing to do (the daily run may send a file it sent before)
@@ -557,7 +574,7 @@ export async function syncOp(db, form) {
     fd.set('status', ['to_sign', 'signed', 'info'].includes(st) ? st : /agreement|contract|amendment/.test(type) ? 'signed' : 'info');
     if (ISO.test(s(form, 'doc_date', 10))) fd.set('signed_on', s(form, 'doc_date', 10));
     if (s(form, 'sign_link')) fd.set('sign_link', s(form, 'sign_link'));
-    fd.set('hidden', prefs && prefs.review_mode === 'auto' ? '0' : '1');
+    fd.set('hidden', prefs && prefs.review_mode === 'auto' && fd.get('doc_type') !== 'other' ? '0' : '1');
   } else return [400, { error: 'unknown kind' }];
   const [done, err] = await adminTabOp(db, op2, fd, slug);
   return err ? [400, { error: err }] : [200, { ok: true, as: done === 'doc' ? 'document' : 'media' }];

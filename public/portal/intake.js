@@ -22,7 +22,7 @@ export const INTAKE = [
   },
   {
     id: 'decide', title: 'Who decides',
-    dek: 'Who signs and who weighs in, so every document and every offer reaches the right people at once.',
+    dek: 'Who signs and who weighs in, so every document and every offer reaches the right people.',
     q: [
       ['dec_owners', 'Everyone on the title', 'text', null, 'As the names appear on the deed, including a trust or an estate.'],
       ['dec_signers', 'Who signs the listing documents and the contract', 'text'],

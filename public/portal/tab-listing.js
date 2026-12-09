@@ -27,7 +27,7 @@ export function listingPanel(p) {
   if (ev.length) {
     html += `<section class="sec" id="record"><div class="wrap">
       <div class="head"><div><h2>What was sent and decided</h2>
-        <p class="dek">Every email Patrick sent you about the sale, and every call, meeting and decision since, newest first.</p></div></div>
+        <p class="dek">Emails, calls and decisions about your sale, newest first.</p></div></div>
       <ol class="record">${ev.map((e) => `<li><span class="d">${esc(fmt.date(String(e.at).slice(0, 10)))}</span><span class="k">${esc(KIND[e.kind] || '')}</span><div class="t"><b>${esc(e.title)}</b>${e.body ? `<p>${esc(e.body)}</p>` : ''}</div></li>`).join('')}</ol>
     </div></section>`;
   }

@@ -32,7 +32,7 @@ export function adminHome({ home: h, d, snap, flash }) {
 
   // switches -------------------------------------------------------------
   const prefsF = `<form method="post" action="/portal/admin" class="fgrid two">${hidden(s, 't_prefs')}
-    <label class="field span2"><span>What the morning job writes about offers and contracts</span><select name="review_mode">${opt('review', 'Arrives hidden until I show it', prefs.review_mode)}${opt('auto', 'Shows on the page at once', prefs.review_mode)}</select></label>
+    <label class="field span2"><span>What the morning job writes about documents (key points, the summary). Offers always arrive hidden until you show them.</span><select name="review_mode">${opt('review', 'Arrives hidden until I show it', prefs.review_mode)}${opt('auto', 'Shows on the page at once', prefs.review_mode)}</select></label>
     <label class="field span2"><span>Client alerts (never sent by the portal)</span><select name="alert_mode">${opt('hold', 'Drafts wait here for me', prefs.alert_mode)}${opt('outlook', 'Also leave each one as a draft in my Outlook', prefs.alert_mode)}</select></label>
     <div><button class="btn" type="submit">Save switches</button></div></form>`;
 
@@ -82,7 +82,7 @@ export function adminHome({ home: h, d, snap, flash }) {
       <label class="field span2"><span>Inclusions and exclusions</span><input name="inclusions" maxlength="400" value="${esc(o.inclusions || '')}"></label>
       <label class="field span2"><span>Other points, one per line</span><textarea name="terms" rows="3">${esc((o.terms || []).join('\n'))}</textarea></label>
       <label class="field span2"><span>Plain summary for your client</span><textarea name="summary" rows="3" maxlength="1500">${esc(o.summary || '')}</textarea></label>
-      <label class="field span2"><span>${o.file ? 'Replace the PDF' : 'The offer PDF (optional)'}</span><input name="file" type="file" accept="application/pdf"></label>
+      <label class="field span2"><span>${o.file ? 'Replace the PDF' : 'The offer PDF (optional)'}: contract pages only. Leave out the pre-approval, proof of funds, bank statements and any buyer letter or photos.</span><input name="file" type="file" accept="application/pdf"></label>
       ${o.id ? '' : `<label class="field"><span>On the page</span><select name="visible">${opt('0', 'Hidden until I show it', '0')}${opt('1', 'Shown at once', '0')}</select></label>`}
       <div><button class="btn" type="submit">${o.id ? 'Save offer' : 'Add offer'}</button></div></form>`;
   const offers = `${d.offers.length ? `<ul class="offers-a">${d.offers.map((o) => `<li class="${o.visible ? '' : 'off'}"><div class="ah"><b>${esc(o.buyer)}${o.round > 1 ? ` · round ${o.round}` : ''} · ${money(o.price)}</b>
@@ -179,7 +179,7 @@ export function adminHome({ home: h, d, snap, flash }) {
     a('show_notes') && a('show_notes'),
   ].filter(Boolean).join('\n');
   const blocks = d.blocks || [];
-  const intake = `<p class="hint0">${nIa} of ${INTAKE_Q.size} answered${d.intake_at ? `, last on ${when(d.intake_at)}` : ''}. Your client answers on the Intake tab; you can fill in for them there too.</p>
+  const intake = `<p class="hint0">${nIa} of ${INTAKE_Q.size} answered${d.intake_at ? `, last on ${when(d.intake_at)}` : ''}. Your client answers under Your plans; you can fill in for them there too.</p>
     ${showText ? `<label class="field"><span>Showing instructions for ShowingTime, from the answers</span><textarea readonly rows="6" data-copy>${esc(showText)}</textarea></label>` : ''}
     ${a('show_cameras') === 'Video and sound' ? '<p class="hint0">They record sound inside. Illinois law needs every party’s consent to record a conversation: say so in the showing instructions, or ask them to turn sound off during showings.</p>' : ''}
     <h3 class="hh">Dates blocked for showings</h3>
@@ -201,7 +201,7 @@ export function adminHome({ home: h, d, snap, flash }) {
     <p class="dek">Everything here shows on your client’s page behind its password${lastAnswer ? `. Latest answer: “${esc(lastAnswer.title)}”, ${esc(lastAnswer.status)}, ${when(lastAnswer.done_at)}` : ''}. Offers, contracts and photographs stay in the portal’s own database, never in the website’s code.</p></section>
   ${section('alert', 'Client alerts', `${d.alerts.length} waiting`, alerts, d.alerts.length > 0)}
   ${section('todo', 'To-do list', `${open.length} open`, todo)}
-  ${section('intake', 'Intake', `${nIa} of ${INTAKE_Q.size} answered${blocks.some((b) => !b.set) ? ` · ${blocks.filter((b) => !b.set).length} block${blocks.filter((b) => !b.set).length === 1 ? '' : 's'} to set in ShowingTime` : ''}`, intake, blocks.some((b) => !b.set))}
+  ${section('intake', 'Your plans (intake)', `${nIa} of ${INTAKE_Q.size} answered${blocks.some((b) => !b.set) ? ` · ${blocks.filter((b) => !b.set).length} block${blocks.filter((b) => !b.set).length === 1 ? '' : 's'} to set in ShowingTime` : ''}`, intake, blocks.some((b) => !b.set))}
   ${section('offer', 'Offers', `${d.offers.length}${d.offers.some((o) => !o.visible) ? `, ${d.offers.filter((o) => !o.visible).length} hidden` : ''}`, offers, d.offers.some((o) => !o.visible))}
   ${section('doc', 'Documents', `${d.docs.length}`, docs)}
   ${section('summary', 'The important points', sum ? (sum.visible ? 'shown' : 'hidden') : 'none yet', summary)}
@@ -210,7 +210,7 @@ export function adminHome({ home: h, d, snap, flash }) {
   ${section('showing', 'A showing by hand', '', showing)}
   ${section('media', 'Media', `${d.media.length}`, media)}
   ${section('book', 'Home Book', `${filled} of ${N_BOOK}`, book)}
-  ${section('prefs', 'Switches', `offers ${prefs.review_mode === 'auto' ? 'show at once' : 'held for you'} · alerts ${prefs.alert_mode === 'outlook' ? 'to Outlook drafts' : 'held here'}`, prefsF)}
+  ${section('prefs', 'Switches', `offers held for you · documents ${prefs.review_mode === 'auto' ? 'show at once' : 'held for you'} · alerts ${prefs.alert_mode === 'outlook' ? 'to Outlook drafts' : 'held here'}`, prefsF)}
 </div></main>`, { bodyClass: 'adm', adminHome: true });
 }
 

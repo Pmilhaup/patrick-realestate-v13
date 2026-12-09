@@ -348,7 +348,7 @@ function render(p) {
 }
 
 // ---------------------------------------------------------------- the tab bar
-const TABS = [['todo', 'To-do'], ['intake', 'Intake'], ['home', 'Home'], ['timeline', 'Timeline'], ['listing', 'Listing'], ['showings', 'Showings'], ['offers', 'Offers'], ['tracker', 'Tracker'], ['media', 'Media']];
+const TABS = [['todo', 'To-do'], ['intake', 'Your plans'], ['home', 'Home'], ['timeline', 'Timeline'], ['listing', 'Listing'], ['showings', 'Showings'], ['offers', 'Offers'], ['tracker', 'Market'], ['media', 'Media']];
 const IS_TAB = new Set(TABS.map(([k]) => k));
 // older links into the single page, and Friday letters, still land on the right tab
 const LEGACY = { where: 'tracker', odds: 'tracker', cost: 'tracker', index: 'tracker', field: 'tracker', competition: 'tracker', recent: 'tracker', village: 'tracker', zillow: 'tracker', launch: 'tracker', 'launch-village': 'tracker', online: 'listing', letters: 'listing', docs: 'listing', points: 'listing' };
@@ -413,7 +413,7 @@ function blocksInner(p) {
   if (!rules.length && !bs.length && !['pre_listing', 'launch', 'live'].includes(p.home.phase)) return '';
   return `<section class="sec" id="rules"><div class="wrap"><div class="head"><div>
     <h2>${bs.length ? `${bs.length} ${bs.length === 1 ? 'stretch is' : 'stretches are'} blocked for showings` : rules.length ? 'Your showing rules' : 'Need the house to yourselves on certain days?'}</h2>
-    <p class="dek">${rules.length ? 'Patrick sets these in ShowingTime, so every request already fits them.' : 'Tell us how showings should work at your house and which days to keep free.'} <a href="#intake" data-go="intake" data-at="ia-show">Change them on your Intake tab</a>.</p></div></div>
+    <p class="dek">${rules.length ? 'Patrick sets these in ShowingTime, so every request already fits them.' : 'Tell us how showings should work at your house and which days to keep free.'} <a href="#intake" data-go="intake" data-at="ia-show">Change them under Your plans</a>.</p></div></div>
     ${rules.length ? `<p class="rules">${rules.map((r) => `<span>${esc(r)}</span>`).join('')}</p>` : ''}
     ${bs.length ? `<ul class="blocks">${bs.map((b) => `<li><span class="d">${esc(fmt.date(b.from))}${b.to !== b.from ? ` – ${esc(fmt.date(b.to))}` : ''}</span><span class="h">${esc(b.hours || 'All day')}</span><span class="n">${esc(b.note || '')}</span><span class="s">${b.set ? 'Set in ShowingTime' : 'Patrick is setting it'}</span></li>`).join('')}</ul>` : ''}
   </div></section>`;
