@@ -15,6 +15,7 @@ create table if not exists portal_home (
   list_date       text,
   contract_date   text,
   close_date      text,
+  agreement_on    text,                          -- YYYY-MM-DD, the listing agreement signed: the timeline map starts here
   recipients      text,                          -- letter addresses, for when sending is switched on (it is not)
   pw_hash         text,                          -- PBKDF2-SHA256, base64; null until Patrick makes a password
   pw_salt         text,
@@ -24,6 +25,7 @@ create table if not exists portal_home (
   created_at      text not null default (datetime('now')),
   updated_at      text not null default (datetime('now'))
 );
+-- upgrade (2026-12-09): alter table portal_home add column agreement_on text;
 
 -- The page's data for one home, written each morning by the client-portal agent. A row is accepted only when SQLite's
 -- fingerprint of the body equals the one computed in Supabase (see tools.mjs in claude-os); otherwise the last good

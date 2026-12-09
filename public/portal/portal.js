@@ -3,6 +3,7 @@
 // site (Cloudflare, behind the sign-in cookie) and draws it. Nothing here holds client data, and nothing is fetched
 // from anywhere else.
 import { fmt, esc, indexChart, fieldChart, competitionChart, launchChart, zillowChart, zillowChanges, zillowYear, showingsChart, table } from './charts.js';
+import { timelineSection, mountTimeline } from './timeline.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -101,6 +102,9 @@ function render(p) {
       </div>
     </div>
   </div></section>`;
+
+  // 0. the listing on the map and in time (geo desk) -------------------
+  html += timelineSection(p);
 
   // 1. the index ------------------------------------------------------
   const idx = p.index || [];
@@ -275,6 +279,8 @@ function render(p) {
   </div></footer>`;
 
   app.innerHTML = html;
+  const where0 = $('#where');
+  if (where0) mountTimeline(where0, p);
 
   // charts ------------------------------------------------------------------
   const chartOf = (id) => $(`#${id} [data-chart]`);

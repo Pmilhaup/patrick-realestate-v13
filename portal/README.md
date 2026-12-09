@@ -15,5 +15,8 @@ patrick.realestate/portal/<page>: one private page per client home, each behind 
 - **Fails closed:** no D1 binding, no pages; no admin secret, no admin. A wrong page address and a wrong password
   get the same card; six misses in fifteen minutes lock a page for fifteen minutes.
 - **Letters:** each Friday the agent freezes a copy of every snapshot as a held letter. Nothing is emailed.
+- **Timeline map** (`public/portal/timeline.js`, geo desk): the area's listings over time on a basemap drawn from
+  the site's own `/atlas/tiles`, from the agreement date (`portal_home.agreement_on`; upgrade line in `schema.sql`)
+  through the list date and ahead, with the odds of a contract. Data: the snapshot's `timeline` key; no addresses.
 
 Local test: `wrangler pages dev public` with a local D1 bound as `PORTAL_DB` and the schema applied.
