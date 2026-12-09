@@ -176,7 +176,7 @@ export function timelineSection(p) {
       <div class="tl-attr">© OpenStreetMap contributors · Overture Maps</div></div>
     <div class="tl-track" data-track><svg aria-hidden="true"></svg><input type="range" min="0" max="${today}" value="${today}" step="1" aria-label="Day on the timeline"></div>
     ${tiles}
-    <p class="foot">Source: MLS listings and the nightly MLS feed${p.as_of?.market ? ` through ${fmt.date(p.as_of.market)}` : ''}. Map points are approximate, addresses left out; your own listing is not among the dots. ${T.ahead ? `The odds count ${fmt.int(T.ahead.n)} homes ${basisWhere} in your range listed between ${fmt.month(T.ahead.from)} and ${fmt.month(T.ahead.to)}, by days from listing to contract; a home that came off and relisted counts once, from its first listing. Contracts that fell through are not in the record.` : ''} Basemap © OpenStreetMap contributors and Overture Maps.</p>
+    <p class="foot">Source: MLS listings and the nightly MLS feed${p.as_of?.market ? ` through ${fmt.date(p.as_of.market)}` : ''}. Each dot is a listing's parcel, with its address left out; your own listing is not among the dots. ${T.ahead ? `The odds count ${fmt.int(T.ahead.n)} homes ${basisWhere} in your range listed between ${fmt.month(T.ahead.from)} and ${fmt.month(T.ahead.to)}, by days from listing to contract; a home that came off and relisted counts once, from its first listing. Contracts that fell through are not in the record.` : ''} Basemap © OpenStreetMap contributors and Overture Maps.</p>
   </div></section>`;
 }
 
