@@ -10,15 +10,15 @@ const VILLAGE_CENTRE = { Glencoe: [42.135, -87.7581], 'Highland Park': [42.1817,
 const phaseLabel = (k) => (PHASES.find((p) => p[0] === k) || [k, k])[1];
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
+export const money = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
 const TZ = 'America/Chicago';
 export const todayCT = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
-const day = (d) => (d ? new Date(String(d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '—');
+export const day = (d) => (d ? new Date(String(d).slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '—');
 // D1 datetime('now') is UTC without a zone; show it on Chicago time
-const when = (t) => (t ? new Date(String(t).replace(' ', 'T') + 'Z').toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ }) : '—');
+export const when = (t) => (t ? new Date(String(t).replace(' ', 'T') + 'Z').toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ }) : '—');
 export const hoursSince = (t) => (t ? (Date.now() - new Date(String(t).replace(' ', 'T') + 'Z').getTime()) / 36e5 : Infinity);
 
-function doc(title, body, opts = {}) {
+export function doc(title, body, opts = {}) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -33,7 +33,8 @@ function doc(title, body, opts = {}) {
 <link rel="stylesheet" href="/brand/fonts.css">
 <link rel="stylesheet" href="/portal/portal.css">
 <link rel="stylesheet" href="/portal/nocturne.css">
-${opts.script ? '<script type="module" src="/portal/portal.js"></script>' : ''}${opts.admin ? '<script type="module" src="/portal/admin.js"></script>' : ''}
+<link rel="stylesheet" href="/portal/tabs.css">
+${opts.script ? '<script type="module" src="/portal/portal.js"></script>' : ''}${opts.admin ? '<script type="module" src="/portal/admin.js"></script>' : ''}${opts.adminHome ? '<script type="module" src="/portal/admin-home.js"></script>' : ''}${opts.importer ? '<script type="module" src="/portal/admin-import.js"></script>' : ''}
 </head>
 <body${opts.bodyClass ? ` class="${opts.bodyClass}"` : ''}>
 ${body}
@@ -41,7 +42,7 @@ ${body}
 </html>`;
 }
 
-function mast(tag, right = '') {
+export function mast(tag, right = '') {
   return `<header class="mast">
   <div class="wrap">
     <span class="smark" aria-hidden="true"></span>
@@ -91,13 +92,16 @@ export function gate(slug, message = '', locked = false) {
 }
 
 // The page itself: an empty shell; portal.js fetches the data from <page>/data after sign-in.
+export const DIRECT = `<a class="direct" href="tel:+18478499828" aria-label="Call Patrick, (847) 849-9828"><img src="/media/brand/patrick-portrait-600.webp" alt="" width="36" height="36" decoding="async"><span>Call Patrick<small>(847) 849-9828</small></span></a>`;
+
 export function shell(home, advisor) {
-  const right = advisor
+  const right = DIRECT + (advisor
     ? `<a class="linkbtn" href="/portal/admin">Back to admin</a>`
-    : `<form method="post" action="/portal/${esc(home.slug)}/signout"><button class="linkbtn" type="submit">Sign out</button></form>`;
+    : `<form method="post" action="/portal/${esc(home.slug)}/signout"><button class="linkbtn" type="submit">Sign out</button></form>`);
   const bar = advisor ? `<div class="advisor"><div class="wrap"><div class="row">
     <span class="badge hold">Advisor preview</span>
     <span class="grow">You are seeing ${esc(home.title)} as your client sees it. ${home.pw_hash ? '' : 'No password yet, so your client cannot open it. '}${home.active ? '' : 'This page is locked. '}</span>
+    <a class="linkbtn" href="/portal/admin/home/${esc(home.slug)}">Tabs, offers and media</a>
     <a class="linkbtn" href="/portal/admin/letter/${esc(home.slug)}/next" target="_blank" rel="noopener">Preview this Friday’s letter</a>
   </div></div></div>` : '';
   return doc(`${home.title} · Private client portal`, `${mast('Private client portal', right)}
@@ -107,7 +111,7 @@ ${bar}
 }
 
 // ---------------------------------------------------------------- admin
-export function adminLogin(message = '', unset = false, locked = false) {
+export function adminLogin(message = '', unset = false, locked = false, next = '') {
   return doc('Portal admin · Patrick Milhaupt', `${mast('Portal admin')}
 <section class="gate"><div class="card">
   <p class="eyebrow">Portal admin</p>
@@ -116,7 +120,7 @@ export function adminLogin(message = '', unset = false, locked = false) {
     ? '<p>The admin password is not set up yet. In Cloudflare, open the Pages project patrick-realestate-v13, then Settings, Variables and Secrets, and add a secret named PORTAL_ADMIN_PASSWORD. It works from the next deploy.</p>'
     : `<p>The admin password you set in Cloudflare.</p>
   <form method="post" action="/portal/admin">
-    <input type="hidden" name="op" value="login">
+    <input type="hidden" name="op" value="login">${next ? `<input type="hidden" name="next" value="${esc(next)}">` : ''}
     <input type="text" name="username" value="Portal admin" autocomplete="username" hidden readonly>
     <label class="field"><span>Admin password</span><input name="password" type="password" autocomplete="current-password" required${locked ? ' disabled' : ''} autofocus></label>
     <button class="btn wide" type="submit"${locked ? ' disabled' : ''}>Sign in</button>
@@ -125,7 +129,7 @@ export function adminLogin(message = '', unset = false, locked = false) {
 </div></section>`);
 }
 
-const opt = (v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+export const opt = (v, l, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
 function homeFields(h = {}) {
   return `<div class="fgrid">
     <label class="field span2"><span>Street address</span><input name="address" required maxlength="120" value="${esc(h.address)}" placeholder="As it appears on the listing"></label>
@@ -267,6 +271,7 @@ export function adminPage({ origin, homes, snaps, markets, run, letters, config,
       <td>${h.pw_hash ? `Set<small>${when(h.pw_set_at)}</small>` : '<span class="st warn">None yet</span>'}</td>
       <td class="acts">
         <a class="linkbtn" href="/portal/${esc(h.slug)}">Open page</a>
+        <a class="linkbtn" href="/portal/admin/home/${esc(h.slug)}">Tabs, offers and media</a>
         ${snap[h.slug] ? `<a class="linkbtn" href="/portal/admin/letter/${esc(h.slug)}/next" target="_blank" rel="noopener">Friday letter</a>` : ''}
         <form method="post" action="/portal/admin"><input type="hidden" name="op" value="password"><input type="hidden" name="slug" value="${esc(h.slug)}"><button class="linkbtn" type="submit">${h.pw_hash ? 'New password' : 'Make password'}</button></form>
         <form method="post" action="/portal/admin"><input type="hidden" name="op" value="${h.active ? 'lock' : 'unlock'}"><input type="hidden" name="slug" value="${esc(h.slug)}"><button class="linkbtn" type="submit">${h.active ? 'Lock' : 'Unlock'}</button></form>
