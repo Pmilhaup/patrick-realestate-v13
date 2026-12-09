@@ -32,6 +32,14 @@ export function plan(p) {
     meeting: (sop['3.07'] && (sop['3.07'].done || sop['3.07'].due)) || null,
     R: (sop['4.04'] && (sop['4.04'].done || sop['4.04'].due)) || (h.list_date ? add(h.list_date, -7) : null),
   };
+  // How far the sale has come. A phase is over once the next one's own date has passed (or the home's phase says so):
+  // every step of a phase that is over is done, recorded or not, and the three meetings before signing are done once
+  // the agreement is signed. Without this, a home live for weeks would still show its launch steps as open.
+  const PH = PHASES.map(([ph]) => ph);
+  const reached = h.phase === 'closed' || (A.closing && A.closing <= today) ? 3
+    : h.phase === 'under_contract' || (A.contract && A.contract <= today) ? 2
+    : h.phase === 'live' || (A.L && A.L <= today) ? 1 : 0;
+  const signed = !!(A.S && A.S <= today);
   const out = [];
   for (const [k, phase, label, what, anchor, offset, code, fact] of MILESTONES) {
     const m = own[k] || {};
@@ -41,12 +49,19 @@ export function plan(p) {
     if (k === 'first_offer' && !A.offer && ['under_contract', 'closed'].includes(h.phase)) continue;
     const r = rec(code);
     const date = m.on || (r && (r.done || r.due)) || (anchor && A[anchor] ? add(A[anchor], offset || 0) : null);
-    const done = !!m.done || !!(r && r.done) || !!(fact && date && date <= today);
-    out.push({ k, phase, label, what, code, date, done, fact, note: m.note || null });
+    let done = !!m.done || !!(r && r.done) || !!(fact && date && date <= today);
+    // est: done because its phase is over, with no record of its own; its date is only the plan's, so none is shown
+    let est = false;
+    if (!done && (PH.indexOf(phase) < reached || (signed && PH.indexOf(phase) === 0 && anchor === 'meeting'))) {
+      done = true;
+      est = !m.on && !(r && (r.done || r.due));
+    }
+    out.push({ k, phase, label, what, code, date, done, est, fact, note: m.note || null });
   }
-  // the next step: the first one not done, by date, then in SOP order
+  // the next step: the first open one dated today or later; else the first undated one from the current phase on
   const open = out.filter((x) => !x.done);
-  const next = open.filter((x) => x.date).sort((a, b) => a.date.localeCompare(b.date))[0] || open[0];
+  const next = open.filter((x) => x.date && x.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0]
+    || open.find((x) => !x.date && PH.indexOf(x.phase) >= reached) || open[0];
   for (const x of out) x.state = x.done ? 'done' : x === next ? 'next' : x.date ? 'planned' : 'open';
   return out;
 }
@@ -57,7 +72,7 @@ export function sopPanel(p) {
   const next = items.find((x) => x.state === 'next');
   const today = todayOf(p);
   const phaseOf = (ph) => items.filter((x) => x.phase === ph);
-  const when = (x) => x.date ? (x.done ? longDate(x.date) : (x.date >= today ? longDate(x.date) : 'Being scheduled')) : x.state === 'done' ? '' : 'Date to come';
+  const when = (x) => x.est ? '' : x.date ? longDate(x.date) : x.state === 'done' ? '' : 'Date to come';
   const list = PHASES.map(([ph, title]) => {
     const xs = phaseOf(ph);
     if (!xs.length) return '';
@@ -68,7 +83,7 @@ export function sopPanel(p) {
         <span class="ms-dot" aria-hidden="true"></span>
         <div class="ms-body"><div class="ms-top"><h3>${esc(x.label)}</h3><span class="ms-when">${esc(when(x))}</span></div>
           <p>${esc(x.what)}</p>${x.note ? `<p class="ms-note">${esc(x.note)}</p>` : ''}
-          <span class="ms-tag">${x.state === 'done' ? 'Done' : x.state === 'next' ? 'Next' : x.state === 'planned' ? 'Planned' : 'To come'}</span></div></li>`).join('')}</ol></section>`;
+          <span class="ms-tag">${x.state === 'done' ? 'Done' : x.state === 'next' ? 'Next' : x.state === 'planned' ? (x.date < today ? 'Scheduled' : 'Planned') : 'To come'}</span></div></li>`).join('')}</ol></section>`;
   }).join('');
   return `<section class="sec" id="milestones"><div class="wrap">
     <div class="head"><div>
@@ -137,7 +152,7 @@ export function mountSop(el, p) {
       let lane = 0; while (lastX[lane] != null && cx - lastX[lane] < 12) lane++;
       lastX[lane] = cx;
       const cy = y - lane * 13;
-      const g = el2('g', { class: `ms-pt ${it.state}`, tabindex: '0', role: 'button', 'aria-label': `${it.label}, ${fmt.date(it.date)}` });
+      const g = el2('g', { class: `ms-pt ${it.state}`, tabindex: '0', role: 'button', 'aria-label': it.est ? `${it.label}, done` : `${it.label}, ${fmt.date(it.date)}` });
       if (lane) el2('line', { x1: cx, x2: cx, y1: cy, y2: y, class: 'ms-stem' }, g);
       el2('circle', { cx, cy, r: it.state === 'next' ? 6.5 : 5, class: `ph-${PHASE_TOKEN[it.phase]}` }, g);
       el2('circle', { cx, cy, r: 14, class: 'hit' }, g);
@@ -167,7 +182,7 @@ export function mountSop(el, p) {
     return {
       el: t,
       show(it, cx) {
-        t.innerHTML = `<b>${esc(it.label)}</b><div class="r"><span>${esc(fmt.date(it.date))}</span><span>${it.state === 'done' ? 'Done' : it.state === 'next' ? 'Next' : 'Planned'}</span></div>`;
+        t.innerHTML = `<b>${esc(it.label)}</b><div class="r"><span>${it.est ? '' : esc(fmt.date(it.date))}</span><span>${it.state === 'done' ? 'Done' : it.state === 'next' ? 'Next' : it.date < todayOf(p) ? 'Scheduled' : 'Planned'}</span></div>`;
         t.hidden = false;
         const w = t.offsetWidth, W = box.clientWidth;
         t.style.left = Math.max(0, Math.min(W - w, cx - w / 2)) + 'px'; t.style.top = '-6px';
