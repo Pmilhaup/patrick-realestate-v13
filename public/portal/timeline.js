@@ -103,8 +103,9 @@ function stateAt(r, D) {
   return ['a', D - d];
 }
 
-// the odds of a contract by day x after listing, from comparable homes: dc sorted, the rest never (within the record)
-function oddsOf(A) {
+// the odds of a contract by day x after listing, from comparable homes: dc sorted, the rest never (within the record).
+// Shared with the Tracker tab's odds chart (tab-tracker.js), so the map's tiles and the chart read one definition.
+export function oddsOf(A) {
   if (!A || !A.n) return null;
   const dc = A.dc || [], n = A.n;
   const by = (x) => { let lo = 0, hi = dc.length; while (lo < hi) { const m = (lo + hi) >> 1; if (dc[m] <= x) lo = m + 1; else hi = m; } return lo / n; };
