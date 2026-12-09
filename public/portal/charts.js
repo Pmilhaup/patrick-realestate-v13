@@ -382,34 +382,69 @@ export function showingsChart(box, since, shows, today, fbAt = []) {
   });
 }
 
-// ---------------------------------------------------------------- 5. Zestimate history
-export function zillowChart(box, series) {
+// ---------------------------------------------------------------- 5. Zestimate change since each month-end
+// Zillow gives a Zestimate's history only as the percentage change from each past month-end to today, never the past
+// values, and its rules allow nothing else: each stem is one of those percentages exactly as returned (in percent,
+// 14.8 = today's Zestimate is 14.8% above that month-end's). No dollar figure is ever derived from them.
+export function zillowChanges(changes) {
+  return (Array.isArray(changes) ? changes : [])
+    .filter((c) => Array.isArray(c) && /^\d{4}-\d{2}-\d{2}$/.test(c[0]) && typeof c[1] === 'number' && Number.isFinite(c[1]))
+    .map(([d, v]) => ({ t: ms(d), d, v })).sort((a, b) => a.t - b.t);
+}
+// the month-end nearest a year before the Zestimate's date, within three weeks of it; null when there is none
+export function zillowYear(pts, asOf) {
+  if (!pts.length || !asOf) return null;
+  const want = ms(asOf) - 365 * DAY;
+  const b = pts.reduce((q, p) => (Math.abs(p.t - want) < Math.abs(q.t - want) ? p : q), pts[0]);
+  return Math.abs(b.t - want) <= 21 * DAY ? b : null;
+}
+const signed = (v) => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '%';
+export function zillowChart(box, changes, asOf) {
   const t = tip(box);
-  const pts = series.map(([d, v]) => ({ t: ms(d), d, v }));
+  const pts = zillowChanges(changes);
+  const story = zillowYear(pts, asOf);
   responsive(box, (W) => {
     box.querySelector('svg')?.remove();
-    const H = 220, m = { l: 60, r: 24, t: 20, b: 32 };
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Zestimate history' });
+    const H = 240, m = { l: 52, r: 24, t: 34, b: 32 };
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Change in Zillow\u2019s estimate from each month-end to today, as Zillow reports it' });
     box.prepend(svg);
-    const vs = pts.map((p) => p.v), lo = Math.min(...vs), hi = Math.max(...vs), pad = (hi - lo) * 0.15 || hi * 0.02;
-    const x = lin(pts[0].t, pts[pts.length - 1].t, m.l, W - m.r), y = lin(lo - pad, hi + pad, H - m.b, m.t);
+    const vs = pts.map((p) => p.v), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs), pad = (hi - lo) * 0.1 || 1;
+    const half = Math.min(6, (W - m.l - m.r) / pts.length / 2);
+    const x = lin(pts[0].t, pts[pts.length - 1].t, m.l + half, W - m.r - half), y = lin(lo - (lo < 0 ? pad : 0), hi + pad, H - m.b, m.t);
     const ax = el('g', { class: 'axis' }, svg), grid = el('g', { class: 'grid' }, svg);
-    const step = niceStep(hi - lo + 2 * pad, 3);
-    for (let v = Math.ceil((lo - pad) / step) * step; v <= hi + pad; v += step) {
+    const step = niceStep(hi - lo || 1, 4);
+    for (let v = Math.ceil(lo / step) * step; v <= hi + pad / 2; v += step) {
+      if (Math.abs(v) < step / 1e6) continue;
       el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, grid);
-      el('text', { x: m.l - 10, y: y(v) + 4, 'text-anchor': 'end' }, ax).textContent = fmt.short(v);
+      el('text', { x: m.l - 10, y: y(v) + 4, 'text-anchor': 'end' }, ax).textContent = signed(v);
     }
-    el('text', { x: m.l, y: H - 8 }, ax).textContent = fmt.month(pts[0].d);
-    el('text', { x: W - m.r, y: H - 8, 'text-anchor': 'end' }, ax).textContent = fmt.month(pts[pts.length - 1].d);
-    el('path', { d: pts.map((p, i) => (i ? 'L' : 'M') + x(p.t) + ' ' + y(p.v)).join(''), fill: 'none', stroke: css('--cobalt'), 'stroke-width': 2 }, svg);
-    const l = pts[pts.length - 1];
-    el('circle', { cx: x(l.t), cy: y(l.v), r: 9, fill: css('--gold'), opacity: 0.22 }, svg);
-    el('circle', { cx: x(l.t), cy: y(l.v), r: 4.5, fill: css('--gold') }, svg);
+    el('line', { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), class: 'base' }, ax);
+    el('text', { x: m.l - 10, y: y(0) + 4, 'text-anchor': 'end' }, ax).textContent = '0%';
+    yearTicks(ax, x, pts[0].t, pts[pts.length - 1].t, m.t, H - m.b, pts.length > 48 && W < 560 ? 2 : 1);
+    const sw = Math.max(1, Math.min(2.5, (W - m.l - m.r) / pts.length / 3));
+    for (const p of pts) {
+      el('line', { x1: x(p.t), x2: x(p.t), y1: y(0), y2: y(p.v), stroke: css(p === story ? '--gold' : '--cobalt-soft'), 'stroke-width': sw }, svg);
+      if (p !== story) el('circle', { cx: x(p.t), cy: y(p.v), r: Math.max(1.75, sw), fill: css('--cobalt') }, svg);
+    }
+    // story: the change over the last year, the one gilt mark
+    if (story) {
+      el('circle', { cx: x(story.t), cy: y(story.v), r: 9, fill: css('--gold'), opacity: 0.22 }, svg);
+      el('circle', { cx: x(story.t), cy: y(story.v), r: 4.5, fill: css('--gold') }, svg);
+      if (W >= 420) {
+        // the label starts at the mark and runs right (left when it would leave the chart), lifted clear of every stem under it
+        const lbl = el('text', { class: 'story' }, svg);
+        lbl.textContent = `${signed(story.v)} over the year`;
+        const w = lbl.getComputedTextLength(), x0 = Math.max(m.l, Math.min(x(story.t) - 6, W - m.r - w));
+        const top = Math.max(0, story.v, ...pts.filter((p) => x(p.t) >= x0 - 4 && x(p.t) <= x0 + w + 4).map((p) => p.v));
+        lbl.setAttribute('x', x0);
+        lbl.setAttribute('y', y(top) - 14);
+      }
+    }
     const hit = el('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, svg);
     hit.addEventListener('pointermove', (ev) => {
       const r = svg.getBoundingClientRect(), tt = x.inv(ev.clientX - r.left);
       const b = pts.reduce((q, p) => (Math.abs(p.t - tt) < Math.abs(q.t - tt) ? p : q), pts[0]);
-      t.show(`<b>${fmt.money(b.v)}</b>${row('As of', fmt.date(b.d))}`, x(b.t), y(b.v));
+      t.show(`<b>${signed(b.v)}</b>${row('Since', fmt.date(b.d))}${row('To', 'today\u2019s Zestimate')}`, x(b.t), y(b.v));
     });
     hit.addEventListener('pointerleave', () => t.hide());
   });
