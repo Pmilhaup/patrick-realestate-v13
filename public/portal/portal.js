@@ -2,7 +2,7 @@
 // The page at /portal/<page> is a shell served after its password; this script fetches <page>/data from the same
 // site (Cloudflare, behind the sign-in cookie) and draws it. Nothing here holds client data, and nothing is fetched
 // from anywhere else.
-import { fmt, esc, indexChart, fieldChart, competitionChart, launchChart, zillowChart, showingsChart, table } from './charts.js';
+import { fmt, esc, indexChart, fieldChart, competitionChart, launchChart, zillowChart, zillowChanges, zillowYear, showingsChart, table } from './charts.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
@@ -165,6 +165,8 @@ function render(p) {
 
   // 6. Zillow ---------------------------------------------------------------
   const z = p.zillow?.latest;
+  // Zillow's history comes only as the change from each month-end to today's Zestimate, in percent, exactly as returned
+  const zch = zillowChanges(p.zillow?.changes), zyr = z ? zillowYear(zch, z.as_of) : null;
   if (z && z.zestimate) {
     const vsP = z.zestimate / anchor - 1;
     html += `<section class="sec" id="zillow"><div class="wrap"><div class="head"><div>
@@ -173,8 +175,10 @@ function render(p) {
       <div class="zgrid"><div>
         <div class="tile"><div class="k">Zestimate</div><div class="v">${fmt.money(z.zestimate)}</div></div>
         ${z.range_low && z.range_high ? `<div class="tile"><div class="k">Zillow’s range</div><div class="v">${fmt.short(z.range_low)} – ${fmt.short(z.range_high)}</div></div>` : ''}
+        ${zyr ? `<div class="tile"><div class="k">Change since ${fmt.month(zyr.d)}</div><div class="v">${delta(zyr.v / 100)}</div></div>` : ''}
         ${z.rent_zestimate ? `<div class="tile"><div class="k">Rent Zestimate</div><div class="v">${fmt.money(z.rent_zestimate)}/mo</div></div>` : ''}
-      </div><div><div class="chart" data-z></div></div></div>
+      </div><div>${zch.length > 1 ? `<div class="chart" data-z></div>
+        <p class="foot">Each stem is how far today’s Zestimate sits above or below Zillow’s estimate at that month-end, as Zillow reports it. Zillow publishes these changes, not the past estimates themselves.</p>` : ''}</div></div>
       <p class="disclaimer">${esc(z.note || '')}</p>
       <p class="foot">Source: Zillow, as of ${fmt.date(z.as_of)}.</p></div></section>`;
   }
@@ -289,7 +293,7 @@ function render(p) {
     competitionChart(chartOf('competition'), comps, band, anchor);
     wireToggle('competition', () => table([{ h: 'Asking', r: 1, f: (c) => fmt.money(c.price) }, { h: 'First asked', r: 1, f: (c) => c.cut ? fmt.money(c.original) : '—' }, { h: 'Days', r: 1, k: 'dom' }, { h: 'Sq ft', r: 1, f: (c) => c.sqft ? fmt.int(c.sqft) : '—' }, { h: 'Beds', r: 1, f: (c) => c.beds ?? '—' }], comps));
   } else chartOf('competition')?.remove();
-  if (z && z.zestimate && (p.zillow.series || []).length > 1) zillowChart($('[data-z]'), p.zillow.series);
+  if (z && z.zestimate && zch.length > 1) zillowChart($('[data-z]'), p.zillow.changes, z.as_of);
   const sbox = $('[data-shows]');
   if (sbox) {
     const since = h.list_date || (shows[0] && shows[0].at.slice(0, 10));
