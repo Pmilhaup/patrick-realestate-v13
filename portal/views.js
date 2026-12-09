@@ -27,11 +27,12 @@ function doc(title, body, opts = {}) {
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="same-origin">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0B1626">
+<meta name="theme-color" content="#12151a">
 <title>${esc(title)}</title>
 <link rel="icon" href="/brand/mark/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/brand/fonts.css">
 <link rel="stylesheet" href="/portal/portal.css">
+<link rel="stylesheet" href="/portal/nocturne.css">
 ${opts.script ? '<script type="module" src="/portal/portal.js"></script>' : ''}${opts.admin ? '<script type="module" src="/portal/admin.js"></script>' : ''}
 </head>
 <body${opts.bodyClass ? ` class="${opts.bodyClass}"` : ''}>
@@ -43,7 +44,7 @@ ${body}
 function mast(tag, right = '') {
   return `<header class="mast">
   <div class="wrap">
-    <img src="/brand/mark/p-gilt.svg" alt="" width="26" height="34">
+    <span class="smark" aria-hidden="true"></span>
     <div class="who">Patrick Milhaupt<small>Jameson Sotheby's International Realty</small></div>
     <div class="sp"></div>
     <span class="tag">${esc(tag)}</span>

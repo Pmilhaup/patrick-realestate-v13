@@ -1,0 +1,285 @@
+/* Client portal: Heritage Nocturne (Patrick, 2026-12-09: "apply it to both in real time").
+   Loaded after portal.css and overrides it; remove the <link> in portal/views.js to go back to the navy night theme.
+   Graphite stone grounds, frosted plates with a 1px rim (cool cobalt upper left, warm ember lower right), pressed wells,
+   pill keys. One typeface, Jost; every word in capitals. Light lives on edges and on a chart's story marks, never on text.
+   charts.js reads the colour tokens from :root, so they are redefined here. Status colours mean status only. */
+
+:root {
+  --bg: #12151a;
+  --surface: #1b1e24;
+  --surface-2: #252930;
+  --ink: #f6f2eb;
+  --ink-2: rgba(246, 242, 235, 0.72);
+  --ink-3: rgba(246, 242, 235, 0.5);
+  --ink-4: rgba(246, 242, 235, 0.28);
+  --rule: rgba(246, 242, 235, 0.1);
+  --rule-2: rgba(246, 242, 235, 0.06);
+  --gold: #b99f6e;
+  --gold-text: #dccca6;
+  --gold-hair: rgba(185, 159, 110, 0.42);
+  --cobalt: #719cdb;
+  --cobalt-soft: rgba(113, 156, 219, 0.5);
+  --cobalt-faint: rgba(113, 156, 219, 0.1);
+  --slate: rgba(199, 206, 218, 0.3);
+  --slate-solid: #8a909a;
+  --up: #719cdb;
+  --down: #c7ceda;
+  --warn: #d8b46a;
+  --ok: #84bf9f;
+  --serif: Jost, "Futura", "Helvetica Neue", Arial, sans-serif;
+  --sans: Jost, "Futura", "Helvetica Neue", Arial, sans-serif;
+  --r: 16px;
+
+  /* surfaces */
+  --plate: linear-gradient(158deg, rgba(50, 55, 63, 0.66) 0%, rgba(30, 33, 39, 0.8) 46%, rgba(23, 25, 30, 0.88) 100%);
+  --plate-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.065), inset 0 -1px 0 rgba(15, 15, 15, 0.55), 0 2px 3px rgba(15, 15, 15, 0.55), 0 18px 36px -12px rgba(15, 15, 15, 0.78);
+  --rim: linear-gradient(135deg, rgba(137, 173, 229, 0.4) 0%, rgba(113, 156, 219, 0.08) 22%, rgba(255, 255, 255, 0.03) 50%, rgba(218, 165, 102, 0.064) 78%, rgba(226, 176, 114, 0.336) 100%);
+  --key: linear-gradient(180deg, #333941 0%, #252a31 55%, #1f2329 100%);
+  --key-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 -1px 0 rgba(15, 15, 15, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04), 0 6px 14px -6px rgba(15, 15, 15, 0.9), 0 1px 2px rgba(15, 15, 15, 0.6);
+  --key-gilt: inset 0 1px 0 rgba(250, 234, 205, 0.14), inset 0 -1px 0 rgba(15, 15, 15, 0.55), 0 0 0 1px rgba(185, 159, 110, 0.6), 0 8px 18px -8px rgba(15, 15, 15, 0.9);
+  --key-lit: inset 0 1px 0 rgba(205, 223, 250, 0.26), inset 0 -1px 0 rgba(15, 15, 15, 0.5), 0 0 0 1px rgba(113, 156, 219, 0.5), 0 0 18px -4px rgba(113, 156, 219, 0.35), 0 8px 18px -8px rgba(15, 15, 15, 0.9);
+  --well: linear-gradient(180deg, #14161a, #181c21);
+  --well-shadow: inset 0 2px 7px rgba(15, 15, 15, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.015);
+  --tile: linear-gradient(165deg, rgba(54, 60, 68, 0.62), rgba(31, 35, 41, 0.85) 60%, rgba(26, 29, 34, 0.92));
+  --tile-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(15, 15, 15, 0.6), 0 10px 22px -10px rgba(15, 15, 15, 0.85), 0 2px 3px rgba(15, 15, 15, 0.5);
+  --tile-rim: linear-gradient(140deg, rgba(137, 173, 229, 0.256), rgba(255, 255, 255, 0.02) 40%, rgba(255, 255, 255, 0.02) 65%, rgba(218, 165, 102, 0.208));
+}
+
+/* ---------------------------------------------------------------- ground, backdrop, type */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: dark; background: radial-gradient(130% 95% at 88% 0%, #1d2026 0%, #16191e 42%, #121419 100%) fixed, #12151a; }
+body { position: relative; isolation: isolate; background: transparent; color: var(--ink-2); font-family: var(--sans); text-transform: uppercase; letter-spacing: 0.04em; font-feature-settings: "kern", "liga", "lnum"; }
+/* the office, faded, top right */
+body::before {
+  --office-w: min(64vw, 1120px);
+  content: "";
+  position: fixed;
+  top: calc(var(--office-w) * -0.373);
+  right: 0;
+  z-index: -1;
+  width: var(--office-w);
+  aspect-ratio: 1125 / 1398;
+  pointer-events: none;
+  background: url("/portal/nocturne/office.webp") center / 100% 100% no-repeat;
+  opacity: 0.74;
+  -webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 0%, rgba(0, 0, 0, 0.92) 34%, rgba(0, 0, 0, 0.55) 60%, rgba(0, 0, 0, 0.18) 80%, transparent 97%);
+  mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 0%, rgba(0, 0, 0, 0.92) 34%, rgba(0, 0, 0, 0.55) 60%, rgba(0, 0, 0, 0.18) 80%, transparent 97%);
+}
+::selection { background: rgba(113, 156, 219, 0.35); color: var(--ink); }
+* { scrollbar-color: rgba(246, 242, 235, 0.14) transparent; }
+button, select { text-transform: uppercase; }
+/* what you type stays as typed (the password field is capitals anyway) */
+input, textarea { text-transform: none; letter-spacing: 0.01em; }
+input.code { text-transform: uppercase; }
+::placeholder { text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-4); }
+a { color: var(--gold-text); text-decoration-color: var(--gold-hair); }
+
+.num, .fig, h1, h2, h3, .big { font-family: var(--sans); }
+h1, h2, h3 { text-transform: uppercase; }
+em { font-style: normal; color: var(--gold-text); }
+.eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: 0.3em; color: var(--gold-text); }
+
+/* ---------------------------------------------------------------- masthead and the mark */
+.mast { border-bottom: 1px solid var(--rule-2); background: linear-gradient(180deg, rgba(18, 21, 26, 0.7), rgba(18, 21, 26, 0.35)); }
+.mast .wrap { height: 76px; gap: 14px; }
+.mast .who { font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0.34em; color: var(--ink); }
+.mast .who small { font-size: 9.5px; font-weight: 500; letter-spacing: 0.26em; margin-top: 5px; }
+.mast .tag { font-size: 10px; font-weight: 600; letter-spacing: 0.3em; }
+.smark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(160deg, #353b44 0%, #23272e 52%, #181b20 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -2px 4px rgba(15, 15, 15, 0.6), 0 6px 14px -6px rgba(15, 15, 15, 0.9), -5px -5px 12px -8px rgba(113, 156, 219, 0.4), 5px 6px 14px -8px rgba(218, 165, 102, 0.36);
+}
+.smark::after {
+  content: "";
+  width: 62%;
+  aspect-ratio: 0.9496;
+  background: linear-gradient(162deg, #efe2c2 0%, #d2b986 26%, #b39867 52%, #c8ae7b 72%, #96804f 100%);
+  -webkit-mask: url("/portal/nocturne/s-mark.png") center / contain no-repeat;
+  mask: url("/portal/nocturne/s-mark.png") center / contain no-repeat;
+  filter: drop-shadow(0 1px 0 rgba(15, 15, 15, 0.75));
+}
+.linkbtn { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; color: var(--gold-text); text-decoration-color: var(--gold-hair); }
+.linkbtn:hover { color: var(--ink); text-decoration-color: var(--gold-text); }
+
+/* ---------------------------------------------------------------- keys, wells, fields */
+.btn {
+  height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--key);
+  box-shadow: var(--key-gilt);
+  color: var(--gold-text);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+}
+.btn:hover { background: linear-gradient(180deg, #2e4263, #343c47 60%, #2c323c); box-shadow: var(--key-lit); color: var(--ink); }
+.btn:active { background: linear-gradient(180deg, #1d2026, #242930); box-shadow: inset 0 2px 6px rgba(15, 15, 15, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(113, 156, 219, 0.32); }
+.btn:disabled { background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); color: var(--ink-4); }
+.field span { font-size: 10px; font-weight: 600; letter-spacing: 0.26em; color: var(--ink-3); }
+.field input, .field select { border: 0; border-radius: 12px; background: var(--well); box-shadow: var(--well-shadow); color: var(--ink); }
+.field input.code { font-family: var(--sans); font-weight: 200; font-size: 22px; letter-spacing: 0.34em; }
+.field input:focus, .field select:focus { outline: 0; box-shadow: var(--well-shadow), 0 0 0 1px rgba(113, 156, 219, 0.55), 0 0 16px -4px rgba(113, 156, 219, 0.3); }
+.btn:focus-visible, .linkbtn:focus-visible { outline: 1px solid var(--cobalt); outline-offset: 3px; }
+.msg { font-size: 12px; letter-spacing: 0.08em; }
+
+/* toggles: a well holding keys */
+.toggle, .seg { gap: 2px; padding: 3px; border: 0; border-radius: 999px; background: var(--well); box-shadow: var(--well-shadow); }
+.toggle button, .seg label { border-radius: 999px; padding: 7px 15px; font-size: 10.5px; font-weight: 500; letter-spacing: 0.2em; color: var(--ink-3); }
+.toggle button[aria-pressed="true"], .seg label:has(input:checked) { background: var(--key); box-shadow: var(--key-shadow); color: var(--ink); }
+
+/* ---------------------------------------------------------------- the sign-in card */
+.gate .card {
+  position: relative;
+  border: 0;
+  border-radius: 28px;
+  padding: 42px 38px 32px;
+  background: var(--plate);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(15, 15, 15, 0.55), -14px -14px 46px -26px rgba(113, 156, 219, 0.44), 18px 20px 60px -26px rgba(218, 165, 102, 0.38), 0 24px 50px -18px rgba(15, 15, 15, 0.85);
+}
+.gate .card::before, .sec > .wrap::before, .flash::before, .tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: var(--rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.gate .card::before { background: linear-gradient(135deg, rgba(178, 202, 246, 0.68) 0%, rgba(113, 156, 219, 0.13) 24%, rgba(255, 255, 255, 0.03) 50%, rgba(218, 165, 102, 0.11) 74%, rgba(242, 198, 142, 0.62) 100%); }
+.gate h1 { font-weight: 200; font-size: 26px; line-height: 1.3; letter-spacing: 0.2em; margin-bottom: 12px; }
+.gate p { font-size: 13px; color: var(--ink-3); }
+.gate .alt { font-size: 11px; letter-spacing: 0.1em; border-top-color: var(--rule); }
+
+/* ---------------------------------------------------------------- hero */
+.hero { border-bottom: 0; padding: 56px 0 28px; }
+.hero h1 { font-weight: 200; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.16; letter-spacing: 0.26em; }
+.hero .facts, .asof { font-size: 12px; letter-spacing: 0.1em; }
+.phases::before { background: var(--rule); }
+.phases li { font-size: 10.5px; font-weight: 600; letter-spacing: 0.24em; }
+.phases li small { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 400; font-size: 11px; }
+.phases li::before { background: var(--bg); border-color: var(--ink-4); }
+.phases li.done::before { background: var(--ink-3); border-color: var(--ink-3); }
+.phases li.now::before { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 4px rgba(185, 159, 110, 0.16), 0 0 14px rgba(218, 165, 102, 0.3); }
+.value .label, .tile .k { font-size: 10px; font-weight: 600; letter-spacing: 0.26em; color: var(--ink-3); }
+.value .big { font-weight: 200; font-size: clamp(48px, 7vw, 88px); letter-spacing: 0.04em; }
+.value .sub { font-size: 14px; }
+.value .sub em { font-family: var(--sans); font-style: normal; font-size: 1em; color: var(--gold-text); }
+.arrow { color: var(--cobalt); }
+
+/* tiles: small extruded keys, apart instead of a hairline grid */
+.tiles, .compare, .pulse, .health { gap: 10px; background: none; border: 0; border-radius: 0; overflow: visible; }
+.tile { position: relative; border-radius: 16px; background: var(--tile); box-shadow: var(--tile-shadow); }
+.tile::before { background: var(--tile-rim); }
+.tile .v { font-weight: 200; letter-spacing: 0.03em; }
+.tile .n, .compare .was { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-3); }
+.zgrid .tile { border: 0; margin-bottom: 10px; }
+
+/* ---------------------------------------------------------------- sections as frosted plates */
+.sec { padding: 22px 20px 0; }
+.sec + .sec { border-top: 0; }
+.sec > .wrap {
+  position: relative;
+  padding: 30px 32px 26px;
+  border-radius: 22px;
+  background: var(--plate);
+  box-shadow: var(--plate-shadow);
+}
+.sec h2 { font-weight: 200; font-size: clamp(19px, 2.3vw, 27px); line-height: 1.34; letter-spacing: 0.16em; }
+.sec .dek { font-size: 13px; color: var(--ink-3); }
+.foot, .disclaimer { font-size: 10.5px; letter-spacing: 0.12em; color: var(--ink-4); }
+.foot { padding-top: 11px; border-top: 1px solid var(--rule-2); }
+.legend { font-size: 10.5px; letter-spacing: 0.18em; }
+.chart .axis text, .chart .lbl { font: 400 10px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; fill: var(--ink-3); }
+.chart .story { font: 400 12px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; fill: var(--gold-text); }
+@media (min-width: 1024px) and (pointer: fine) {
+  .sec > .wrap, .gate .card { -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); }
+}
+
+/* floating: the chart tooltip */
+.tip { border: 0; border-radius: 14px; background: linear-gradient(160deg, #262a31, #1b1e24 60%, #17191e); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(246, 242, 235, 0.07), 0 18px 40px -12px rgba(15, 15, 15, 0.9); font-size: 11.5px; letter-spacing: 0.08em; }
+.tip b { font: 200 20px var(--sans); letter-spacing: 0.04em; }
+
+/* tables sit in a pressed well */
+.tablewrap { border: 0; border-radius: 16px; background: rgba(18, 21, 26, 0.5); box-shadow: var(--well-shadow); }
+table.data { font-size: 13px; }
+table.data th { font-size: 10px; font-weight: 600; letter-spacing: 0.26em; color: var(--ink-3); border-bottom-color: var(--rule); }
+table.data td { border-bottom-color: var(--rule-2); }
+
+/* ---------------------------------------------------------------- showings, sites, letters */
+ul.feedback .when, .letters .d, ul.fb .d { font-family: var(--sans); font-weight: 300; font-size: 15px; letter-spacing: 0.1em; }
+ul.feedback .when small { font-size: 10px; letter-spacing: 0.2em; }
+ul.feedback .chips span { font-size: 10.5px; letter-spacing: 0.14em; border: 0; background: var(--key); box-shadow: var(--key-shadow); }
+ul.feedback .chips span.rate { background: none; box-shadow: none; }
+ul.feedback blockquote, ul.fb q { font: 300 15px/1.6 var(--sans); letter-spacing: 0.06em; color: var(--ink); }
+ul.sites .nm { font-family: var(--sans); font-weight: 300; font-size: 16px; letter-spacing: 0.16em; }
+ul.sites a { font-size: 11px; letter-spacing: 0.2em; }
+ul.sites .okline, ul.sites .issue { font-size: 11.5px; letter-spacing: 0.06em; }
+.letters .st, .st, .badge { font-size: 10px; font-weight: 600; letter-spacing: 0.22em; }
+.badge { border-radius: 999px; padding: 3px 10px; }
+.preview { border: 0; border-radius: 16px; box-shadow: 0 0 0 1px var(--rule), 0 18px 36px -12px rgba(15, 15, 15, 0.78); }
+.colophon { border-top-color: var(--rule-2); font-size: 11.5px; letter-spacing: 0.08em; }
+.loading { font-size: 11px; letter-spacing: 0.3em; }
+
+/* ---------------------------------------------------------------- advisor bar and Patrick's admin */
+.advisor { background: linear-gradient(180deg, rgba(27, 30, 36, 0.86), rgba(22, 25, 30, 0.86)); border-bottom: 1px solid var(--gold-hair); }
+.advisor .grow { font-size: 11.5px; letter-spacing: 0.08em; }
+.advisor h3, .area h3, .listingf h3, .lgrid h3 { font: 300 16px var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); }
+.ahead h1 { font-weight: 200; font-size: clamp(24px, 3.2vw, 38px); line-height: 1.24; letter-spacing: 0.18em; }
+.ahead .dek, .add .dek { font-size: 13px; }
+.add { border-top-color: var(--rule); }
+.add h2 { font-weight: 200; font-size: 26px; letter-spacing: 0.2em; }
+.health .tile .v { font-size: 22px; letter-spacing: 0.08em; }
+table.homes td b { font: 300 16px/1.35 var(--sans); letter-spacing: 0.12em; }
+table.homes .fig { font: 200 19px var(--sans); letter-spacing: 0.04em; }
+table.homes td small { font-size: 11px; letter-spacing: 0.06em; }
+table.homes details summary { font-size: 10.5px; font-weight: 600; letter-spacing: 0.24em; }
+.hint, .hint0 { font-size: 12px; letter-spacing: 0.06em; }
+.flash { position: relative; border: 0; border-radius: 22px; background: var(--plate); box-shadow: var(--plate-shadow); }
+.codebox { font-family: var(--sans); font-weight: 200; font-size: 26px; letter-spacing: 0.34em; border: 0; border-radius: 12px; background: var(--well); box-shadow: var(--well-shadow), 0 0 0 1px var(--gold-hair); }
+.area .field span b { font: 300 15px var(--sans); letter-spacing: 0.08em; }
+.area input[type=range] { accent-color: var(--gold); }
+.mapbox { border: 0; border-radius: 16px; background: var(--well); box-shadow: var(--well-shadow); }
+.map { background: #14171c; }
+.map .tiles { filter: invert(1) hue-rotate(180deg) brightness(0.78) saturate(0.2) contrast(0.92); }
+.map .pin { stroke: #12151a; }
+.mapctl { background: rgba(27, 30, 36, 0.9); border-top-color: var(--rule-2); }
+.mapctl .attr { font-size: 10px; letter-spacing: 0.08em; }
+table.check tbody th { font-size: 10px; font-weight: 600; letter-spacing: 0.22em; }
+
+/* ---------------------------------------------------------------- small screens */
+@media (max-width: 900px) {
+  .sec { padding: 16px 12px 0; }
+  .sec > .wrap { padding: 24px 22px 22px; }
+}
+@media (max-width: 767px) {
+  /* phone: the photo across the width, lifted less so the sign clears the masthead */
+  body::before { --office-w: 100vw; top: calc(var(--office-w) * -0.29); opacity: 0.5; }
+}
+@media (max-width: 560px) {
+  .mast .wrap { height: 66px; }
+  .smark { width: 36px; height: 36px; border-radius: 11px; }
+  .mast .who { font-size: 11.5px; letter-spacing: 0.26em; }
+  .mast .who small { font-size: 8.5px; letter-spacing: 0.16em; }
+  .hero { padding-top: 40px; }
+  .hero h1 { letter-spacing: 0.16em; }
+  .phases li { font-size: 9px; letter-spacing: 0.1em; }
+  .sec { padding: 12px 8px 0; }
+  .sec > .wrap { padding: 22px 16px 20px; border-radius: 18px; }
+  .sec h2 { letter-spacing: 0.1em; }
+  .tiles, .compare, .pulse, .health { gap: 8px; }
+  .tile { padding: 13px 11px; }
+  .tile .k { font-size: 9px; letter-spacing: 0.16em; }
+  .gate .card { padding: 34px 24px 26px; border-radius: 24px; }
+  .gate h1 { font-size: 22px; letter-spacing: 0.14em; }
+}

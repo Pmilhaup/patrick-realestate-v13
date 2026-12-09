@@ -1,4 +1,4 @@
-/* Client valuation portal: Heritage night theme. Every colour lives here. */
+/* Client valuation portal: Heritage night theme. Every colour lives here; nocturne.css loads after this file and restyles it (Heritage Nocturne, Dec 2026). */
 :root {
   --bg: #0B1626;            /* page */
   --surface: #13273F;       /* Mystic Navy, cards */
