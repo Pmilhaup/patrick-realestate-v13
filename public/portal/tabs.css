@@ -19,6 +19,8 @@
 
 /* ---------------------------------------------------------------- the tab bar */
 .tabbar { position: sticky; top: 0; z-index: 20; padding: 10px 0; background: linear-gradient(180deg, rgba(18, 21, 26, 0.94), rgba(18, 21, 26, 0.82)); border-bottom: 1px solid var(--rule-2); }
+/* a link or an address that lands on a section stops below the sticky tab bar, never under it */
+.sec[id] { scroll-margin-top: 84px; }
 @supports (backdrop-filter: blur(8px)) { .tabbar { background: rgba(18, 21, 26, 0.7); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); } }
 .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--well); box-shadow: var(--well-shadow); overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
 .tabs::-webkit-scrollbar { display: none; }

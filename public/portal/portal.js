@@ -248,7 +248,7 @@ function render(p) {
     const t = shown.length
       ? `${fmt.int(shown.length)} ${shown.length === 1 ? 'showing' : 'showings'}${dom ? ` in ${fmt.int(dom)} ${dom === 1 ? 'day' : 'days'} on market` : ''}${fbs.length ? `; ${fmt.int(fbs.length)} ${fbs.length === 1 ? 'agent' : 'agents'} sent feedback` : ''}`
       : booked.length ? `Your first ${booked.length === 1 ? 'showing is' : `${booked.length} showings are`} booked` : 'Showings appear here as they are booked';
-    tab.showings += `<section class="sec" id="showings"><div class="wrap"><div class="head"><div>
+    tab.showings += `<section class="sec" id="showing-log"><div class="wrap"><div class="head"><div>
       <h2>${t}</h2>
       <p class="dek">Every confirmed showing from ShowingTime, by day and time of day since your listing went live${booked.length ? `, with ${booked.length} more booked` : ''}. Feedback is what the buyer’s agent sent afterwards, in their words; names are left out.</p></div></div>
       <div class="legend"><span><i style="background:var(--cobalt)"></i>Shown</span><span><i style="border:1.5px solid var(--cobalt)"></i>Booked</span><span><i style="border:1px solid var(--ink)"></i>Feedback received</span><span><i class="line" style="background:var(--gold)"></i>Today</span></div>
