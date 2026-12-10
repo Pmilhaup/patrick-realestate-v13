@@ -4,7 +4,7 @@
 // site (Cloudflare, behind the sign-in cookie) and draws it. Nothing here holds client data, and nothing is fetched
 // from anywhere else.
 import { fmt, esc, indexChart, fieldChart, competitionChart, launchChart, zillowChart, zillowChanges, zillowYear, showingsChart, table } from './charts.js';
-import { timelineSection, mountTimeline } from './timeline.js';
+import { timelineSection, mountTimeline, whereDay } from './timeline.js';
 import { todoPanel, mountTodo, openCount } from './tab-todo.js';
 import { intakePanel, mountIntake } from './tab-intake.js';
 import { homePanel, mountHome } from './tab-home.js';
@@ -303,7 +303,7 @@ function render(p) {
   const bar = `<nav class="tabbar" aria-label="Your sale"><div class="wrap"><div class="tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" id="t-${k}" aria-controls="tab-${k}" aria-selected="false" tabindex="-1" data-tab="${k}">${l}<span class="bd" data-badge="${k}" hidden></span></button>`).join('')}</div></div></nav>`;
   app.innerHTML = hero + bar + TABS.map(([k]) => `<div class="panel" id="tab-${k}" role="tabpanel" aria-labelledby="t-${k}" tabindex="-1" hidden>${panels[k]}</div>`).join('') + colophon;
   const where0 = $('#where');
-  if (where0) mountTimeline(where0, p);
+  const map = where0 ? mountTimeline(where0, p) : null;
 
   // charts ------------------------------------------------------------------
   const chartOf = (id) => $(`#${id} [data-chart]`);
@@ -335,7 +335,7 @@ function render(p) {
   }
 
   // the tabs' own behaviour ------------------------------------------------------
-  const ctx = tabsUI(p);
+  const ctx = tabsUI(p, map);
   mountTodo($('#tab-todo'), p, ctx);
   mountIntake($('#tab-intake'), p, ctx);
   mountHome($('#tab-home'), p, ctx);
@@ -353,7 +353,7 @@ const IS_TAB = new Set(TABS.map(([k]) => k));
 // older links into the single page, and Friday letters, still land on the right tab
 const LEGACY = { where: 'tracker', odds: 'tracker', cost: 'tracker', index: 'tracker', field: 'tracker', competition: 'tracker', recent: 'tracker', village: 'tracker', zillow: 'tracker', launch: 'tracker', 'launch-village': 'tracker', online: 'listing', letters: 'listing', docs: 'listing', points: 'listing' };
 
-function tabsUI(p) {
+function tabsUI(p, map) {
   const btns = [...document.querySelectorAll('.tabs [role=tab]')];
   const list = $('.tabs');
   const bar = $('.tabbar');
@@ -381,6 +381,9 @@ function tabsUI(p) {
   }
   function fromHash(first) {
     const hsh = decodeURIComponent(location.hash.slice(1));
+    // #where?d=YYYY-MM-DD (or #tracker?d=...): the Market tab, with the map moved to that day
+    const day = whereDay(hsh);
+    if (day) { go('tracker', { keepHash: true, at: 'where' }); if (map) map.show(day); return; }
     if (IS_TAB.has(hsh)) return go(hsh, { keepHash: true, stay: first });
     if (LEGACY[hsh]) return go(LEGACY[hsh], { keepHash: true, at: hsh });
     if (first) go(openCount(p) ? 'todo' : 'timeline', { keepHash: true, stay: true });
@@ -396,6 +399,9 @@ function tabsUI(p) {
   });
   // a link anywhere on the page that names a tab: data-go="offers", optionally data-at="<section id>"
   app.addEventListener('click', (e) => {
+    // a link to a day on the map works on a second tap too, when the address already holds it
+    const d = e.target.closest('a[href^="#where?"], a[href^="#tracker?"]');
+    if (d && whereDay(d.getAttribute('href'))) { e.preventDefault(); history.pushState(null, '', d.getAttribute('href')); return fromHash(false); }
     const a = e.target.closest('[data-go]');
     if (!a || !IS_TAB.has(a.dataset.go)) return;
     e.preventDefault();
