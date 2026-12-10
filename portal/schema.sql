@@ -270,8 +270,10 @@ create table if not exists portal_media (
   cover      integer not null default 0,
   hidden     integer not null default 0,
   src        text check (src is null or length(src) <= 80),
-  created_at text not null default (datetime('now'))
+  created_at text not null default (datetime('now')),
+  altered    integer not null default 0          -- 1: a disclosed digital edit (declutter, sky); the page says so
 );
+-- upgrade (2026-12-09): alter table portal_media add column altered integer not null default 0;
 create unique index if not exists portal_media_src on portal_media (slug, src) where src is not null;
 
 -- Documents: the listing agreement, disclosures, the contract, amendments, reports. points is a JSON array of short

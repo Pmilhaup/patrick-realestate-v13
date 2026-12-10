@@ -9,9 +9,11 @@
   --surface: #1b1e24;
   --surface-2: #252930;
   --ink: #f6f2eb;
-  --ink-2: rgba(246, 242, 235, 0.72);
-  --ink-3: rgba(246, 242, 235, 0.5);
-  --ink-4: rgba(246, 242, 235, 0.28);
+  /* text tiers (Dec 10 audit, same as the cockpit): ink-2 and ink-3 clear WCAG AA (4.5:1) on every plate,
+     ink-4 clears it on the ground and plate faces and is kept for the quietest words */
+  --ink-2: rgba(246, 242, 235, 0.78);
+  --ink-3: rgba(246, 242, 235, 0.62);
+  --ink-4: rgba(246, 242, 235, 0.5);
   --rule: rgba(246, 242, 235, 0.1);
   --rule-2: rgba(246, 242, 235, 0.06);
   --gold: #b99f6e;
@@ -46,8 +48,16 @@
 }
 
 /* ---------------------------------------------------------------- ground, backdrop, type */
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: dark; background: radial-gradient(130% 95% at 88% 0%, #1d2026 0%, #16191e 42%, #121419 100%) fixed, #12151a; }
-body { position: relative; isolation: isolate; background: transparent; color: var(--ink-2); font-family: var(--sans); text-transform: uppercase; letter-spacing: 0.04em; font-feature-settings: "kern", "liga", "lnum"; }
+/* a whisper of grain over the ground stops the long gradient banding on large screens */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: dark; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") repeat fixed, radial-gradient(130% 95% at 88% 0%, #1d2026 0%, #16191e 42%, #121419 100%) fixed, #12151a; }
+/* Type system (Dec 10 audit). Capitals need tracking at text sizes and less as they grow: body .05em, labels .16-.2em,
+   display .12-.2em. Where letters are tracked wide, words get extra space too (about 1.5x the tracking, less .15em),
+   so a line of capitals still reads as words. Light text on dark reads heavier, so body text sits a hair under 400.
+   No faux bold or italic: Jost ships the weights it needs. */
+body { position: relative; isolation: isolate; background: transparent; color: var(--ink-2); font-family: var(--sans); font-weight: 380; text-transform: uppercase; letter-spacing: 0.05em; font-feature-settings: "kern", "lnum"; font-kerning: normal; font-synthesis: none; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+p, li, blockquote, .dek { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+b, strong { font-weight: 560; }
 /* the office, faded, top right */
 body::before {
   --office-w: min(64vw, 1120px);
@@ -70,20 +80,20 @@ button, select { text-transform: uppercase; }
 /* what you type stays as typed (the password field is capitals anyway) */
 input, textarea { text-transform: none; letter-spacing: 0.01em; }
 input.code { text-transform: uppercase; }
-::placeholder { text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-4); }
+::placeholder { text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-4); opacity: 1; }
 a { color: var(--gold-text); text-decoration-color: var(--gold-hair); }
 
 .num, .fig, h1, h2, h3, .big { font-family: var(--sans); }
 h1, h2, h3 { text-transform: uppercase; }
 em { font-style: normal; color: var(--gold-text); }
-.eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: 0.3em; color: var(--gold-text); }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.22em; word-spacing: 0.16em; color: var(--gold-text); }
 
 /* ---------------------------------------------------------------- masthead and the mark */
 .mast { border-bottom: 1px solid var(--rule-2); background: linear-gradient(180deg, rgba(18, 21, 26, 0.7), rgba(18, 21, 26, 0.35)); }
 .mast .wrap { height: 76px; gap: 14px; }
 .mast .who { font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0.34em; color: var(--ink); }
-.mast .who small { font-size: 9.5px; font-weight: 500; letter-spacing: 0.26em; margin-top: 5px; }
-.mast .tag { font-size: 10px; font-weight: 600; letter-spacing: 0.3em; }
+.mast .who small { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; word-spacing: 0.12em; margin-top: 5px; }
+.mast .tag { font-size: 11px; font-weight: 600; letter-spacing: 0.22em; word-spacing: 0.14em; }
 .smark {
   position: relative;
   display: grid;
@@ -104,7 +114,7 @@ em { font-style: normal; color: var(--gold-text); }
   mask: url("/portal/nocturne/s-mark.png") center / contain no-repeat;
   filter: drop-shadow(0 1px 0 rgba(15, 15, 15, 0.75));
 }
-.linkbtn { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; color: var(--gold-text); text-decoration-color: var(--gold-hair); }
+.linkbtn { font-size: 11px; font-weight: 500; letter-spacing: 0.18em; word-spacing: 0.12em; color: var(--gold-text); text-decoration-color: var(--gold-hair); }
 .linkbtn:hover { color: var(--ink); text-decoration-color: var(--gold-text); }
 
 /* ---------------------------------------------------------------- keys, wells, fields */
@@ -118,12 +128,13 @@ em { font-style: normal; color: var(--gold-text); }
   color: var(--gold-text);
   font-size: 11.5px;
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.18em;
+  word-spacing: 0.12em;
 }
 .btn:hover { background: linear-gradient(180deg, #2e4263, #343c47 60%, #2c323c); box-shadow: var(--key-lit); color: var(--ink); }
 .btn:active { background: linear-gradient(180deg, #1d2026, #242930); box-shadow: inset 0 2px 6px rgba(15, 15, 15, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(113, 156, 219, 0.32); }
 .btn:disabled { background: rgba(255, 255, 255, 0.03); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); color: var(--ink-4); }
-.field span { font-size: 10px; font-weight: 600; letter-spacing: 0.26em; color: var(--ink-3); }
+.field span { font-size: 11px; font-weight: 600; letter-spacing: 0.18em; word-spacing: 0.12em; color: var(--ink-3); }
 .field input, .field select { border: 0; border-radius: 12px; background: var(--well); box-shadow: var(--well-shadow); color: var(--ink); }
 .field input.code { font-family: var(--sans); font-weight: 200; font-size: 22px; letter-spacing: 0.34em; }
 .field input:focus, .field select:focus { outline: 0; box-shadow: var(--well-shadow), 0 0 0 1px rgba(113, 156, 219, 0.55), 0 0 16px -4px rgba(113, 156, 219, 0.3); }
@@ -132,7 +143,7 @@ em { font-style: normal; color: var(--gold-text); }
 
 /* toggles: a well holding keys */
 .toggle, .seg { gap: 2px; padding: 3px; border: 0; border-radius: 999px; background: var(--well); box-shadow: var(--well-shadow); }
-.toggle button, .seg label { border-radius: 999px; padding: 7px 15px; font-size: 10.5px; font-weight: 500; letter-spacing: 0.2em; color: var(--ink-3); }
+.toggle button, .seg label { border-radius: 999px; padding: 7px 15px; font-size: 11px; font-weight: 500; letter-spacing: 0.16em; word-spacing: 0.1em; color: var(--ink-3); }
 .toggle button[aria-pressed="true"], .seg label:has(input:checked) { background: var(--key); box-shadow: var(--key-shadow); color: var(--ink); }
 
 /* ---------------------------------------------------------------- the sign-in card */
@@ -157,21 +168,21 @@ em { font-style: normal; color: var(--gold-text); }
   mask-composite: exclude;
 }
 .gate .card::before { background: linear-gradient(135deg, rgba(178, 202, 246, 0.68) 0%, rgba(113, 156, 219, 0.13) 24%, rgba(255, 255, 255, 0.03) 50%, rgba(218, 165, 102, 0.11) 74%, rgba(242, 198, 142, 0.62) 100%); }
-.gate h1 { font-weight: 200; font-size: 26px; line-height: 1.3; letter-spacing: 0.2em; margin-bottom: 12px; }
+.gate h1 { font-weight: 200; font-size: 26px; line-height: 1.3; letter-spacing: 0.2em; word-spacing: 0.14em; margin-bottom: 12px; }
 .gate p { font-size: 13px; color: var(--ink-3); }
 .gate .alt { font-size: 11px; letter-spacing: 0.1em; border-top-color: var(--rule); }
 
 /* ---------------------------------------------------------------- hero */
 .hero { border-bottom: 0; padding: 56px 0 28px; }
-.hero h1 { font-weight: 200; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.16; letter-spacing: 0.26em; }
+.hero h1 { font-weight: 200; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.16; letter-spacing: 0.2em; word-spacing: 0.16em; }
 .hero .facts, .asof { font-size: 12px; letter-spacing: 0.1em; }
 .phases::before { background: var(--rule); }
-.phases li { font-size: 10.5px; font-weight: 600; letter-spacing: 0.24em; }
+.phases li { font-size: 11px; font-weight: 600; letter-spacing: 0.18em; word-spacing: 0.1em; }
 .phases li small { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 400; font-size: 11px; }
 .phases li::before { background: var(--bg); border-color: var(--ink-4); }
 .phases li.done::before { background: var(--ink-3); border-color: var(--ink-3); }
 .phases li.now::before { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 4px rgba(185, 159, 110, 0.16), 0 0 14px rgba(218, 165, 102, 0.3); }
-.value .label, .tile .k { font-size: 10px; font-weight: 600; letter-spacing: 0.26em; color: var(--ink-3); }
+.value .label, .tile .k { font-size: 11px; font-weight: 600; letter-spacing: 0.18em; word-spacing: 0.12em; color: var(--ink-3); text-wrap: balance; }
 .value .big { font-weight: 200; font-size: clamp(48px, 7vw, 88px); letter-spacing: 0.04em; }
 .value .sub { font-size: 14px; }
 .value .sub em { font-family: var(--sans); font-style: normal; font-size: 1em; color: var(--gold-text); }
@@ -181,7 +192,9 @@ em { font-style: normal; color: var(--gold-text); }
 .tiles, .compare, .pulse, .health { gap: 10px; background: none; border: 0; border-radius: 0; overflow: visible; }
 .tile { position: relative; border-radius: 16px; background: var(--tile); box-shadow: var(--tile-shadow); }
 .tile::before { background: var(--tile-rim); }
-.tile .v { font-weight: 200; letter-spacing: 0.03em; }
+/* figures that sit in rows or tiles line up: tabular lining digits (the one big value keeps Jost's own spacing) */
+.tile .v { font-weight: 200; letter-spacing: 0.03em; font-variant-numeric: lining-nums tabular-nums; }
+table.data td, .tip b, table.homes .fig, .tl-read b { font-variant-numeric: lining-nums tabular-nums; }
 .tile .n, .compare .was { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-3); }
 .zgrid .tile { border: 0; margin-bottom: 10px; }
 
@@ -195,11 +208,11 @@ em { font-style: normal; color: var(--gold-text); }
   background: var(--plate);
   box-shadow: var(--plate-shadow);
 }
-.sec h2 { font-weight: 200; font-size: clamp(19px, 2.3vw, 27px); line-height: 1.34; letter-spacing: 0.16em; }
+.sec h2 { font-weight: 200; font-size: clamp(19px, 2.3vw, 27px); line-height: 1.34; letter-spacing: 0.12em; word-spacing: 0.12em; }
 .sec .dek { font-size: 13px; color: var(--ink-3); }
-.foot, .disclaimer { font-size: 10.5px; letter-spacing: 0.12em; color: var(--ink-4); }
+.foot, .disclaimer { font-size: 11px; letter-spacing: 0.12em; color: var(--ink-4); }
 .foot { padding-top: 11px; border-top: 1px solid var(--rule-2); }
-.legend { font-size: 10.5px; letter-spacing: 0.18em; }
+.legend { font-size: 11px; letter-spacing: 0.14em; word-spacing: 0.1em; }
 .chart .axis text, .chart .lbl { font: 400 10px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; fill: var(--ink-3); }
 .chart .story { font: 400 12px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; fill: var(--gold-text); }
 @media (min-width: 1024px) and (pointer: fine) {
@@ -213,37 +226,37 @@ em { font-style: normal; color: var(--gold-text); }
 /* tables sit in a pressed well */
 .tablewrap { border: 0; border-radius: 16px; background: rgba(18, 21, 26, 0.5); box-shadow: var(--well-shadow); }
 table.data { font-size: 13px; }
-table.data th { font-size: 10px; font-weight: 600; letter-spacing: 0.26em; color: var(--ink-3); border-bottom-color: var(--rule); }
+table.data th { font-size: 11px; font-weight: 600; letter-spacing: 0.18em; word-spacing: 0.12em; color: var(--ink-3); border-bottom-color: var(--rule); }
 table.data td { border-bottom-color: var(--rule-2); }
 
 /* ---------------------------------------------------------------- showings, sites, letters */
 ul.feedback .when, .letters .d, ul.fb .d { font-family: var(--sans); font-weight: 300; font-size: 15px; letter-spacing: 0.1em; }
-ul.feedback .when small { font-size: 10px; letter-spacing: 0.2em; }
-ul.feedback .chips span { font-size: 10.5px; letter-spacing: 0.14em; border: 0; background: var(--key); box-shadow: var(--key-shadow); }
+ul.feedback .when small { font-size: 11px; letter-spacing: 0.2em; }
+ul.feedback .chips span { font-size: 11px; letter-spacing: 0.14em; border: 0; background: var(--key); box-shadow: var(--key-shadow); }
 ul.feedback .chips span.rate { background: none; box-shadow: none; }
 ul.feedback blockquote, ul.fb q { font: 300 15px/1.6 var(--sans); letter-spacing: 0.06em; color: var(--ink); }
 ul.sites .nm { font-family: var(--sans); font-weight: 300; font-size: 16px; letter-spacing: 0.16em; }
 ul.sites a { font-size: 11px; letter-spacing: 0.2em; }
 ul.sites .okline, ul.sites .issue { font-size: 11.5px; letter-spacing: 0.06em; }
-.letters .st, .st, .badge { font-size: 10px; font-weight: 600; letter-spacing: 0.22em; }
+.letters .st, .st, .badge { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; word-spacing: 0.1em; }
 .badge { border-radius: 999px; padding: 3px 10px; }
 .preview { border: 0; border-radius: 16px; box-shadow: 0 0 0 1px var(--rule), 0 18px 36px -12px rgba(15, 15, 15, 0.78); }
 .colophon { border-top-color: var(--rule-2); font-size: 11.5px; letter-spacing: 0.08em; }
-.loading { font-size: 11px; letter-spacing: 0.3em; }
+.loading { font-size: 11px; letter-spacing: 0.24em; }
 
 /* ---------------------------------------------------------------- advisor bar and Patrick's admin */
 .advisor { background: linear-gradient(180deg, rgba(27, 30, 36, 0.86), rgba(22, 25, 30, 0.86)); border-bottom: 1px solid var(--gold-hair); }
 .advisor .grow { font-size: 11.5px; letter-spacing: 0.08em; }
 .advisor h3, .area h3, .listingf h3, .lgrid h3 { font: 300 16px var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); }
-.ahead h1 { font-weight: 200; font-size: clamp(24px, 3.2vw, 38px); line-height: 1.24; letter-spacing: 0.18em; }
+.ahead h1 { font-weight: 200; font-size: clamp(24px, 3.2vw, 38px); line-height: 1.24; letter-spacing: 0.18em; word-spacing: 0.14em; }
 .ahead .dek, .add .dek { font-size: 13px; }
 .add { border-top-color: var(--rule); }
-.add h2 { font-weight: 200; font-size: 26px; letter-spacing: 0.2em; }
+.add h2 { font-weight: 200; font-size: 26px; letter-spacing: 0.16em; word-spacing: 0.12em; }
 .health .tile .v { font-size: 22px; letter-spacing: 0.08em; }
 table.homes td b { font: 300 16px/1.35 var(--sans); letter-spacing: 0.12em; }
 table.homes .fig { font: 200 19px var(--sans); letter-spacing: 0.04em; }
 table.homes td small { font-size: 11px; letter-spacing: 0.06em; }
-table.homes details summary { font-size: 10.5px; font-weight: 600; letter-spacing: 0.24em; }
+table.homes details summary { font-size: 11px; font-weight: 600; letter-spacing: 0.18em; word-spacing: 0.12em; }
 .hint, .hint0 { font-size: 12px; letter-spacing: 0.06em; }
 .flash { position: relative; border: 0; border-radius: 22px; background: var(--plate); box-shadow: var(--plate-shadow); }
 .codebox { font-family: var(--sans); font-weight: 200; font-size: 26px; letter-spacing: 0.34em; border: 0; border-radius: 12px; background: var(--well); box-shadow: var(--well-shadow), 0 0 0 1px var(--gold-hair); }
@@ -254,14 +267,14 @@ table.homes details summary { font-size: 10.5px; font-weight: 600; letter-spacin
 .map .tiles { filter: invert(1) hue-rotate(180deg) brightness(0.78) saturate(0.2) contrast(0.92); }
 .map .pin { stroke: #12151a; }
 .mapctl { background: rgba(27, 30, 36, 0.9); border-top-color: var(--rule-2); }
-.mapctl .attr { font-size: 10px; letter-spacing: 0.08em; }
+.mapctl .attr { font-size: 11px; letter-spacing: 0.08em; }
 .tl-map { border-radius: 16px; box-shadow: var(--well-shadow), 0 0 0 1px rgba(246, 242, 235, 0.04); }
-.tl-read { font-size: 10px; letter-spacing: 0.16em; }
+.tl-read { font-size: 11px; letter-spacing: 0.16em; }
 .tl-read b { font: 200 24px var(--sans); letter-spacing: 0.08em; }
-.tl-attr { font-size: 9px; letter-spacing: 0.1em; text-transform: none; }
-.tl-track .tl-lbl { font: 400 9.5px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; }
+.tl-attr { font-size: 10px; letter-spacing: 0.06em; text-transform: none; }
+.tl-track .tl-lbl { font: 400 10px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; }
 .tl-track .tl-story { font: 500 10.5px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; }
-table.check tbody th { font-size: 10px; font-weight: 600; letter-spacing: 0.22em; }
+table.check tbody th { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; word-spacing: 0.1em; }
 
 /* ---------------------------------------------------------------- small screens */
 @media (max-width: 900px) {
@@ -276,16 +289,16 @@ table.check tbody th { font-size: 10px; font-weight: 600; letter-spacing: 0.22em
   .mast .wrap { height: 66px; }
   .smark { width: 36px; height: 36px; border-radius: 11px; }
   .mast .who { font-size: 11.5px; letter-spacing: 0.26em; }
-  .mast .who small { font-size: 8.5px; letter-spacing: 0.16em; }
+  .mast .who small { font-size: 11px; letter-spacing: 0.04em; line-height: 1.3; }
   .hero { padding-top: 40px; }
-  .hero h1 { letter-spacing: 0.16em; }
-  .phases li { font-size: 9px; letter-spacing: 0.1em; }
-  .sec { padding: 12px 8px 0; }
+  .hero h1 { letter-spacing: 0.12em; word-spacing: 0.12em; }
+  .phases li { font-size: 11px; letter-spacing: 0.1em; }
+  .sec { padding: 12px 12px 0; }
   .sec > .wrap { padding: 22px 16px 20px; border-radius: 18px; }
-  .sec h2 { letter-spacing: 0.1em; }
+  .sec h2 { font-weight: 250; letter-spacing: 0.1em; word-spacing: 0.1em; }
   .tiles, .compare, .pulse, .health { gap: 8px; }
   .tile { padding: 13px 11px; }
-  .tile .k { font-size: 9px; letter-spacing: 0.16em; }
+  .tile .k { font-size: 11px; letter-spacing: 0.14em; word-spacing: 0.08em; }
   .gate .card { padding: 34px 24px 26px; border-radius: 24px; }
-  .gate h1 { font-size: 22px; letter-spacing: 0.14em; }
+  .gate h1 { font-size: 22px; letter-spacing: 0.14em; word-spacing: 0.12em; }
 }
