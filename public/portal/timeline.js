@@ -187,7 +187,7 @@ export function timelineSection(p) {
     </div>`;
   })() : '';
   return `<section class="sec" id="where"><div class="wrap">
-    <div class="head"><div><h2>${h2}</h2>
+    <div class="head"><div><p class="kicker">On the map</p><h2>${h2}</h2>
       <p class="dek">Every MLS listing between ${fmt.short(band.lo)} and ${fmt.short(band.hi)} ${where} since ${from}: the day it came to market, went under contract, sold or came off. ${nRivals ? `Today, the ${nRivals === 1 ? 'home' : `${fmt.int(nRivals)} homes`} competing with yours for a buyer ${nRivals === 1 ? 'is' : 'are'} ringed; tap one for its price and days on market. ` : ''}Press play to watch the market move from ${fromLabel} to today, drag the timeline, or tap a gold milestone to see the market that day. Ahead, how comparable homes fared after listing.</p></div>
       <div class="toggle" role="group" aria-label="Timeline"><button type="button" data-play aria-pressed="false">Play</button><button type="button" data-today aria-pressed="true">Today</button></div></div>
     <div class="legend"><span><i style="background:${C.sale}"></i>For sale</span><span><i style="background:${C.contract}"></i>Under contract</span><span><i style="background:${C.sold}"></i>Sold</span><span><i style="background:${C.off}"></i>Came off</span>${nRivals ? '<span><i class="ring rival"></i>Competes with you today</span>' : ''}<span><i class="ring"></i>Your home</span><span><i class="line" style="background:${C.gold}"></i>Odds of a contract</span></div>

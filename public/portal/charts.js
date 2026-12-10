@@ -51,12 +51,15 @@ function tip(box) {
 }
 const row = (k, v) => `<div class="r"><span>${esc(k)}</span><span>${esc(v)}</span></div>`;
 
-// Redraw on width change, at most once a frame.
+// Redraw on width change, at most once a frame, and on a change of theme. Returns a function that redraws now.
 function responsive(box, draw) {
   let w = 0, raf = 0;
-  const run = () => { raf = 0; const nw = box.clientWidth; if (nw && nw !== w) { w = nw; draw(w); } };
+  const run = (force) => { raf = 0; const nw = box.clientWidth; if (nw && (force === true || nw !== w)) { w = nw; draw(w); } };
   new ResizeObserver(() => { if (!raf) raf = requestAnimationFrame(run); }).observe(box);
+  // Day or Night changed (theme.js): draw again, since the colours are read at draw time
+  addEventListener('portal-theme', () => run(true));
   run();
+  return (W) => { if (W === undefined) run(true); };
 }
 
 const lin = (d0, d1, r0, r1) => { const k = (r1 - r0) / ((d1 - d0) || 1); const f = (v) => r0 + (v - d0) * k; f.inv = (p) => d0 + (p - r0) / k; return f; };
@@ -79,8 +82,9 @@ function yearTicks(g, x, t0, t1, top, bottom, every) {
 // ---------------------------------------------------------------- 1. comparable price per square foot
 export function indexChart(box, index, mark) {
   const t = tip(box);
-  const pts = index.map(([d, v, n]) => ({ t: ms(d), d, v: Number(v), n }));
-  responsive(box, (W) => {
+  const all = index.map(([d, v, n]) => ({ t: ms(d), d, v: Number(v), n }));
+  let pts = all;
+  const redraw = responsive(box, (W) => {
     box.querySelector('svg')?.remove();
     const H = W < 560 ? 260 : 320, m = { l: 52, r: W < 560 ? 18 : 92, t: 24, b: 34 };
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Median price per square foot of comparable sales, monthly' });
@@ -125,6 +129,8 @@ export function indexChart(box, index, mark) {
     hit.addEventListener('pointermove', move);
     hit.addEventListener('pointerleave', () => { t.hide(); cross.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); });
   });
+  // the range control: the last y years, or all of them (0)
+  return { range(y) { const cut = all[all.length - 1].t - y * 365.25 * DAY; pts = y ? all.filter((p) => p.t >= cut) : all; if (pts.length < 3) pts = all; redraw(); } };
 }
 
 // ---------------------------------------------------------------- 2. every closed sale in the village, five years (Canvas)
@@ -132,13 +138,14 @@ export function fieldChart(box, field, band, projected, asOf) {
   const t = tip(box);
   const epoch = ms(field.epoch), n = field.d.length;
   // the x axis starts where the data does (field.from, January five years back); days count from field.epoch
-  const t0 = field.from ? ms(field.from) : epoch, y0 = new Date(t0).getFullYear();
+  const tFirst = field.from ? ms(field.from) : epoch;
+  let t0 = tFirst, y0 = new Date(t0).getFullYear();
   const T = new Float64Array(n), P = new Float64Array(n), S = new Float64Array(n);
   for (let i = 0; i < n; i++) { T[i] = epoch + field.d[i] * DAY; P[i] = field.p[i]; S[i] = field.s[i] || 0; }
   const sorted = Array.from(P).sort((a, b) => a - b);
   const pLo = Math.max(100000, quantile(sorted, 0.003) * 0.9), pHi = Math.max(quantile(sorted, 0.998) * 1.1, projected * 1.5);
   const t1 = asOf ? ms(asOf) : Date.now();
-  responsive(box, (W) => {
+  const redraw = responsive(box, (W) => {
     box.querySelector('canvas')?.remove(); box.querySelector('svg.overlay')?.remove();
     const H = W < 560 ? 340 : 460, m = { l: 56, r: W < 560 ? 14 : 150, t: 16, b: 34 };
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -171,9 +178,9 @@ export function fieldChart(box, field, band, projected, asOf) {
     const draw = (inBand) => {
       for (let i = 0; i < n; i++) {
         const ib = P[i] >= band.lo && P[i] <= band.hi;
-        if (ib !== inBand || P[i] < pLo || P[i] > pHi) continue;
+        if (ib !== inBand || P[i] < pLo || P[i] > pHi || T[i] < t0) continue;
         c.globalAlpha = inBand ? (T[i] >= yearAgo ? 0.95 : 0.6) : 0.28;
-        c.fillStyle = inBand ? css('--cobalt') : '#C5CEDC';
+        c.fillStyle = inBand ? css('--cobalt') : css('--dot-ctx');
         c.beginPath(); c.arc(x(T[i]), y(P[i]), r, 0, 6.2832); c.fill();
       }
     };
@@ -183,7 +190,7 @@ export function fieldChart(box, field, band, projected, asOf) {
     const py = Math.round(y(projected)) + 0.5;
     c.strokeStyle = css('--gold'); c.lineWidth = 1;
     c.beginPath(); c.moveTo(m.l, py); c.lineTo(W - m.r, py); c.stroke();
-    c.shadowColor = 'rgba(194,162,101,0.6)'; c.shadowBlur = 10; c.fillStyle = css('--gold');
+    c.shadowColor = css('--glow'); c.shadowBlur = 10; c.fillStyle = css('--gold');
     c.beginPath(); c.arc(W - m.r, py, 4.5, 0, 6.2832); c.fill(); c.shadowBlur = 0;
     // labels in SVG over the canvas, so the serif keeps its lining figures
     const ov = el('svg', { class: 'overlay', viewBox: `0 0 ${W} ${H}`, width: W, height: H, 'aria-hidden': 'true' });
@@ -194,7 +201,7 @@ export function fieldChart(box, field, band, projected, asOf) {
     }
     // hover: nearest sale within 14px, bucketed by x pixel
     const buckets = new Map();
-    for (let i = 0; i < n; i++) { if (P[i] < pLo || P[i] > pHi) continue; const k = Math.round(x(T[i]) / 8); (buckets.get(k) || buckets.set(k, []).get(k)).push(i); }
+    for (let i = 0; i < n; i++) { if (P[i] < pLo || P[i] > pHi || T[i] < t0) continue; const k = Math.round(x(T[i]) / 8); (buckets.get(k) || buckets.set(k, []).get(k)).push(i); }
     cv.addEventListener('pointermove', (ev) => {
       const rc = cv.getBoundingClientRect(), px = ev.clientX - rc.left, pyy = ev.clientY - rc.top;
       let best = -1, bd = 196;
@@ -208,6 +215,8 @@ export function fieldChart(box, field, band, projected, asOf) {
     });
     cv.addEventListener('pointerleave', () => t.hide());
   });
+  // the range control: the last y years (from a January), or every year on file (0)
+  return { range(y) { t0 = y ? Math.max(tFirst, new Date(new Date(t1).getFullYear() - y + 1, 0, 1).getTime()) : tFirst; y0 = new Date(t0).getFullYear(); redraw(); } };
 }
 
 // ---------------------------------------------------------------- 3. the competition today
@@ -282,7 +291,7 @@ export function launchChart(box, launch, opts = {}) {
     el('line', { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: 'base' }, ax);
     // every launch, every day: faint context dots
     const g = el('g', { opacity: 0.5 }, svg);
-    for (const [d, s] of launch.field) if (s <= smax) el('circle', { cx: x(d) + ((s * 7919) % 7 - 3) * 0.6, cy: y(s), r: 1.8, fill: '#C5CEDC', opacity: 0.45 }, g);
+    for (const [d, s] of launch.field) if (s <= smax) el('circle', { cx: x(d) + ((s * 7919) % 7 - 3) * 0.6, cy: y(s), r: 1.8, fill: css('--dot-ctx'), opacity: 0.45 }, g);
     // middle half of launches and their median
     if (stats.length > 1) {
       const top = stats.map((p, i) => (i ? 'L' : 'M') + x(p.d) + ' ' + y(p.q3)).join('');

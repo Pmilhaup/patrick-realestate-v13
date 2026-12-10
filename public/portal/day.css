@@ -1,0 +1,119 @@
+/* Client portal: Day (Patrick, 2026-12-10: "a light version"). Loaded last; applies only when theme.js sets
+   html[data-theme="day"] (the masthead key, or a device set to light). Warm stone ground, white panels with a real
+   edge, Mystic Navy ink, cobalt marks, gold as a hairline and one story mark. Type, spacing and charts are the same as
+   Night: only colour changes. charts.js reads these tokens when it draws and draws again when the theme changes.
+   The market map stays a night map in both themes (maps may keep their own palette, Dec 9). */
+
+html[data-theme="day"] {
+  color-scheme: light;
+  --bg: #f3f0e9;
+  --surface: #ffffff;
+  --surface-2: #f8f6f1;
+  --ink: #13273f;
+  /* solid tiers, measured on white and on the stone ground: 9.7/8.5, 5.9/5.2, 4.7/4.2 */
+  --ink-2: #33465c;
+  --ink-3: #56667a;
+  --ink-4: #66748a;
+  --rule: rgba(19, 39, 63, 0.13);
+  --rule-2: rgba(19, 39, 63, 0.08);
+  --gold: #a87612;
+  --gold-text: #7a5f33;
+  --gold-hair: rgba(168, 118, 18, 0.45);
+  --cobalt: #0047ab;
+  --cobalt-soft: rgba(0, 71, 171, 0.45);
+  --cobalt-faint: rgba(0, 71, 171, 0.07);
+  --slate: rgba(19, 39, 63, 0.22);
+  --slate-solid: #6b7a8e;
+  --up: #0047ab;
+  --down: #56667a;
+  --warn: #8f6510;
+  --ok: #2f7a56;
+  --dot-ctx: #50627a;
+  --glow: rgba(168, 118, 18, 0.3);
+  --panel: #ffffff;
+  --edge: rgba(19, 39, 63, 0.13);
+
+  --plate: #ffffff;
+  --plate-shadow: 0 1px 2px rgba(19, 39, 63, 0.05), 0 12px 28px -20px rgba(19, 39, 63, 0.28);
+  --rim: none;
+  --key: linear-gradient(180deg, #ffffff, #f8f6f1);
+  --key-shadow: inset 0 0 0 1px rgba(19, 39, 63, 0.17), 0 1px 2px rgba(19, 39, 63, 0.07);
+  --key-gilt: inset 0 0 0 1px #13273f, 0 2px 6px -2px rgba(19, 39, 63, 0.35);
+  --key-lit: inset 0 0 0 1px rgba(0, 71, 171, 0.5), 0 1px 2px rgba(19, 39, 63, 0.08);
+  --well: #fbfaf7;
+  --well-shadow: inset 0 0 0 1px rgba(19, 39, 63, 0.16), inset 0 1px 2px rgba(19, 39, 63, 0.05);
+  --tile: #fbfaf7;
+  --tile-shadow: inset 0 0 0 1px rgba(19, 39, 63, 0.1);
+  --tile-rim: none;
+
+  /* the phase ramp (tabs.css): navy to pale cobalt, readable on white */
+  --phase-pre_listing: #13273f; --phase-pre_listing-ink: #f7f3ea;
+  --phase-launch: #1f4f9a; --phase-launch-ink: #f7f3ea;
+  --phase-live: #0047ab; --phase-live-ink: #f7f3ea;
+  --phase-under_contract: #8fb0e3; --phase-under_contract-ink: #13273f;
+  --phase-closed: #dce6f5; --phase-closed-ink: #13273f;
+
+  background: radial-gradient(120% 1100px at 85% 0%, #f8f6f1 0%, #f3f0e9 55%, #efebe2 100%) no-repeat, #efebe2;
+}
+html[data-theme="day"] body { font-weight: 400; }
+html[data-theme="day"] body::before { display: none; }
+html[data-theme="day"] ::selection { background: rgba(0, 71, 171, 0.18); color: var(--ink); }
+html[data-theme="day"] * { scrollbar-color: rgba(19, 39, 63, 0.18) transparent; }
+
+/* keys: white with a navy line; the main key is navy */
+html[data-theme="day"] .btn { background: #13273f; box-shadow: var(--key-gilt); color: #f7f3ea; }
+html[data-theme="day"] .btn:hover { background: #1b3352; box-shadow: inset 0 0 0 1px #0047ab, 0 2px 8px -2px rgba(0, 71, 171, 0.35); color: #fff; }
+html[data-theme="day"] .btn:active { background: #0e1e31; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3); }
+html[data-theme="day"] .btn:disabled { background: #e9e6df; box-shadow: none; color: var(--ink-4); }
+html[data-theme="day"] .toggle button[aria-pressed="true"], html[data-theme="day"] .seg label:has(input:checked) { background: #fff; box-shadow: 0 0 0 1px rgba(19, 39, 63, 0.14), 0 1px 3px rgba(19, 39, 63, 0.12); color: var(--ink); }
+html[data-theme="day"] .field input:focus, html[data-theme="day"] .field select:focus { box-shadow: inset 0 0 0 1px rgba(0, 71, 171, 0.65), 0 0 0 4px rgba(0, 71, 171, 0.12); }
+html[data-theme="day"] :is(.iq input, .iq textarea, .blockf input, .hb input, .upf-row input, .upf-row select):focus { box-shadow: inset 0 0 0 1px rgba(0, 71, 171, 0.65), 0 0 0 4px rgba(0, 71, 171, 0.12); }
+
+/* the mark keeps its night key, a small dark seal on the stone */
+html[data-theme="day"] .smark { box-shadow: 0 0 0 1px rgba(19, 39, 63, 0.2), 0 4px 10px -4px rgba(19, 39, 63, 0.4); }
+
+/* panels */
+html[data-theme="day"] .sec > .wrap::before, html[data-theme="day"] .tile::before { display: none; }
+html[data-theme="day"] .gate .card { background: #fff; box-shadow: 0 0 0 1px rgba(19, 39, 63, 0.12), 0 24px 48px -24px rgba(19, 39, 63, 0.35); }
+html[data-theme="day"] .gate .card::before { display: none; }
+html[data-theme="day"] .flash { background: #fff; box-shadow: 0 0 0 1px var(--edge), var(--plate-shadow); }
+html[data-theme="day"] .flash::before { display: none; }
+html[data-theme="day"] .phases li.now::before { box-shadow: 0 0 0 4px rgba(168, 118, 18, 0.14); }
+html[data-theme="day"] .tablewrap { background: #fff; }
+html[data-theme="day"] .preview { box-shadow: 0 0 0 1px var(--rule), 0 18px 36px -16px rgba(19, 39, 63, 0.3); }
+
+/* floating: the chart tooltip, navy on the light page */
+html[data-theme="day"] .tip { background: #13273f; color: #f7f3ea; box-shadow: 0 12px 28px -12px rgba(19, 39, 63, 0.55); }
+html[data-theme="day"] .tip b { color: #fff; }
+html[data-theme="day"] .tip .r span:first-child { color: rgba(247, 243, 234, 0.7); }
+
+/* surfaces tabs.css draws in night colours */
+html[data-theme="day"] .tabbar { background: rgba(243, 240, 233, 0.92); }
+@supports (backdrop-filter: blur(8px)) { html[data-theme="day"] .tabbar { background: rgba(243, 240, 233, 0.78); } }
+html[data-theme="day"] .ia-block, html[data-theme="day"] .offer .osum { background: #f8f6f1; }
+html[data-theme="day"] .hb-sec { background: #fbfaf7; }
+html[data-theme="day"] .hb-sec[open] { background: #fff; }
+html[data-theme="day"] .hb input.auto { color: #0047ab; }
+html[data-theme="day"] .ms-phase { background: #fbfaf7; }
+html[data-theme="day"] .ms-pt circle:not(.hit) { stroke: #fff; }
+html[data-theme="day"] :is(.ms-pt.planned, .ms-pt.open) circle:not(.hit) { fill: #fff; }
+html[data-theme="day"] .ostrip b { box-shadow: 0 0 0 3px #fff; }
+html[data-theme="day"] .ocmp td.best { background: linear-gradient(90deg, rgba(168, 118, 18, 0.1), transparent); }
+html[data-theme="day"] .advisor { background: #fbfaf7; }
+html[data-theme="day"] .mapctl { background: rgba(255, 255, 255, 0.94); }
+html[data-theme="day"] .legend i.ring.rival { border-color: #13273f; box-shadow: none; }
+html[data-theme="day"] .chart .glow { filter: drop-shadow(0 0 3px rgba(168, 118, 18, 0.35)); }
+
+/* the market map and its timeline are one night instrument in both themes */
+html[data-theme="day"] :is(.tl-map, .tl-track) {
+  --ink: #f6f2eb; --ink-2: rgba(246, 242, 235, 0.78); --ink-3: rgba(246, 242, 235, 0.62); --ink-4: rgba(246, 242, 235, 0.5);
+  --gold: #b99f6e; --gold-text: #dccca6; --cobalt: #719cdb; --rule: rgba(246, 242, 235, 0.1); --rule-2: rgba(246, 242, 235, 0.06);
+}
+html[data-theme="day"] .tl-map { border-radius: 16px 16px 0 0; box-shadow: none; }
+html[data-theme="day"] .tl-track { margin-top: 0; padding: 12px 10px 6px; border-radius: 0 0 16px 16px; background: #0d1016; }
+html[data-theme="day"] .tl-map .tip { background: #1b1e24; }
+
+/* Patrick's admin: the area map in day colours */
+html[data-theme="day"] .map { background: #e9e6df; }
+html[data-theme="day"] .map .tiles { filter: grayscale(0.7) contrast(0.95) brightness(1.02); }
+html[data-theme="day"] .map .pin { stroke: #fff; }

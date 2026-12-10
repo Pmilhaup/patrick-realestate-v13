@@ -47,16 +47,30 @@ function delta(v) {
 }
 function section(id, title, dek, foot, opts = {}) {
   return `<section class="sec" id="${id}"><div class="wrap">
-    <div class="head"><div><h2>${title}</h2>${dek ? `<p class="dek">${dek}</p>` : ''}</div>${opts.toggle ? `<div class="toggle" role="group" aria-label="View"><button type="button" aria-pressed="true" data-v="chart">Chart</button><button type="button" aria-pressed="false" data-v="table">Table</button></div>` : ''}</div>
+    <div class="head"><div>${opts.kicker ? `<p class="kicker">${opts.kicker}</p>` : ''}<h2>${title}</h2>${dek ? `<p class="dek">${dek}</p>` : ''}</div>${(opts.range && opts.range.length > 1) || opts.toggle ? `<div class="ctl">${opts.range ? rangeKeys(opts.range, opts.rangeOn) : ''}` : ''}${opts.toggle ? `<div class="toggle" role="group" aria-label="View"><button type="button" aria-pressed="true" data-v="chart">Chart</button><button type="button" aria-pressed="false" data-v="table">Table</button></div>` : ''}${(opts.range && opts.range.length > 1) || opts.toggle ? '</div>' : ''}</div>
     ${opts.legend || ''}<div class="chart" data-chart></div><div data-table hidden></div>${opts.after || ''}
     ${foot ? `<p class="foot">${foot}</p>` : ''}</div></section>`;
+}
+// a range control, [[key, label], ...]; it opens on onKey, or on the longest range short of All
+function rangeKeys(keys, onKey) {
+  if (keys.length < 2) return '';
+  const at = keys.findIndex(([k]) => k === onKey), on = at >= 0 ? at : keys.length > 1 ? keys.length - 2 : 0;
+  return `<div class="toggle range" role="group" aria-label="Years shown">${keys.map(([k, l], i) => `<button type="button" aria-pressed="${i === on}" data-r="${k}">${l}</button>`).join('')}</div>`;
+}
+function wireRange(id, chart) {
+  const s = $('#' + id); if (!s || !chart) return;
+  const bs = s.querySelectorAll('.range button');
+  const pick = (b) => chart.range(b.dataset.r === 'all' ? 0 : +b.dataset.r);
+  bs.forEach((b) => b.onclick = () => { bs.forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pick(b); });
+  const on = s.querySelector('.range button[aria-pressed="true"]');
+  if (on) pick(on);
 }
 function wireToggle(id, tableHtml) {
   const s = $('#' + id); if (!s) return;
   const c = $('[data-chart]', s), t = $('[data-table]', s);
-  s.querySelectorAll('.toggle button').forEach((b) => b.onclick = () => {
+  s.querySelectorAll('.toggle button[data-v]').forEach((b) => b.onclick = () => {
     const tab = b.dataset.v === 'table';
-    s.querySelectorAll('.toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    s.querySelectorAll('.toggle button[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     if (tab && !t.innerHTML) t.innerHTML = tableHtml();
     t.hidden = !tab; c.hidden = tab;
   });
@@ -104,7 +118,7 @@ function render(p) {
     ${asofLine}
     <ol class="phases" aria-label="Where your sale stands">${phases}</ol>
     <div class="value">
-      <div><div class="label">${label}</div><div class="big">${big}</div><p class="sub">${sub}</p></div>
+      <div><div class="label">${label}</div><div class="big">${big}</div><p class="sub">${sub}</p><a class="tomarket" href="#tracker" data-go="tracker">How the market moved it</a></div>
       <div class="tiles">
         <div class="tile"><div class="k">90 days</div><div class="v">${delta(v.chg_90d)}</div><div class="n">per sq ft</div></div>
         <div class="tile"><div class="k">12 months</div><div class="v">${delta(v.chg_12m)}</div><div class="n">per sq ft</div></div>
@@ -118,6 +132,9 @@ function render(p) {
 
   // 1. the index ------------------------------------------------------
   const idx = p.index || [];
+  // ranges offered only where the index runs longer than them
+  const idxYears = idx.length > 2 ? (new Date(idx[idx.length - 1][0]) - new Date(idx[0][0])) / 31557600000 : 0;
+  const idxRange = [[5, '5Y'], [10, '10Y']].filter(([y]) => idxYears > y + 0.5).concat([['all', 'All']]);
   if (idx.length > 2) {
     const c = v.chg_12m;
     const t = c == null ? 'The price per square foot of homes like yours, month by month'
@@ -126,7 +143,7 @@ function render(p) {
     tab.tracker += section('index', t,
       `Median price per square foot of sales ${esc(basisWhere(v.basis, h.village))} between ${fmt.short(band.index_lo)} and ${fmt.short(band.index_hi)}, twelve months trailing, each month since ${idx[0][0].slice(0, 4)}. The ring marks the day your ${listed ? 'list price was agreed' : 'price was set'}; the gold point is today.`,
       `Source: MLS closed sales through ${fmt.date(asOf.sales)}. Homes under 800 sq ft left out; a month shows when at least eight sales qualify. This index, not a single sale, moves your market-adjusted value.`,
-      { toggle: true, legend: `<div class="legend"><span><i class="line" style="background:var(--cobalt)"></i>Comparable $ per sq ft</span><span><i style="border:1.5px solid var(--gold)"></i>Price set</span><span><i style="background:var(--gold)"></i>Today</span></div>` });
+      { kicker: 'Price index', toggle: true, range: idxRange, legend: `<div class="legend"><span><i class="line" style="background:var(--cobalt)"></i>Comparable $ per sq ft</span><span><i style="border:1.5px solid var(--gold)"></i>Price set</span><span><i style="background:var(--gold)"></i>Today</span></div>` });
   }
 
   // 2. the field -------------------------------------------------------
@@ -136,11 +153,13 @@ function render(p) {
   const fromYear = F.from ? String(F.from).slice(0, 4) : '2008';
   const yearAgoDay = asOf.sales ? (new Date(asOf.sales + 'T12:00:00').getTime() - epoch) / 864e5 - 365 : 0;
   let k12 = 0; for (let i = 0; i < nF; i++) if (F.d[i] >= yearAgoDay && F.p[i] >= band.lo && F.p[i] <= band.hi) k12++;
+  const fieldYears = nF ? (new Date(asOf.sales || Date.now()) - new Date(F.from || F.epoch || Date.now())) / 31557600000 : 0;
+  const fieldRange = [[2, '2Y'], [5, '5Y'], [10, '10Y']].filter(([y]) => fieldYears > y + 0.5).concat([['all', 'All']]);
   if (nF > 20) {
     tab.tracker += section('field', `${fmt.int(nF)} homes have sold in ${village} since ${fromYear}. ${k12 ? `${fmt.int(k12)} of them sold in your band in the last twelve months.` : 'None sold in your band in the last twelve months.'}`,
       `Each dot is one closed sale. Blue dots sold between ${lo} and ${hi}, the range a buyer at your price also tours; the gold line is your ${listed ? 'list' : 'projected'} price.`,
       `Source: MLS closed sales in ${village}, January ${fromYear} to ${fmt.date(F.as_of || asOf.sales)}, sales of $50,000 and up. Price scale is logarithmic.`,
-      { toggle: true, legend: `<div class="legend"><span><i style="background:var(--cobalt)"></i>Sold in your band</span><span><i style="background:#C5CEDC;opacity:.5"></i>Other sales</span><span><i class="line" style="background:var(--gold)"></i>Your price</span></div>` });
+      { kicker: 'Every sale', toggle: true, range: fieldRange, rangeOn: 'all', legend: `<div class="legend"><span><i style="background:var(--cobalt)"></i>Sold in your band</span><span><i style="background:var(--dot-ctx);opacity:.5"></i>Other sales</span><span><i class="line" style="background:var(--gold)"></i>Your price</span></div>` });
   }
 
   // 3. the competition ----------------------------------------------------
@@ -150,7 +169,7 @@ function render(p) {
     comps.length ? `${comps.length} ${comps.length === 1 ? 'home competes' : 'homes compete'} for your buyer today${cuts ? `; ${cuts} ${cuts === 1 ? 'has' : 'have'} cut ${cuts === 1 ? 'its' : 'their'} price` : ''}` : `No home in your band is for sale ${where} today`,
     `Homes for sale ${where} between ${lo} and ${hi}, by asking price and days on market. A ring and a line show where a seller started before cutting. ${p.contracts ? `${p.contracts} more in the band ${p.contracts === 1 ? 'is' : 'are'} already under contract.` : 'None in the band is under contract.'}`,
     `Source: MLS, active and new listings as of ${fmt.date(asOf.market || asOf.sales)}. Addresses are left out on purpose.`,
-    { toggle: comps.length > 0 });
+    { kicker: 'Competition', toggle: comps.length > 0 });
 
   // 4. recent closings ------------------------------------------------------
   const rec = Object.fromEntries((p.recent || []).map((r) => [r.window, r]));
@@ -158,7 +177,7 @@ function render(p) {
   const chP = now.median_price && ago.median_price ? now.median_price / ago.median_price - 1 : null;
   const cmp = (k, f, label) => `<div class="tile"><div class="k">${label}</div><div class="v">${f(now[k])}</div><div class="was">A year ago: ${f(ago[k])}</div></div>`;
   tab.tracker += `<section class="sec" id="recent"><div class="wrap"><div class="head"><div>
-    <h2>${now.n ? `Homes in your band sold for a median ${fmt.short(now.median_price)} in the last ninety days${chP != null ? `, ${fmt.pct(chP)} against the same weeks a year ago` : ''}` : 'No home in your band closed in the last ninety days'}</h2>
+    <p class="kicker">Recent closings</p><h2>${now.n ? `Homes in your band sold for a median ${fmt.short(now.median_price)} in the last ninety days${chP != null ? `, ${fmt.pct(chP)} against the same weeks a year ago` : ''}` : 'No home in your band closed in the last ninety days'}</h2>
     <p class="dek">${fmt.int(now.n || 0)} closings ${where} between ${lo} and ${hi} in the last ninety days, against ${fmt.int(ago.n || 0)} in the same weeks a year earlier.</p></div></div>
     <div class="compare">${cmp('median_price', fmt.short, 'Median sale price')}${cmp('median_sp_lp', fmt.ratio, 'Sale to list price')}${cmp('median_dom', (x) => x == null ? '—' : Math.round(x) + ' days', 'Days on market')}${cmp('median_ppsf', (x) => x == null ? '—' : '$' + Math.round(x), 'Per sq ft')}</div>
     <p class="foot">Source: MLS closed sales through ${fmt.date(asOf.sales)}. Medians; sale to list compares the closing price with the last asking price.</p></div></section>`;
@@ -171,7 +190,7 @@ function render(p) {
     const kind = ms == null ? '' : ms < 4 ? 'a seller’s market' : ms <= 6 ? 'a balanced market' : 'a buyer’s market';
     const tile = (k, l, f) => `<div class="tile"><div class="k">${l}</div><div class="v">${g(k) == null ? '—' : f(g(k))}</div></div>`;
     tab.tracker += `<section class="sec" id="village"><div class="wrap"><div class="head"><div>
-      <h2>${ms != null ? `${village} has ${Number(ms).toFixed(1)} months of supply, ${kind}` : `${village} this week`}</h2>
+      <p class="kicker">${village} this week</p><h2>${ms != null ? `${village} has ${Number(ms).toFixed(1)} months of supply, ${kind}` : `${village} this week`}</h2>
       <p class="dek">The whole village, every price. Months of supply is homes for sale divided by the monthly pace of sales; under four usually favours sellers, over six buyers.</p></div></div>
       <div class="pulse">${tile('homes_for_sale', 'For sale', fmt.int)}${tile('under_contract', 'Under contract', fmt.int)}${tile('rolling7_new_unique', 'New, 7 days', fmt.int)}${tile('trailing30_closed_sales', 'Closed, 30 days', fmt.int)}${tile('trailing30_median_price', 'Median, 30 days', fmt.short)}${tile('trailing30_median_dom', 'Days on market', (x) => Math.round(x))}</div>
       <p class="foot">Source: daily MLS feed for ${village}, as of ${fmt.date(asOf.market)}. Counts follow the feed’s definition since November 18, 2026.</p></div></section>`;
@@ -184,7 +203,7 @@ function render(p) {
   if (z && z.zestimate) {
     const vsP = z.zestimate / anchor - 1;
     tab.tracker += `<section class="sec" id="zillow"><div class="wrap"><div class="head"><div>
-      <h2>Zillow’s estimate is ${fmt.short(z.zestimate)}, ${Math.abs(vsP) < 0.005 ? 'level with' : `${fmt.pct(Math.abs(vsP)).replace('+', '')} ${vsP > 0 ? 'above' : 'below'}`} your ${listed ? 'list' : 'projected'} price</h2>
+      <p class="kicker">Zillow</p><h2>Zillow’s estimate is ${fmt.short(z.zestimate)}, ${Math.abs(vsP) < 0.005 ? 'level with' : `${fmt.pct(Math.abs(vsP)).replace('+', '')} ${vsP > 0 ? 'above' : 'below'}`} your ${listed ? 'list' : 'projected'} price</h2>
       <p class="dek">Buyers see this number first. Where it sits against your price shapes how they read the listing.</p></div></div>
       <div class="zgrid"><div>
         <div class="tile"><div class="k">Zestimate</div><div class="v">${fmt.money(z.zestimate)}</div></div>
@@ -205,9 +224,9 @@ function render(p) {
   const villageField = vN >= 5 ? L.field.filter((f) => f[2] === vIdx) : null;
   const launchLegend = (who) => `<div class="legend"><span><i class="line" style="background:var(--cobalt)"></i>Your listing</span><span><i class="line" style="background:var(--slate-solid)"></i>Typical ${who} launch</span><span><i style="background:var(--cobalt-faint);border:1px solid var(--cobalt-soft)"></i>Middle half of ${who} launches</span></div>`;
   if (L && L.mine && L.mine.length) {
-    if (villageField) tab.tracker += section('launch-village', '', '', `Source: Zillow listing activity, tracked daily for ${fmt.int(vN)} ${village} launches since June 2026.`, { toggle: true, legend: launchLegend(village) });
+    if (villageField) tab.tracker += section('launch-village', '', '', `Source: Zillow listing activity, tracked daily for ${fmt.int(vN)} ${village} launches since June 2026.`, { kicker: 'Your launch', toggle: true, legend: launchLegend(village) });
     tab.tracker += section('launch', '', '', `Source: Zillow listing activity, tracked daily for ${fmt.int(L.n_launches)} North Shore launches since June 2026.`,
-      { toggle: true, legend: launchLegend('North Shore') });
+      { kicker: villageField ? 'Against the North Shore' : 'Your launch', toggle: true, legend: launchLegend('North Shore') });
   } else if (L) {
     tab.tracker += `<section class="sec" id="launch"><div class="wrap"><h2>Your listing’s Zillow activity appears here after its first day on market.</h2></div></section>`;
   }
@@ -229,7 +248,7 @@ function render(p) {
     const t = shown.length
       ? `${fmt.int(shown.length)} ${shown.length === 1 ? 'showing' : 'showings'}${dom ? ` in ${fmt.int(dom)} ${dom === 1 ? 'day' : 'days'} on market` : ''}${fbs.length ? `; ${fmt.int(fbs.length)} ${fbs.length === 1 ? 'agent' : 'agents'} sent feedback` : ''}`
       : booked.length ? `Your first ${booked.length === 1 ? 'showing is' : `${booked.length} showings are`} booked` : 'Showings appear here as they are booked';
-    tab.showings += `<section class="sec" id="showings"><div class="wrap"><div class="head"><div>
+    tab.showings += `<section class="sec" id="showing-log"><div class="wrap"><div class="head"><div>
       <h2>${t}</h2>
       <p class="dek">Every confirmed showing from ShowingTime, by day and time of day since your listing went live${booked.length ? `, with ${booked.length} more booked` : ''}. Feedback is what the buyer’s agent sent afterwards, in their words; names are left out.</p></div></div>
       <div class="legend"><span><i style="background:var(--cobalt)"></i>Shown</span><span><i style="border:1.5px solid var(--cobalt)"></i>Booked</span><span><i style="border:1px solid var(--ink)"></i>Feedback received</span><span><i class="line" style="background:var(--gold)"></i>Today</span></div>
@@ -308,11 +327,11 @@ function render(p) {
   // charts ------------------------------------------------------------------
   const chartOf = (id) => $(`#${id} [data-chart]`);
   if (idx.length > 2) {
-    indexChart(chartOf('index'), idx, { setOn: h.price_set_on, setV: v.ppsf_at_set });
+    wireRange('index', indexChart(chartOf('index'), idx, { setOn: h.price_set_on, setV: v.ppsf_at_set }));
     wireToggle('index', () => table([{ h: 'Twelve months to', f: (r) => fmt.month(r[0]) }, { h: '$ per sq ft', r: 1, f: (r) => '$' + Math.round(r[1]) }, { h: 'Sales', r: 1, f: (r) => fmt.int(r[2]) }], idx.slice().reverse()));
   }
   if (nF > 20) {
-    fieldChart(chartOf('field'), F, band, anchor, asOf.sales);
+    wireRange('field', fieldChart(chartOf('field'), F, band, anchor, asOf.sales));
     wireToggle('field', () => {
       const rows = []; for (let i = nF - 1; i >= 0 && rows.length < 40; i--) if (F.p[i] >= band.lo && F.p[i] <= band.hi) rows.push(i);
       return table([{ h: 'Closed', f: (i) => fmt.date(new Date(epoch + F.d[i] * 864e5).toISOString().slice(0, 10)) }, { h: 'Price', r: 1, f: (i) => fmt.money(F.p[i]) }, { h: 'Sq ft', r: 1, f: (i) => F.s[i] ? fmt.int(F.s[i]) : '—' }, { h: 'Per sq ft', r: 1, f: (i) => F.s[i] ? '$' + Math.round(F.p[i] / F.s[i]) : '—' }], rows) + '<p class="foot">The forty most recent sales in your band.</p>';
@@ -365,6 +384,8 @@ function tabsUI(p, map) {
     if (!IS_TAB.has(k)) return;
     for (const b of btns) { const on = b.dataset.tab === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
     for (const [x] of TABS) $('#tab-' + x).hidden = x !== k;
+    // the full value block heads the Market tab; every other tab carries it as one slim line
+    document.body.dataset.tab = k;
     if (!o.keepHash) history.replaceState(null, '', '#' + k);
     const b = $('#t-' + k);
     if (o.focus) b.focus();
