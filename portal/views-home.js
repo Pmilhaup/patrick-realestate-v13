@@ -150,7 +150,7 @@ export function adminHome({ home: h, d, snap, flash }) {
   // media --------------------------------------------------------------------
   const media = `${d.media.length ? `<ul class="mgrid">${d.media.map((m) => `<li class="${m.hidden ? 'off' : ''}">
       ${m.thumb || (m.file && m.mime && m.mime.startsWith('image/')) ? `<img src="/portal/${esc(s)}/file/${esc(m.thumb || m.file)}" alt="" loading="lazy">` : `<div class="ph">${esc(label(MEDIA_KINDS, m.kind))}</div>`}
-      <small>${esc(label(MEDIA_KINDS, m.kind))}${m.cover ? ' · cover' : ''}${m.hidden ? ' · hidden' : ''}</small>
+      <small>${esc(label(MEDIA_KINDS, m.kind))}${m.cover ? ' · cover' : ''}${m.altered ? ' · digitally altered' : ''}${m.hidden ? ' · hidden' : ''}</small>
       <form method="post" action="/portal/admin" class="inl">${hidden(s, 't_media_set')}<input type="hidden" name="id" value="${esc(m.id)}"><input type="hidden" name="to" value="caption"><input name="caption" maxlength="200" value="${esc(m.caption || '')}" placeholder="Caption"><button class="linkbtn" type="submit">Save</button></form>
       <div class="row">${act(s, 't_media_set', m.id, 'up', '←')}${act(s, 't_media_set', m.id, 'down', '→')}${m.kind === 'photo' && !m.cover ? act(s, 't_media_set', m.id, 'cover', 'Cover') : ''}${act(s, 't_media_set', m.id, m.hidden ? 'show' : 'hide', m.hidden ? 'Show' : 'Hide')}${act(s, 't_media_set', m.id, 'delete', 'Delete')}</div></li>`).join('')}</ul>` : '<p class="hint0">No media yet.</p>'}
     <form method="post" action="/portal/admin" enctype="multipart/form-data" class="fgrid" data-upload>${hidden(s, 't_media_add')}

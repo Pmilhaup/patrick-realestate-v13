@@ -358,6 +358,9 @@ function tabsUI(p) {
   const list = $('.tabs');
   const bar = $('.tabbar');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // more tabs than fit (a phone): fade the edge that has more behind it
+  const fade = () => { if (!list) return; const x = list.scrollLeft, max = list.scrollWidth - list.clientWidth; list.classList.toggle('fl', x > 2); list.classList.toggle('fr', max - x > 2); };
+  if (list) { list.addEventListener('scroll', fade, { passive: true }); addEventListener('resize', fade); }
   function go(k, o = {}) {
     if (!IS_TAB.has(k)) return;
     for (const b of btns) { const on = b.dataset.tab === k; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; }
@@ -365,7 +368,7 @@ function tabsUI(p) {
     if (!o.keepHash) history.replaceState(null, '', '#' + k);
     const b = $('#t-' + k);
     if (o.focus) b.focus();
-    if (list) list.scrollLeft = Math.max(0, b.offsetLeft - list.clientWidth / 2 + b.clientWidth / 2);
+    if (list) { list.scrollLeft = Math.max(0, b.offsetLeft - list.clientWidth / 2 + b.clientWidth / 2); fade(); }
     if (o.at) { const t = document.getElementById(o.at); if (t) { t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); return; } }
     if (!o.stay && bar && window.scrollY > bar.offsetTop) window.scrollTo({ top: bar.offsetTop });
   }
