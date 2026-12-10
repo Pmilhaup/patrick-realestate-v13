@@ -276,6 +276,29 @@ table.homes details summary { font-size: 11px; font-weight: 600; letter-spacing:
 .tl-track .tl-story { font: 500 10.5px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; }
 table.check tbody th { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; word-spacing: 0.1em; }
 
+/* ---------------------------------------------------------------- reading text in sentence case
+   Patrick, Dec 10: anything written as a sentence (introductions, notes, milestone and to-do detail, summaries,
+   buyer feedback, sources) is set as written; anything that names something (titles, labels, keys, tabs, figures,
+   dates) stays in capitals. Lowercase is not letterspaced, and Jost's small x-height (.46) is lifted to .49 so it
+   sits level with the capitals around it. html body lifts these above the tab rules that set their tracking. */
+html body :is(
+  .dek, .value .sub, .foot, .disclaimer, .hint, .hint0, .nomap,
+  .gate .card > p:not(.eyebrow), .gate .alt, .ms-body > p, .td-main p, .points .pt p:not(.eyebrow), .record .t p,
+  .offer .osum, .upf-h p, ul.blocks li.none, ul.feedback blockquote,
+  .welcome p, .welcome li, .th span, dl.ia dd, .iq small, .colophon .wrap > div + div
+) {
+  text-transform: none;
+  letter-spacing: 0.005em;
+  word-spacing: normal;
+  font-size-adjust: 0.49;
+}
+/* lowercase sets smaller than capitals at the same size: the smallest notes come up half a step */
+html body :is(.foot, .disclaimer) { font-size: 12px; color: var(--ink-3); }
+html body .iq small { font-size: 12px; color: var(--ink-3); }
+html body :is(.ms-body > p, .record .t p, .hint, .hint0) { font-size: 12.5px; }
+html body .upf-h p { font-size: 12.5px; line-height: 1.55; }
+html body .td-main p { font-size: 13px; }
+
 /* ---------------------------------------------------------------- small screens */
 @media (max-width: 900px) {
   .sec { padding: 16px 12px 0; }
