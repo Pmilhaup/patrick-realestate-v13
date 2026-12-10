@@ -28,9 +28,19 @@
   --down: #c7ceda;
   --warn: #d8b46a;
   --ok: #84bf9f;
+  --dot-ctx: #c5cedc;       /* context dots in the charts (other sales, other launches) */
+  --glow: rgba(194, 162, 101, 0.6);
+  /* panels (Dec 10 redesign): a solid face and a real edge, so a section visibly starts and ends */
+  --panel: linear-gradient(180deg, #1c1f25 0%, #191c21 100%);
+  --edge: rgba(244, 241, 234, 0.1);
   --serif: Jost, "Futura", "Helvetica Neue", Arial, sans-serif;
   --sans: Jost, "Futura", "Helvetica Neue", Arial, sans-serif;
   --r: 16px;
+  /* type scale (Dec 10 redesign): page title, story headline, body, label */
+  --t-title: clamp(24px, 3vw, 36px);
+  --t-head: clamp(18px, 1.6vw, 21px);
+  --t-body: 14.5px;
+  --t-label: 11px;
 
   /* surfaces */
   --plate: linear-gradient(158deg, rgba(50, 55, 63, 0.66) 0%, rgba(30, 33, 39, 0.8) 46%, rgba(23, 25, 30, 0.88) 100%);
@@ -49,7 +59,7 @@
 
 /* ---------------------------------------------------------------- ground, backdrop, type */
 /* a whisper of grain over the ground stops the long gradient banding on large screens */
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: dark; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") repeat fixed, radial-gradient(130% 95% at 88% 0%, #1d2026 0%, #16191e 42%, #121419 100%) fixed, #12151a; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; color-scheme: dark; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") repeat, radial-gradient(130% 1400px at 88% 0%, #1d2026 0%, #16191e 42%, #121419 100%) no-repeat, #121419; }
 /* Type system (Dec 10 audit). Capitals need tracking at text sizes and less as they grow: body .05em, labels .16-.2em,
    display .12-.2em. Where letters are tracked wide, words get extra space too (about 1.5x the tracking, less .15em),
    so a line of capitals still reads as words. Light text on dark reads heavier, so body text sits a hair under 400.
@@ -60,19 +70,19 @@ h1, h2, h3 { text-wrap: balance; }
 b, strong { font-weight: 560; }
 /* the office, faded, top right */
 body::before {
-  --office-w: min(64vw, 1120px);
+  --office-w: min(48vw, 820px);
   content: "";
-  position: fixed;
-  top: calc(var(--office-w) * -0.373);
+  position: absolute;
+  top: calc(var(--office-w) * -0.5);
   right: 0;
   z-index: -1;
   width: var(--office-w);
   aspect-ratio: 1125 / 1398;
   pointer-events: none;
   background: url("/portal/nocturne/office.webp") center / 100% 100% no-repeat;
-  opacity: 0.74;
-  -webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 0%, rgba(0, 0, 0, 0.92) 34%, rgba(0, 0, 0, 0.55) 60%, rgba(0, 0, 0, 0.18) 80%, transparent 97%);
-  mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 0%, rgba(0, 0, 0, 0.92) 34%, rgba(0, 0, 0, 0.55) 60%, rgba(0, 0, 0, 0.18) 80%, transparent 97%);
+  opacity: 0.42;
+  -webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 0%, rgba(0, 0, 0, 0.8) 36%, rgba(0, 0, 0, 0.3) 58%, transparent 76%);
+  mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 0%, rgba(0, 0, 0, 0.8) 36%, rgba(0, 0, 0, 0.3) 58%, transparent 76%);
 }
 ::selection { background: rgba(113, 156, 219, 0.35); color: var(--ink); }
 * { scrollbar-color: rgba(246, 242, 235, 0.14) transparent; }
@@ -89,7 +99,15 @@ em { font-style: normal; color: var(--gold-text); }
 .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.22em; word-spacing: 0.16em; color: var(--gold-text); }
 
 /* ---------------------------------------------------------------- masthead and the mark */
-.mast { border-bottom: 1px solid var(--rule-2); background: linear-gradient(180deg, rgba(18, 21, 26, 0.7), rgba(18, 21, 26, 0.35)); }
+.mast { border-bottom: 1px solid var(--rule-2); background: none; }
+/* the Day or Night key (theme.js): it shows the theme it switches to */
+.themekey { display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 999px; background: var(--key); box-shadow: var(--key-shadow); color: var(--ink-2); cursor: pointer; }
+.themekey svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.themekey .moon { display: none; }
+html[data-theme="day"] .themekey .sun { display: none; }
+html[data-theme="day"] .themekey .moon { display: block; }
+.themekey:hover { color: var(--ink); box-shadow: var(--key-lit); }
+.themekey:focus-visible { outline: 1px solid var(--cobalt); outline-offset: 3px; }
 .mast .wrap { height: 76px; gap: 14px; }
 .mast .who { font-family: var(--sans); font-size: 13px; font-weight: 400; letter-spacing: 0.34em; color: var(--ink); }
 .mast .who small { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; word-spacing: 0.12em; margin-top: 5px; }
@@ -173,8 +191,8 @@ em { font-style: normal; color: var(--gold-text); }
 .gate .alt { font-size: 11px; letter-spacing: 0.1em; border-top-color: var(--rule); }
 
 /* ---------------------------------------------------------------- hero */
-.hero { border-bottom: 0; padding: 56px 0 28px; }
-.hero h1 { font-weight: 200; font-size: clamp(28px, 4.4vw, 52px); line-height: 1.16; letter-spacing: 0.2em; word-spacing: 0.16em; }
+.hero { border-bottom: 0; padding: 44px 0 24px; }
+.hero h1 { font-weight: 250; font-size: var(--t-title); line-height: 1.18; letter-spacing: 0.12em; word-spacing: 0.1em; }
 .hero .facts, .asof { font-size: 12px; letter-spacing: 0.1em; }
 .phases::before { background: var(--rule); }
 .phases li { font-size: 11px; font-weight: 600; letter-spacing: 0.18em; word-spacing: 0.1em; }
@@ -183,10 +201,19 @@ em { font-style: normal; color: var(--gold-text); }
 .phases li.done::before { background: var(--ink-3); border-color: var(--ink-3); }
 .phases li.now::before { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 4px rgba(185, 159, 110, 0.16), 0 0 14px rgba(218, 165, 102, 0.3); }
 .value .label, .tile .k { font-size: 11px; font-weight: 600; letter-spacing: 0.18em; word-spacing: 0.12em; color: var(--ink-3); text-wrap: balance; }
-.value .big { font-weight: 200; font-size: clamp(48px, 7vw, 88px); letter-spacing: 0.04em; }
+.value { margin-top: 36px; gap: 40px; }
+.value .big { font-weight: 200; font-size: clamp(44px, 5.6vw, 72px); letter-spacing: 0.03em; margin: 6px 0 8px; }
 .value .sub { font-size: 14px; }
 .value .sub em { font-family: var(--sans); font-style: normal; font-size: 1em; color: var(--gold-text); }
 .arrow { color: var(--cobalt); }
+
+/* the value: in full on the Market tab, one slim line on every other tab (Dec 10 redesign) */
+.value .tomarket { display: none; }
+body[data-tab]:not([data-tab="tracker"]) .value { display: block; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--rule-2); }
+body[data-tab]:not([data-tab="tracker"]) .value > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+body[data-tab]:not([data-tab="tracker"]) .value .big { margin: 0; font-size: clamp(26px, 2.6vw, 32px); }
+body[data-tab]:not([data-tab="tracker"]) .value :is(.sub, .tiles) { display: none; }
+body[data-tab]:not([data-tab="tracker"]) .value .tomarket { display: inline; font-size: 11px; font-weight: 500; letter-spacing: 0.16em; word-spacing: 0.1em; }
 
 /* tiles: small extruded keys, apart instead of a hairline grid */
 .tiles, .compare, .pulse, .health { gap: 10px; background: none; border: 0; border-radius: 0; overflow: visible; }
@@ -199,24 +226,32 @@ table.data td, .tip b, table.homes .fig, .tl-read b { font-variant-numeric: lini
 .zgrid .tile { border: 0; margin-bottom: 10px; }
 
 /* ---------------------------------------------------------------- sections as frosted plates */
-.sec { padding: 22px 20px 0; }
+.sec { padding: 20px 20px 0; }
 .sec + .sec { border-top: 0; }
 .sec > .wrap {
   position: relative;
-  padding: 30px 32px 26px;
-  border-radius: 22px;
-  background: var(--plate);
+  padding: 26px 30px 24px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: var(--panel);
   box-shadow: var(--plate-shadow);
 }
-.sec h2 { font-weight: 200; font-size: clamp(19px, 2.3vw, 27px); line-height: 1.34; letter-spacing: 0.12em; word-spacing: 0.12em; }
-.sec .dek { font-size: 13px; color: var(--ink-3); }
+.sec > .wrap::before { inset: -1px; opacity: 0.7; }
+/* a section's name (capitals, a label), then its story headline (a sentence, set as written), then the dek */
+.sec .head { align-items: flex-start; gap: 20px 28px; margin-bottom: 18px; flex-wrap: wrap; }
+.sec .kicker { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; word-spacing: 0.1em; color: var(--ink-3); }
+.sec h2 { max-width: 44em; font-weight: 350; font-size: var(--t-head); line-height: 1.36; letter-spacing: 0.005em; word-spacing: normal; text-transform: none; color: var(--ink); font-size-adjust: 0.49; }
+.sec .dek { max-width: 72ch; font-size: 13.5px; line-height: 1.6; color: var(--ink-3); }
+.sec .head .ctl { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .foot, .disclaimer { font-size: 11px; letter-spacing: 0.12em; color: var(--ink-4); }
 .foot { padding-top: 11px; border-top: 1px solid var(--rule-2); }
+/* the source line's hairline runs the width of its panel; its words keep a reading measure */
+.sec .foot { max-width: none; padding-right: max(0px, calc(100% - 120ch)); }
 .legend { font-size: 11px; letter-spacing: 0.14em; word-spacing: 0.1em; }
 .chart .axis text, .chart .lbl { font: 400 10px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; fill: var(--ink-3); }
 .chart .story { font: 400 12px var(--sans); letter-spacing: 0.16em; text-transform: uppercase; fill: var(--gold-text); }
 @media (min-width: 1024px) and (pointer: fine) {
-  .sec > .wrap, .gate .card { -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); }
+  .gate .card { -webkit-backdrop-filter: blur(22px) saturate(1.25); backdrop-filter: blur(22px) saturate(1.25); }
 }
 
 /* floating: the chart tooltip */
@@ -306,19 +341,24 @@ html body .td-main p { font-size: 13px; }
 }
 @media (max-width: 767px) {
   /* phone: the photo across the width, lifted less so the sign clears the masthead */
-  body::before { --office-w: 100vw; top: calc(var(--office-w) * -0.29); opacity: 0.5; }
+  body::before { --office-w: 92vw; top: calc(var(--office-w) * -0.62); opacity: 0.3; }
 }
 @media (max-width: 560px) {
-  .mast .wrap { height: 66px; }
-  .smark { width: 36px; height: 36px; border-radius: 11px; }
-  .mast .who { font-size: 11.5px; letter-spacing: 0.26em; }
-  .mast .who small { font-size: 11px; letter-spacing: 0.04em; line-height: 1.3; }
-  .hero { padding-top: 40px; }
-  .hero h1 { letter-spacing: 0.12em; word-spacing: 0.12em; }
+  .mast .wrap { height: 66px; gap: 10px; padding: 0 16px; }
+  .smark { width: 34px; height: 34px; border-radius: 11px; }
+  .themekey { width: 32px; height: 32px; }
+  .themekey svg { width: 15px; height: 15px; }
+  .mast .who { font-size: 11px; letter-spacing: 0.18em; white-space: nowrap; }
+  .mast .who small { font-size: 10px; letter-spacing: 0.06em; line-height: 1.3; white-space: normal; }
+  .hero { padding: 26px 0 16px; }
+  .hero h1 { font-size: 22px; letter-spacing: 0.1em; word-spacing: 0.08em; }
+  .value { margin-top: 22px; gap: 16px; }
+  .value .big { font-size: 40px; }
   .phases li { font-size: 11px; letter-spacing: 0.1em; }
   .sec { padding: 12px 12px 0; }
-  .sec > .wrap { padding: 22px 16px 20px; border-radius: 18px; }
-  .sec h2 { font-weight: 250; letter-spacing: 0.1em; word-spacing: 0.1em; }
+  .sec > .wrap { padding: 20px 16px 18px; border-radius: 16px; }
+  .sec h2 { font-size: 17.5px; }
+  .sec .head .ctl { margin-left: 0; }
   .tiles, .compare, .pulse, .health { gap: 8px; }
   .tile { padding: 13px 11px; }
   .tile .k { font-size: 11px; letter-spacing: 0.14em; word-spacing: 0.08em; }

@@ -10,8 +10,10 @@ const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 const el = (tag, a = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); if (parent) parent.appendChild(n); return n; };
 function responsive(box, draw) {
   let w = 0, raf = 0;
-  const run = () => { raf = 0; const nw = box.clientWidth; if (nw && nw !== w) { w = nw; draw(w); } };
+  const run = (force) => { raf = 0; const nw = box.clientWidth; if (nw && (force === true || nw !== w)) { w = nw; draw(w); } };
   new ResizeObserver(() => { if (!raf) raf = requestAnimationFrame(run); }).observe(box);
+  // Day or Night changed: draw again in the new colours
+  addEventListener('portal-theme', () => run(true));
   run();
 }
 const lin = (d0, d1, r0, r1) => { const k = (r1 - r0) / ((d1 - d0) || 1); const f = (v) => r0 + (v - d0) * k; f.inv = (p) => d0 + (p - r0) / k; return f; };
@@ -41,7 +43,7 @@ export function trackerSections(p) {
       ? `Day ${fmt.int(dom)}: of comparable homes still for sale at this point, ${Math.round(next30 * 100)}% went under contract within the next thirty days`
       : half != null ? `Half of comparable homes were under contract by day ${fmt.int(half)}` : `Fewer than half of comparable homes went under contract`;
     html += `<section class="sec" id="odds"><div class="wrap"><div class="head"><div>
-      <h2>${esc(t)}</h2>
+      <p class="kicker">Odds of a contract</p><h2>${esc(t)}</h2>
       <p class="dek">The share of ${fmt.int(O.n)} comparable homes under contract by each day after listing. ${dom != null ? 'The gold mark is your listing today. The dashed gold line starts at zero on your day and follows only the homes that were still for sale on that day: the share of them under contract by each day after.' : 'Once your home is live, your own day is marked on the curve.'}</p></div></div>
       <div class="legend"><span><i class="line" style="background:var(--cobalt)"></i>All comparable homes</span>${dom != null ? '<span><i class="line" style="background:var(--gold)"></i>From your day on</span>' : ''}</div>
       <div class="chart" data-odds></div>
@@ -57,7 +59,7 @@ export function trackerSections(p) {
       : 'What time on the market costs: sale price against first asking price, by days to contract';
     const out = S.filter((s) => s[1] < Y_LO || s[1] > Y_HI).length;
     html += `<section class="sec" id="cost"><div class="wrap"><div class="head"><div>
-      <h2>${esc(t)}</h2>
+      <p class="kicker">The cost of time</p><h2>${esc(t)}</h2>
       <p class="dek">Each dot is one of ${fmt.int(S.length)} comparable sales: how long it took to go under contract, and what it sold for against the price it first asked${ok ? ` (${fmt.int(fast.length)} went under contract within two weeks, ${fmt.int(slow.length)} after two months or more)` : ''}. The gold line is the median at each stage. It is why the first weeks matter most.</p></div></div>
       <div class="chart" data-cost></div>
       <p class="foot">Source: MLS closed sales in your market area and price range. Sale price over first list price, so price cuts are counted.${out ? ` ${fmt.int(out)} ${out === 1 ? 'sale' : 'sales'} outside ${Math.round(Y_LO * 100)}–${Math.round(Y_HI * 100)}% ${out === 1 ? 'sits' : 'sit'} on the chart's edge.` : ''} Addresses are left out on purpose.</p>

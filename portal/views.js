@@ -26,14 +26,16 @@ export function doc(title, body, opts = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="same-origin">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#12151a">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#111418">
 <title>${esc(title)}</title>
 <link rel="icon" href="/brand/mark/favicon.svg" type="image/svg+xml">
+<script src="/portal/theme.js"></script>
 <link rel="stylesheet" href="/brand/fonts.css">
 <link rel="stylesheet" href="/portal/portal.css">
 <link rel="stylesheet" href="/portal/nocturne.css">
 <link rel="stylesheet" href="/portal/tabs.css">
+<link rel="stylesheet" href="/portal/day.css">
 ${opts.script ? '<script type="module" src="/portal/portal.js"></script>' : ''}${opts.admin ? '<script type="module" src="/portal/admin.js"></script>' : ''}${opts.adminHome ? '<script type="module" src="/portal/admin-home.js"></script>' : ''}${opts.importer ? '<script type="module" src="/portal/admin-import.js"></script>' : ''}
 </head>
 <body${opts.bodyClass ? ` class="${opts.bodyClass}"` : ''}>
@@ -41,6 +43,9 @@ ${body}
 </body>
 </html>`;
 }
+
+// Day or Night (public/portal/theme.js): the key shows the theme it switches to
+const THEME_KEY = `<button type="button" class="themekey" data-theme-toggle aria-label="Switch theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg></button>`;
 
 export function mast(tag, right = '') {
   return `<header class="mast">
@@ -50,6 +55,7 @@ export function mast(tag, right = '') {
     <div class="sp"></div>
     <span class="tag">${esc(tag)}</span>
     ${right}
+    ${THEME_KEY}
   </div>
 </header>`;
 }
