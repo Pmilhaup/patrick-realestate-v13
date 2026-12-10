@@ -117,6 +117,24 @@ export function oddsOf(A) {
   return { n, by, q, after, qAfter, survivors, off: A.off || 0, open: A.open || 0 };
 }
 
+// Today's competition on the map: for sale now (by the snapshot's status and on the day itself) at an asking price
+// inside the band, the same terms as the competition chart. Rows hold prices in thousands, hence the half-thousand.
+function rivalsOf(T, band, today) {
+  const out = new Set();
+  if (!band || !T || !Array.isArray(T.rows)) return out;
+  T.rows.forEach((r, i) => {
+    const ask = (r[8] ?? r[7]) * 1000, st = stateAt(r, today);
+    if (r[6] === 'a' && st && st[0] === 'a' && ask >= band.lo - 500 && ask <= band.hi + 500) out.add(i);
+  });
+  return out;
+}
+
+// A link that moves the map to a day: #where?d=YYYY-MM-DD (or #tracker?d=...). The date, or null.
+export function whereDay(hash) {
+  const m = /^#?(?:where|tracker)\?(?:.*&)?d=(\d{4}-\d{2}-\d{2})\b/.exec(String(hash || ''));
+  return m && !Number.isNaN(Date.parse(m[1] + 'T12:00:00Z')) ? m[1] : null;
+}
+
 // ---------------------------------------------------------------- the section's words
 const miles = (r) => `${String(r).replace(/\.0+$/, '')} ${r === 1 ? 'mile' : 'miles'}`;
 const pct0 = (v) => Math.round(v * 100) + '%';
@@ -156,6 +174,8 @@ export function timelineSection(p) {
   }
   const from = fmt.month(t0);
   const fromLabel = signed ? 'the day you signed' : 'the day your price was set';
+  const nRivals = rivalsOf(T, band, today).size, nComps = Array.isArray(p.competition) ? p.competition.length : 0;
+  const offMap = Math.max(0, nComps - nRivals);
   const tiles = O ? (() => {
     const q50 = O.q(0.5), q25 = O.q(0.25), q75 = O.q(0.75);
     const tile = (k, v, n) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${n}</div></div>`;
@@ -168,16 +188,16 @@ export function timelineSection(p) {
   })() : '';
   return `<section class="sec" id="where"><div class="wrap">
     <div class="head"><div><h2>${h2}</h2>
-      <p class="dek">Every MLS listing between ${fmt.short(band.lo)} and ${fmt.short(band.hi)} ${where} since ${from}: the day it came to market, went under contract, sold or came off. Press play to watch the market move from ${fromLabel} to today, or drag the timeline. Ahead, how comparable homes fared after listing.</p></div>
+      <p class="dek">Every MLS listing between ${fmt.short(band.lo)} and ${fmt.short(band.hi)} ${where} since ${from}: the day it came to market, went under contract, sold or came off. ${nRivals ? `Today, the ${nRivals === 1 ? 'home' : `${fmt.int(nRivals)} homes`} competing with yours for a buyer ${nRivals === 1 ? 'is' : 'are'} ringed; tap one for its price and days on market. ` : ''}Press play to watch the market move from ${fromLabel} to today, drag the timeline, or tap a gold milestone to see the market that day. Ahead, how comparable homes fared after listing.</p></div>
       <div class="toggle" role="group" aria-label="Timeline"><button type="button" data-play aria-pressed="false">Play</button><button type="button" data-today aria-pressed="true">Today</button></div></div>
-    <div class="legend"><span><i style="background:${C.sale}"></i>For sale</span><span><i style="background:${C.contract}"></i>Under contract</span><span><i style="background:${C.sold}"></i>Sold</span><span><i style="background:${C.off}"></i>Came off</span><span><i class="ring"></i>Your home</span><span><i class="line" style="background:${C.gold}"></i>Odds of a contract</span></div>
+    <div class="legend"><span><i style="background:${C.sale}"></i>For sale</span><span><i style="background:${C.contract}"></i>Under contract</span><span><i style="background:${C.sold}"></i>Sold</span><span><i style="background:${C.off}"></i>Came off</span>${nRivals ? '<span><i class="ring rival"></i>Competes with you today</span>' : ''}<span><i class="ring"></i>Your home</span><span><i class="line" style="background:${C.gold}"></i>Odds of a contract</span></div>
     <div class="tl-map" data-map><canvas role="img" aria-label="Map of listings around your home"></canvas>
-      <div class="tl-read" aria-live="polite"><b data-date></b><span data-counts></span></div>
+      <div class="tl-read" aria-live="polite"><em data-mark hidden></em><b data-date></b><span data-counts></span><span class="tl-note" data-note hidden></span></div>
       <div class="tip" hidden></div>
       <div class="tl-attr">© OpenStreetMap contributors · Overture Maps</div></div>
     <div class="tl-track" data-track><svg aria-hidden="true"></svg><input type="range" min="0" max="${today}" value="${today}" step="1" aria-label="Day on the timeline"></div>
     ${tiles}
-    <p class="foot">Source: MLS listings and the nightly MLS feed${p.as_of?.market ? ` through ${fmt.date(p.as_of.market)}` : ''}. Each dot is a listing's parcel, with its address left out; your own listing is not among the dots. ${T.ahead ? `The odds count ${fmt.int(T.ahead.n)} homes ${basisWhere} in your range listed between ${fmt.month(T.ahead.from)} and ${fmt.month(T.ahead.to)}, by days from listing to contract; a home that came off and relisted counts once, from its first listing. Contracts that fell through are not in the record.` : ''} Basemap © OpenStreetMap contributors and Overture Maps.</p>
+    <p class="foot">Source: MLS listings and the nightly MLS feed${p.as_of?.market ? ` through ${fmt.date(p.as_of.market)}` : ''}. Each dot is a listing's parcel, with its address left out; your own listing is not among the dots.${offMap ? ` ${fmt.int(offMap)} of the ${fmt.int(nComps)} ${nComps === 1 ? 'home' : 'homes'} competing today ${offMap === 1 ? 'has' : 'have'} no location on record, so ${offMap === 1 ? 'it is' : 'they are'} not ringed.` : ''} ${T.ahead ? `The odds count ${fmt.int(T.ahead.n)} homes ${basisWhere} in your range listed between ${fmt.month(T.ahead.from)} and ${fmt.month(T.ahead.to)}, by days from listing to contract; a home that came off and relisted counts once, from its first listing. Contracts that fell through are not in the record.` : ''} Basemap © OpenStreetMap contributors and Overture Maps.</p>
   </div></section>`;
 }
 
@@ -195,12 +215,22 @@ export function mountTimeline(sec, p) {
   const start = Math.max(0, Math.min(today, signed ?? priceSet ?? 0));
   const O = oddsOf(T.ahead);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the homes competing with this one today, ringed while the map shows today
+  const rivals = rivalsOf(T, p.band, today);
+  // the home's own story: [day, name on the track, name on the map's readout]
+  const MS = [
+    [signed, 'Agreement', 'You signed'], [priceSet, 'Price set', 'Price set'],
+    [lpAgreed !== priceSet ? lpAgreed : null, 'List price', 'List price agreed'],
+    [L, L != null && L > today ? 'Lists' : 'Listed', 'Listed'], [Cd, 'Contract', 'Under contract'], [Kd, 'Closed', 'Closed'],
+  ].filter(([i]) => i != null);
 
   const box = sec.querySelector('[data-map]'), cv = box.querySelector('canvas'), tipEl = box.querySelector('.tip');
   const readDate = box.querySelector('[data-date]'), readCounts = box.querySelector('[data-counts]');
+  const readMark = box.querySelector('[data-mark]'), readNote = box.querySelector('[data-note]');
   const track = sec.querySelector('[data-track]'), svg = track.querySelector('svg'), range = track.querySelector('input');
   const bPlay = sec.querySelector('[data-play]'), bToday = sec.querySelector('[data-today]');
   let D = today, W = 0, H = 0, dpr = 1, view = null, base = null, hits = [], tiles = null, raf = 0;
+  let reach = null;   // the earliest day a link asked the map for (drawTrack keeps it on a phone's shorter track)
 
   // the frame: the market area's circle, else the listings (trimmed of strays) and the home
   function frame() {
@@ -218,11 +248,12 @@ export function mountTimeline(sec, p) {
       const py = Math.max((n - s) * 0.1, 0.004), px = Math.max((e - w) * 0.1, 0.005);
       s -= py; n += py; w -= px; e += px;
     }
-    // room at the top for the date readout
-    const padT = W < 560 ? 62 : 36, sx = lx(e, 0) - lx(w, 0), sy = ly(s, 0) - ly(n, 0);
-    const z = Math.min(16, Math.log2(Math.min(W / sx, (H - padT) / sy)));
+    // room at the top for the date readout (on a phone it runs to four lines: the day's name, the date, the counts, a note)
+    // and on a phone, room at the foot for the radius label, clear of the attribution line
+    const padT = W < 560 ? 104 : 36, padB = W < 560 ? 22 : 0, sx = lx(e, 0) - lx(w, 0), sy = ly(s, 0) - ly(n, 0);
+    const z = Math.min(16, Math.log2(Math.min(W / sx, (H - padT - padB) / sy)));
     const cx = (lx(e, z) + lx(w, z)) / 2, cy = (ly(n, z) + ly(s, z)) / 2;
-    return { z, ox: cx - W / 2, oy: cy - padT - (H - padT) / 2 };
+    return { z, ox: cx - W / 2, oy: cy - padT - (H - padT - padB) / 2 };
   }
   const P = (la, ln) => [lx(ln, view.z) - view.ox, ly(la, view.z) - view.oy];
 
@@ -325,6 +356,16 @@ export function mountTimeline(sec, p) {
       if (age <= 14 && s !== 'r') { const k = age / 14; g.globalAlpha = (1 - k) * 0.85; g.strokeStyle = col; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, rr + 3 + k * 16, 0, Math.PI * 2); g.stroke(); }
       hits.push([x, y, rr, i]);
     }
+    // today's competition: a fine ivory ring with a dark keyline, so it reads on any dot and any halo
+    let nr = 0;
+    if (D === today && rivals.size) {
+      for (const [x, y, s, , , rr, i] of marks) {
+        if (s !== 'a' || !rivals.has(i)) continue;
+        nr++;
+        g.globalAlpha = 0.9; g.strokeStyle = 'rgba(8, 11, 17, 0.85)'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, rr + 4.2, 0, Math.PI * 2); g.stroke();
+        g.globalAlpha = 0.95; g.strokeStyle = C.ink; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, rr + 4.2, 0, Math.PI * 2); g.stroke();
+      }
+    }
     g.globalAlpha = 1;
     // the home: the one gilt mark, with its soft glow
     if (home) {
@@ -337,11 +378,25 @@ export function mountTimeline(sec, p) {
       if ('letterSpacing' in g) g.letterSpacing = '2.2px';
       g.fillText('YOUR HOME', x + (g.textAlign === 'right' ? -16 : 16), y + 3.5);
     }
-    // the readout
+    // the readout: the day (named, when it is today or one of the home's own milestones), what the map holds, and
+    // either today's competition or, on another day, today's counts to hold it against
     readDate.textContent = new Date(dateOf(t0, D) + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
     readCounts.textContent = `${na} for sale · ${nc} under contract · ${ns} sold in the prior 30 days`;
-    cv.setAttribute('aria-label', `Map on ${readDate.textContent}: ${readCounts.textContent}, ${area ? `within ${miles(area.radius_mi)} of your home` : `in ${h.village}`}, in your price range.`);
+    const named = [D === today ? 'Today' : null, ...MS.filter(([i]) => i === D).map((m) => m[2])].filter(Boolean);
+    readMark.textContent = [...new Set(named)].join(' · '); readMark.hidden = !named.length;
+    let note = '';
+    if (D === today) note = nr ? `${nr} ${nr === 1 ? 'home competes' : 'homes compete'} with yours, ringed` : '';
+    else { nowCounts ||= countsAt(today); note = `Today: ${nowCounts[0]} for sale · ${nowCounts[1]} under contract`; }
+    readNote.textContent = note; readNote.hidden = !note;
+    cv.setAttribute('aria-label', `Map on ${readDate.textContent}: ${readCounts.textContent}, ${area ? `within ${miles(area.radius_mi)} of your home` : `in ${h.village}`}, in your price range.${note ? ' ' + note + '.' : ''}`);
     moveCursor();
+  }
+  // for sale and under contract on a day, the way the map counts them (on the map's frame or not)
+  let nowCounts = null;
+  function countsAt(day) {
+    let a = 0, c = 0;
+    for (const r of rows) { const st = stateAt(r, day); if (st && st[0] === 'a') a++; else if (st && st[0] === 'c') c++; }
+    return [a, c];
   }
 
   // ---------------------------------------------------------------- the track
@@ -366,7 +421,8 @@ export function mountTimeline(sec, p) {
     const w = track.clientWidth, H2 = 166;
     svg.setAttribute('viewBox', `0 0 ${w} ${H2}`); svg.setAttribute('height', H2);
     svg.replaceChildren();
-    const narrow = w < 560, t1 = narrow ? Math.max(0, Math.min(start, today - 60) - 150) : 0;
+    // a phone's track starts later, but always holds the earliest day a link asked for
+    const narrow = w < 560, t1 = narrow ? Math.max(0, Math.min(Math.min(start, today - 60) - 150, (reach ?? Infinity) - 14)) : 0;
     const m = { l: 6, r: 6 }, X = (i) => m.l + ((i - t1) / (span - t1)) * (w - m.l - m.r);
     const top = 12, bot = 72;
     counts ||= dailyCounts();
@@ -414,10 +470,7 @@ export function mountTimeline(sec, p) {
       }
     }
     // milestones: the gilt line of the home's own story
-    const ms = [
-      [signed, 'Agreement'], [priceSet, 'Price set'], [lpAgreed !== priceSet ? lpAgreed : null, 'List price'],
-      [L, L != null && L > today ? 'Lists' : 'Listed'], [Cd, 'Contract'], [Kd, 'Closed'],
-    ].filter(([i]) => i != null && i >= t1 && i <= span);
+    const ms = MS.filter(([i]) => i >= t1 && i <= span);
     for (const [i] of ms) el('line', { x1: X(i), x2: X(i), y1: top - 6, y2: bot + 6, stroke: C.gold, 'stroke-opacity': 0.75, 'stroke-width': 1 }, svg);
     // showings, as fine ticks under the band
     for (const s of p.listing?.showings || []) { const i = dayOf(t0, s.at); if (i != null && i >= t1 && i <= span) el('line', { x1: X(i), x2: X(i), y1: bot + 2, y2: bot + 6, stroke: C.gold, 'stroke-opacity': s.status === 'shown' ? 0.6 : 0.3 }, svg); }
@@ -431,6 +484,14 @@ export function mountTimeline(sec, p) {
       rowsEnd[row] = left + wd;
       t.setAttribute('y', bot + 20 + row * 14);
       if (anchorEnd) { t.setAttribute('x', x - 3); t.setAttribute('text-anchor', 'end'); }
+      // a milestone that has happened moves the map to its day
+      if (i <= today) {
+        t.classList.add('go'); t.setAttribute('tabindex', '0'); t.setAttribute('role', 'button');
+        t.setAttribute('aria-label', `Show the map on ${fmt.date(dateOf(t0, i))}, ${name}`);
+        const go = () => { stop(); set(i); };
+        t.addEventListener('click', go);
+        t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      }
     }
     // today and the month axis
     el('line', { x1: X(today), x2: X(today), y1: top - 8, y2: bot + 6, stroke: C.ink, 'stroke-opacity': 0.42, 'stroke-dasharray': '1 3' }, svg);
@@ -451,7 +512,7 @@ export function mountTimeline(sec, p) {
     el('circle', { cx: 0, cy: top - 10, r: 4, fill: C.ink }, cursor);
     Xd = X;
     // the range input lies over the past, where the map can follow
-    range.min = t1; range.style.left = X(t1) + 'px'; range.style.width = X(today) - X(t1) + 'px';
+    range.min = t1; range.value = D; range.style.left = X(t1) + 'px'; range.style.width = X(today) - X(t1) + 'px';
     moveCursor();
   }
   let cursor = null, Xd = null;
@@ -463,7 +524,7 @@ export function mountTimeline(sec, p) {
 
   // ---------------------------------------------------------------- size, tiles, input
   async function layout() {
-    const w = box.clientWidth, hgt = w < 560 ? Math.round(w * 1.16) : Math.min(560, Math.max(380, Math.round(w * 0.52)));
+    const w = box.clientWidth, hgt = w < 560 ? Math.round(w * 1.3) : Math.min(560, Math.max(380, Math.round(w * 0.52)));
     if (!w) return; // mounted in a hidden tab: the ResizeObserver lays it out once the tab is shown
     if (w === W && hgt === H && view) { draw(); return drawTrack(); }
     W = w; H = hgt; dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -506,7 +567,13 @@ export function mountTimeline(sec, p) {
     const r = rows[best], st = stateAt(r, D), [word] = STATE[st[0]] || STATE.a, sold = st[0] === 's' && r[9];
     const k = (v) => fmt.short(v * 1000);
     const life = st[0] === 'a' ? `${fmt.int(D - r[2])} days on market` : r[3] != null && D >= r[2] + r[3] ? `under contract on day ${fmt.int(r[3])}` : '';
-    tipEl.innerHTML = `<div>${esc(word)}</div><b>${sold ? k(r[9]) : k(r[7])}</b>
+    if (D === today && st[0] === 'a' && rivals.has(best)) {
+      // a competitor today: its asking price now, its days on market and any cut; never where it is
+      const cut = r[8] != null && r[8] < r[7] ? r[8] / r[7] - 1 : null;
+      tipEl.innerHTML = `<div>Competes with you</div><b>${k(r[8] ?? r[7])}</b>
+        <div>${cut != null ? `Cut ${fmt.pct(cut).replace('-', '−')} from ${k(r[7])}` : r[8] != null ? `Raised from ${k(r[7])}` : 'No price cut'}</div>
+        <div>${fmt.int(D - r[2])} days on market</div>`;
+    } else tipEl.innerHTML = `<div>${esc(word)}</div><b>${sold ? k(r[9]) : k(r[7])}</b>
       <div>${sold ? `First asked ${k(r[7])}` : r[8] ? `Asked ${k(r[8])} later` : 'Asking price'}</div>
       <div>Listed ${fmt.date(dateOf(t0, r[2]))}${life ? ' · ' + life : ''}</div>`;
     tipEl.hidden = false;
@@ -517,4 +584,17 @@ export function mountTimeline(sec, p) {
   cv.addEventListener('pointermove', hover);
   cv.addEventListener('pointerdown', hover);   // a tap, on a phone
   cv.addEventListener('pointerleave', () => { tipEl.hidden = true; });
+
+  // a link to a day (#where?d=YYYY-MM-DD): the map moves to it, within the record and no later than today
+  function show(iso) {
+    const i = dayOf(t0, iso);
+    if (i == null || Number.isNaN(i)) return;
+    const d = Math.max(0, Math.min(today, i));
+    stop(); tipEl.hidden = true;
+    reach = Math.min(reach ?? d, d);
+    D = d; range.value = d; bToday.setAttribute('aria-pressed', String(D === today));
+    if (view && track.clientWidth) drawTrack();   // a phone's track may need to reach further back; it sets the range
+    draw();
+  }
+  return { show };
 }

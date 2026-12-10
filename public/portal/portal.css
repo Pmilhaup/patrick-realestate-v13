@@ -305,6 +305,11 @@ ul.fb form { margin: 0; }
 .tl-glow { filter: drop-shadow(0 0 3px rgba(220, 204, 166, 0.55)); }
 .tl-odds { margin-top: 20px; }
 .legend i.ring { background: none; border: 1.5px solid var(--gold-text); }
+.legend i.ring.rival { border-color: #f6f2eb; box-shadow: 0 0 0 1.5px rgba(8, 11, 17, 0.85) inset; }
+.tl-read em { font-style: normal; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-text); }
+.tl-read .tl-note { color: var(--ink-2); }
+.tl-track .tl-ms.go { cursor: pointer; }
+.tl-track .tl-ms.go:hover, .tl-track .tl-ms.go:focus-visible { fill: var(--ink); outline: none; text-decoration: underline; }
 
 @media (max-width: 900px) {
   .value, .zgrid, .colophon .wrap { grid-template-columns: 1fr; gap: 28px; }
@@ -336,6 +341,6 @@ ul.fb form { margin: 0; }
   .map { height: 320px; }
   .tl-read b { font-size: 19px; }
   .tl-odds .tile .v { font-size: 22px; }
-  .tl-read span { max-width: 230px; }
+  .tl-read span { max-width: calc(100vw - 80px); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

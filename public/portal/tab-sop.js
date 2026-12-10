@@ -73,6 +73,10 @@ export function sopPanel(p) {
   const today = todayOf(p);
   const phaseOf = (ph) => items.filter((x) => x.phase === ph);
   const when = (x) => x.est ? '' : x.date ? longDate(x.date) : x.state === 'done' ? '' : 'Date to come';
+  // a dated milestone that has passed opens the market map on its day (timeline.js reads #where?d=)
+  const t0 = p.timeline && p.timeline.t0;
+  const mapLink = (x) => t0 && !x.est && x.date && x.date >= t0 && x.date <= today
+    ? `<a class="ms-map" href="#where?d=${esc(x.date)}" aria-label="See the market on ${esc(fmt.date(x.date))}">The market that day</a>` : '';
   const list = PHASES.map(([ph, title]) => {
     const xs = phaseOf(ph);
     if (!xs.length) return '';
@@ -83,7 +87,7 @@ export function sopPanel(p) {
         <span class="ms-dot" aria-hidden="true"></span>
         <div class="ms-body"><div class="ms-top"><h3>${esc(x.label)}</h3><span class="ms-when">${esc(when(x))}</span></div>
           <p>${esc(x.what)}</p>${x.note ? `<p class="ms-note">${esc(x.note)}</p>` : ''}
-          <span class="ms-tag">${x.state === 'done' ? 'Done' : x.state === 'next' ? 'Next' : x.state === 'planned' ? (x.date < today ? 'Scheduled' : 'Planned') : 'To come'}</span></div></li>`).join('')}</ol></section>`;
+          <span class="ms-tag">${x.state === 'done' ? 'Done' : x.state === 'next' ? 'Next' : x.state === 'planned' ? (x.date < today ? 'Scheduled' : 'Planned') : 'To come'}</span>${mapLink(x)}</div></li>`).join('')}</ol></section>`;
   }).join('');
   return `<section class="sec" id="milestones"><div class="wrap">
     <div class="head"><div>
