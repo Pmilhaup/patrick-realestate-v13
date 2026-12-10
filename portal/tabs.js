@@ -47,7 +47,7 @@ export async function tabsData(db, home, advisor) {
     all(db.prepare(`select id, at, kind, title, body, hidden from portal_event where slug = ?1 ${advisor ? '' : 'and hidden = 0'} order by at desc limit 300`).bind(s)),
     one(db.prepare(`select points, by_whom, visible, updated_at from portal_summary where slug = ?1 ${advisor ? '' : 'and visible = 1'}`).bind(s)),
     all(db.prepare(`select * from portal_offer where slug = ?1 ${advisor ? '' : 'and visible = 1'} order by received_at desc`).bind(s)),
-    all(db.prepare(`select m.id, m.kind, m.file_id, m.thumb_id, m.url, m.caption, m.w, m.h, m.cover, m.hidden, f.mime, f.bytes from portal_media m
+    all(db.prepare(`select m.id, m.kind, m.file_id, m.thumb_id, m.url, m.caption, m.w, m.h, m.cover, m.altered, m.hidden, f.mime, f.bytes from portal_media m
       left join portal_file f on f.id = m.file_id where m.slug = ?1 ${advisor ? '' : 'and m.hidden = 0'} order by m.cover desc, m.ord, m.created_at`).bind(s)),
     all(db.prepare("select starts_at from portal_showing where slug = ?1 and status = 'requested' and starts_at > ?2 order by starts_at").bind(s, now)),
     advisor ? one(db.prepare('select review_mode, alert_mode from portal_prefs where slug = ?1').bind(s)) : null,
@@ -69,7 +69,7 @@ export async function tabsData(db, home, advisor) {
       escalation: o.escalation, expires_at: o.expires_at, inclusions: o.inclusions, terms: json(o.terms, []), summary: o.summary, file: o.file_id,
       ...(advisor ? { visible: !!o.visible } : {}),
     })),
-    media: media.map((m) => ({ id: m.id, kind: m.kind, file: m.file_id, thumb: m.thumb_id, url: m.url, caption: m.caption, w: m.w, h: m.h, cover: !!m.cover, mime: m.mime, bytes: m.bytes, ...(advisor ? { hidden: !!m.hidden } : {}) })),
+    media: media.map((m) => ({ id: m.id, kind: m.kind, file: m.file_id, thumb: m.thumb_id, url: m.url, caption: m.caption, w: m.w, h: m.h, cover: !!m.cover, altered: !!m.altered, mime: m.mime, bytes: m.bytes, ...(advisor ? { hidden: !!m.hidden } : {}) })),
     prefs: advisor ? (prefs || { review_mode: 'review', alert_mode: 'hold' }) : undefined,
     intake: Object.fromEntries(intake.map((r) => [r.k, r.v])),
     intake_at: intake.reduce((m, r) => (r.updated_at > m ? r.updated_at : m), '') || null,
@@ -249,6 +249,9 @@ const lines = (v, max = 12, len = 280) => String(v || '').split(/\n+/).map((x) =
 const MEDIA_HOSTS = ['vimeo.com', 'youtube.com', 'youtu.be', 'matterport.com', 'my.matterport.com', 'cloudpano.com', 'kuula.co', 'zillow.com', 'iguide.com', 'youriguide.com'];
 
 const tomb = (db, slug, src) => db.prepare('insert into portal_tomb (slug, src) values (?1, ?2) on conflict do nothing').bind(slug, src).run();
+// sort_order from the deal vault (its order on the cockpit) and its altered flag; null when the form does not say.
+const sortOf = (form) => { const v = s(form, 'sort_order', 8); return /^\d{1,6}$/.test(v) ? Number(v) : null; };
+const alteredOf = (form) => { const v = s(form, 'altered', 5); return ['1', 'true'].includes(v) ? 1 : ['0', 'false'].includes(v) ? 0 : null; };
 const setCover = (db, slug, id) => db.batch([db.prepare('update portal_media set cover = 0 where slug = ?1').bind(slug), db.prepare('update portal_media set cover = 1 where id = ?1 and slug = ?2').bind(id, slug)]);
 
 async function fileFrom(db, slug, form, field, allow) {
@@ -424,21 +427,23 @@ export async function adminTabOp(db, op, form, slug) {
         if (err) { await F.dropFile(db, slug, file); return [null, err]; }
       }
       const w = Math.min(20000, int(s(form, 'w')) || 0) || null, h = Math.min(20000, int(s(form, 'h')) || 0) || null;
-      const ord = await db.prepare('select coalesce(max(ord), 0) + 1 n from portal_media where slug = ?1').bind(slug).first();
+      const sort = sortOf(form), alt = alteredOf(form);
+      const ord = sort != null ? { n: sort } : await db.prepare('select coalesce(max(ord), 0) + 1 n from portal_media where slug = ?1').bind(slug).first();
       if (src) {
         await db.prepare('delete from portal_tomb where slug = ?1 and src = ?2').bind(slug, src).run();
         // sent again from the deal vault: replace the earlier copy, keep its place
         const old = await db.prepare('select id, file_id, thumb_id, ord, cover, hidden from portal_media where slug = ?1 and src = ?2').bind(slug, src).first();
         if (old) {
-          await db.prepare('update portal_media set kind = ?3, file_id = ?4, thumb_id = ?5, url = ?6, caption = coalesce(?7, caption), w = ?8, h = ?9 where id = ?1 and slug = ?2').bind(old.id, slug, kind, file, thumb, url, caption, w, h).run();
+          await db.prepare('update portal_media set kind = ?3, file_id = ?4, thumb_id = ?5, url = ?6, caption = coalesce(?7, caption), w = ?8, h = ?9, ord = coalesce(?10, ord), altered = coalesce(?11, altered) where id = ?1 and slug = ?2')
+            .bind(old.id, slug, kind, file, thumb, url, caption, w, h, sort, alt).run();
           for (const x of [old.file_id, old.thumb_id]) if (x && x !== file && x !== thumb) await F.dropFile(db, slug, x);
           if (form.get('cover') === '1' && kind === 'photo') await setCover(db, slug, old.id);
           return ['media'];
         }
       }
       const mid = newSlug();
-      await db.prepare('insert into portal_media (id, slug, kind, file_id, thumb_id, url, caption, w, h, ord, hidden, src) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)')
-        .bind(mid, slug, kind, file, thumb, url, caption, w, h, ord.n, form.get('hidden') === '1' ? 1 : 0, src).run();
+      await db.prepare('insert into portal_media (id, slug, kind, file_id, thumb_id, url, caption, w, h, ord, hidden, src, altered) values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)')
+        .bind(mid, slug, kind, file, thumb, url, caption, w, h, ord.n, form.get('hidden') === '1' ? 1 : 0, src, alt || 0).run();
       if (form.get('cover') === '1' && kind === 'photo') await setCover(db, slug, mid);
       return ['media'];
     }
@@ -492,7 +497,8 @@ export async function adminTabOp(db, op, form, slug) {
 // ---------------------------------------------------------------- the cockpit's daily deal-vault sync
 // POST /portal/sync, server to server under the PORTAL_SYNC_TOKEN secret, one asset a request (server.js checks the
 // token). op 'list': what of the vault is on the page and what Patrick deleted here. op 'put': home, asset_id,
-// kind ('photo' | 'document'), doc_type, caption, file_name, doc_date, status, sign_link, is_cover, w, h, file, thumb.
+// kind ('photo' | 'document'), doc_type, caption, file_name, doc_date, status, sign_link, is_cover, sort_order, altered,
+// key_terms, w, h, file, thumb. The same file again still updates its caption, cover, order, date and altered flag.
 // op 'remove': home, asset_id (the vault deleted it). op 'pages': every page with its address. The vault is the one
 // source of truth for a deal's files, so a file sent again replaces its copy here. A document arrives hidden unless
 // the home's switch shows them automatically; a commission document never comes on; nothing Patrick deleted here
@@ -507,6 +513,19 @@ const commissionPaper = (type, name, terms) => type === 'commission' || COMMISSI
   || (/_agreement$/.test(type) ? COMMISSION_STRONG : COMMISSION).test(terms);
 const sha256 = async (f) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join('');
 const ASSET = /^[\w-]{1,70}$/;
+// The file is the one already here: bring its details up to date (a new cover, caption, order, date or altered flag
+// on the cockpit). Patrick's hiding, status and key points stay. Returns how many rows changed.
+async function syncDetails(db, slug, src, form) {
+  const caption = s(form, 'caption', 200) || null, sort = sortOf(form), alt = alteredOf(form);
+  const date = ISO.test(s(form, 'doc_date', 10)) ? s(form, 'doc_date', 10) : null;
+  const m = await db.prepare('update portal_media set caption = coalesce(?3, caption), ord = coalesce(?4, ord), altered = coalesce(?5, altered) where slug = ?1 and src = ?2 and (coalesce(?3, caption) is not caption or coalesce(?4, ord) is not ord or coalesce(?5, altered) is not altered)').bind(slug, src, caption, sort, alt).run();
+  const d = await db.prepare("update portal_doc set title = coalesce(?3, title), signed_on = coalesce(?4, signed_on), updated_at = datetime('now') where slug = ?1 and src = ?2 and (coalesce(?3, title) is not title or coalesce(?4, signed_on) is not signed_on)").bind(slug, src, caption, date).run();
+  if (form.get('is_cover') === '1' || form.get('is_cover') === 'true') {
+    const row = await db.prepare("select id, cover from portal_media where slug = ?1 and src = ?2 and kind = 'photo'").bind(slug, src).first();
+    if (row && !row.cover) { await setCover(db, slug, row.id); return 1 + (m.meta?.changes || 0); }
+  }
+  return (m.meta?.changes || 0) + (d.meta?.changes || 0);
+}
 export async function syncOp(db, form) {
   const slug = s(form, 'home', 40), op = s(form, 'op', 10);
   // op 'pages': every client page, so the sync can match each deal to its page by address (no slugs kept elsewhere)
@@ -551,7 +570,7 @@ export async function syncOp(db, form) {
   if (!f || typeof f === 'string' || !f.size) return [400, { error: 'no file' }];
   // the same bytes again: nothing to do (the daily run may send a file it sent before)
   const was = await one(db.prepare(`select f.sha256 from portal_file f where f.slug = ?1 and f.id in (select file_id from portal_doc where slug = ?1 and src = ?2 union all select file_id from portal_media where slug = ?1 and src = ?2)`).bind(slug, src));
-  if (was && was.sha256 === await sha256(f)) return [200, { ok: true, skipped: 'unchanged' }];
+  if (was && was.sha256 === await sha256(f)) return [200, { ok: true, skipped: 'unchanged', updated: await syncDetails(db, slug, src, form) }];
   const name = s(form, 'file_name', 120) || f.name || 'file', caption = s(form, 'caption', 200);
   const fd = new FormData();
   fd.set('src', src); fd.set('file', f, name);
@@ -563,8 +582,11 @@ export async function syncOp(db, form) {
     if (th && typeof th !== 'string' && th.size) fd.set('thumb', th, name.replace(/(\.[a-z]+)?$/i, '.t.jpg'));
     for (const k of ['w', 'h']) if (s(form, k)) fd.set(k, s(form, k));
     if (form.get('is_cover') === '1' || form.get('is_cover') === 'true') fd.set('cover', '1');
+    if (alteredOf(form) != null) fd.set('altered', String(alteredOf(form)));
+    if (sortOf(form) != null) fd.set('sort_order', String(sortOf(form)));
   } else if (kind === 'document' && VAULT_MEDIA[type]) {
     op2 = 't_media_add'; fd.set('kind', VAULT_MEDIA[type]); fd.set('hidden', '0');
+    if (sortOf(form) != null) fd.set('sort_order', String(sortOf(form)));
   } else if (kind === 'document') {
     op2 = 't_doc_add';
     const prefs = await one(db.prepare('select review_mode from portal_prefs where slug = ?1').bind(slug));

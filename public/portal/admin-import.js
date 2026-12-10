@@ -58,6 +58,7 @@ async function one(it) {
     if (caption) fd.set('caption', caption);
     if (w) { fd.set('w', String(w)); fd.set('h', String(h)); }
     if (it.is_cover) fd.set('cover', '1');
+    if (it.altered) fd.set('altered', '1');
     fd.set('hidden', '0');
     await post(fd);
     return 'photograph, on the page';

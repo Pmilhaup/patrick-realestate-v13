@@ -325,7 +325,7 @@ ul.fb form { margin: 0; }
   .tiles { grid-template-columns: 1fr 1fr 1fr; }
   .tile { padding: 14px 12px; }
   .tile .v { font-size: 26px; }
-  .phases li { font-size: 10px; letter-spacing: 0.06em; }
+  .phases li { font-size: 11px; letter-spacing: 0.06em; }
   .phases li small { display: none; }
   .pulse { grid-template-columns: repeat(2, 1fr); }
   .sec .head { flex-direction: column; align-items: flex-start; gap: 12px; }
