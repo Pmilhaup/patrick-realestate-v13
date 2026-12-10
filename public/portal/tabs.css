@@ -63,7 +63,7 @@
 .td-msg { grid-column: 2 / -1; margin: 0; min-height: 0; font-size: 11.5px; letter-spacing: 0.06em; color: var(--gold-text); }
 .td-msg:empty { display: none; }
 .td-done { margin-top: 18px; }
-.td-done summary { cursor: pointer; font-size: 11px; font-weight: 600; letter-spacing: 0.24em; color: var(--ink-3); }
+.td-done summary { cursor: pointer; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; word-spacing: 0.12em; color: var(--ink-3); }
 .td-done ul { list-style: none; margin: 10px 0 0; padding: 0; }
 .td-done li { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--rule-2); font-size: 12.5px; }
 .td-done li .t { flex: 1; color: var(--ink-2); }
@@ -180,7 +180,7 @@
 .ms.next .ms-when { color: var(--gold-text); }
 .ms-body p { margin: 4px 0 0; font-size: 12px; letter-spacing: 0.04em; color: var(--ink-3); }
 .ms-body p.ms-note { color: var(--gold-text); }
-.ms-tag { display: inline-block; margin-top: 7px; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: var(--ink-4); }
+.ms-tag { display: inline-block; margin-top: 7px; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; word-spacing: 0.12em; color: var(--ink-4); }
 .ms.next .ms-tag { color: var(--gold-text); }
 .ms.done .ms-tag { color: var(--ink-3); }
 
@@ -305,7 +305,7 @@ body.lb-open { overflow: hidden; }
 .hsec > summary::after { content: "+"; color: var(--gold-text); font-size: 18px; font-weight: 200; }
 .hsec[open] > summary::after { content: "–"; }
 .hbody { padding: 0 26px 22px; }
-.hbody details > summary { cursor: pointer; margin: 10px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: var(--gold-text); }
+.hbody details > summary { cursor: pointer; margin: 10px 0; font-size: 11px; font-weight: 600; letter-spacing: 0.18em; word-spacing: 0.12em; color: var(--gold-text); }
 .inl { display: inline-flex; gap: 8px; align-items: center; margin: 0 14px 0 0; }
 .inl input { height: 34px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--well); box-shadow: var(--well-shadow); color: var(--ink); min-width: 160px; }
 .row { display: flex; flex-wrap: wrap; gap: 4px 0; align-items: center; margin-top: 8px; }
