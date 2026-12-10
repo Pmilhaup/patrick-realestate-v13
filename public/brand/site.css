@@ -134,9 +134,8 @@ body.site :where(a, button, input, select, textarea, summary, [tabindex]):focus-
   background: linear-gradient(180deg, rgba(11, 22, 38, 0.72), rgba(11, 22, 38, 0));
   border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; background-repeat: no-repeat; background-clip: padding-box;
 }
-/* Our lockup (the Garamond P, the name in wide capitals), a neutral hairline, then the brokerage's own mark. */
+/* Our lockup (the name in wide capitals; no personal mark since 2026-12-10), a neutral hairline, then the brokerage's own mark. */
 .mast-lockup { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); min-height: 44px; flex: none; }
-.mast-p { height: 30px; width: auto; display: block; }
 .mast-name { display: grid; line-height: 1.1; }
 .mast-name span { font: 500 15px/1.1 var(--serif); letter-spacing: var(--track-wordmark); text-transform: uppercase; color: var(--ink); margin-right: -.32em; white-space: nowrap; }
 .mast-name small { font: 500 9px/1.3 var(--sans); letter-spacing: var(--track-fine); text-transform: uppercase; color: var(--muted); margin-top: 5px; white-space: nowrap; }
@@ -172,7 +171,6 @@ body.site :where(a, button, input, select, textarea, summary, [tabindex]):focus-
 }
 @media (max-width: 599px) {
   .mast-lockup { gap: 10px; }
-  .mast-p { height: 24px; }
   .mast-name span { font-size: 13px; letter-spacing: .24em; margin-right: -.24em; }
   .mast-name small { display: none; }
   .mast-bar { height: 24px; margin-inline: 2px; }
@@ -1127,7 +1125,6 @@ a.tile:hover img, a.tile:focus-visible img { transform: scale(1.03); }
 .foot-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 40px clamp(28px, 5vw, 80px); max-width: 1280px; margin-inline: auto; }
 .foot-brand { display: grid; justify-items: start; gap: 22px; align-content: start; }
 .foot-mark { display: flex; align-items: center; gap: 16px; }
-.foot-p { height: 46px; width: auto; display: block; }
 .foot-mark p { margin: 0; display: grid; gap: 8px; }
 .foot-name { font: 500 19px/1 var(--serif); letter-spacing: var(--track-wordmark); text-transform: uppercase; color: var(--ink); }
 .foot-title { font: 500 10px/1.3 var(--sans); letter-spacing: var(--track-fine); text-transform: uppercase; color: var(--muted); }

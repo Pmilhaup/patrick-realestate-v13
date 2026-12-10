@@ -1,6 +1,7 @@
 ---
 // The masthead — one definition for every page.
-// Brand v2: the Garamond P and the name in wide capitals, a neutral hairline, then the brokerage's own mark.
+// Brand v2: the name in wide capitals, a neutral hairline, then the brokerage's own mark.
+// No personal mark (Patrick, 2026-12-10): the Garamond P is off while he designs a new one.
 const links = [
   ['/properties', 'Properties'], ['/neighborhoods', 'Neighborhoods'], ['/intelligence', 'Intelligence'],
   ['/buying', 'Buying'], ['/selling', 'Selling'], ['/home-value', 'Home value'], ['/heritage', 'Heritage'], ['/about', 'About'],
@@ -9,7 +10,6 @@ const { current = '' } = Astro.props;
 ---
 <header class="mast" data-mast>
   <a class="mast-lockup" href="/">
-    <img class="mast-p" src="/brand/mark/p-gilt.svg" alt="" width="80" height="104">
     <span class="mast-name"><span>Patrick Milhaupt</span><small>Global Real Estate Advisor</small></span>
     <span class="mast-bar" aria-hidden="true"></span>
     <img class="mast-sir" src="/brand/assets/logos/wordmark-white-md.png" alt="Sotheby's International Realty" width="1024" height="354"><span class="vh">. Home</span>
