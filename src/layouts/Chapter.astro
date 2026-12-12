@@ -5,6 +5,7 @@
 import Mast from '../components/Mast.astro';
 import Foot from '../components/Foot.astro';
 import ValueBand from '../components/ValueBand.astro';
+import GoogleTag from '../components/GoogleTag.astro';
 
 const {
   title, description, path, current = '',
@@ -15,6 +16,7 @@ const {
   hero = false,         // true when the page opens on full-bleed photography
   valueBand = true,     // the valuation offer above the footer; off on the valuation page itself
   valueVillage = '',    // village pages preselect their own village
+  track = path.startsWith('/listings/'),   // Google Analytics + Ads tag (production host only); on for listing pages
 } = Astro.props;
 const canonical = 'https://patrick.realestate' + path;
 const lds = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
@@ -49,6 +51,7 @@ const lds = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 {legacy && <link rel="stylesheet" href="/brand/brand-core.css">}
 {legacy && <link rel="stylesheet" href="/brand/v13-corrections.css">}
 <link rel="stylesheet" href="/brand/site.css">
+{track && <GoogleTag />}
 <slot name="head" />
 </head>
 <body class:list={['site', page && `page-${page}`, hero && 'has-hero', legacy && 'is-legacy']}>
@@ -62,7 +65,7 @@ const lds = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 <script is:inline>
 /* Behaviour loads after the first frame is on screen, so the opening photograph and headline never wait for it. */
 (function () {
-  var done = false, go = function () { if (done) return; if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go, { once: true }); return; } done = true; var s = document.createElement('script'); s.src = '/js/site.js'; document.head.appendChild(s); };
+  var done = false, go = function () { if (done) return; if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', go, { once: true }); return; } done = true; var s = document.createElement('script'); s.src = '/js/site.js?v=2'; document.head.appendChild(s); };
   requestAnimationFrame(function () { setTimeout(go, 0); }); setTimeout(go, 1500);
 })();
 </script>

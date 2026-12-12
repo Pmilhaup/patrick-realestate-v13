@@ -1,0 +1,52 @@
+{
+ "_about": "Public pages for the principal's own listings, served at /listings/<slug> by src/pages/listings/[slug].astro. A page builds only while its key is in the generated listings.json (active, under contract or sold), so a held, private, premarket or withdrawn listing never gets a page even if an entry sits here. Photographs come only from the deal's approved photos; specifications are from the MLS record. How to add one: tools/LISTING_PAGES.md.",
+ "pages": [
+  {
+   "key": "1040 S GREEN BAY",
+   "slug": "1040-s-green-bay-road",
+   "folder": "listings/1040-s-green-bay",
+   "zip": "60045",
+   "mls": "12787578",
+   "listed": "2026-10-16",
+   "contract": "2026-10-20",
+   "heroAlt": "The front of 1040 S. Green Bay Road in autumn: a grey shingled Cape Cod with white trim, a wide drive and a bed of chrysanthemums beneath a tall tree.",
+   "summary": "A shingled Cape Cod of 1953 on half an acre, with five bedrooms and three baths.",
+   "story": [
+    "A Cape Cod built in 1953 on half an acre on South Green Bay Road in Lake Forest. A wide drive leads to an attached two-car garage and a covered porch at the front door.",
+    "Inside are 3,091 square feet with five bedrooms and three full baths. The kitchen has a long island, a gas rangetop with four burners and a griddle, and a breakfast room lined with built-in cabinets. The family room has a coffered ceiling, a stone fireplace and a bay of windows, and a sunroom looks out to the trees. I represent the seller."
+   ],
+   "facts": [
+    ["Built", "1953"],
+    ["Style", "Cape Cod"],
+    ["Residence", "3,091 sq ft", "5 bedrooms · 3 full baths"],
+    ["Grounds", "0.50 acre"],
+    ["Garage", "Two cars", "Attached"],
+    ["Schools", "Cherokee Elementary", "Lake Forest High School"]
+   ],
+   "beds": 5,
+   "baths": 3,
+   "sqft": 3091,
+   "built": 1953,
+   "factsSource": "Specifications are from the MLS listing record.",
+   "photos": [
+    { "n": "02", "cap": "The front of the house and the garage, from the drive.", "alt": "The shingled front of the house and its two garage doors, seen from the drive, with flower beds along the lawn" },
+    { "n": "03", "cap": "The garage and the front porch, from across the drive.", "alt": "The garage and the covered front porch, with arched wooden double doors under a pediment" },
+    { "n": "04", "cap": "The front hall, looking through to the kitchen.", "alt": "A hall with stone floors and an inlaid cabinet beneath a framed painting, opening to the kitchen" },
+    { "n": "05", "cap": "The kitchen and its island.", "alt": "A white kitchen with a long island, four counter stools and two lantern pendants" },
+    { "n": "06", "cap": "The island and the range wall.", "alt": "The kitchen island with its sink, facing the rangetop under a white hood and a patterned tile backsplash" },
+    { "n": "07", "cap": "The rangetop, with the breakfast room beyond.", "alt": "A stainless gas rangetop with four burners and a griddle set in white cabinets, with a round breakfast table visible through the doorway" },
+    { "n": "08", "cap": "The kitchen, toward the refrigerator.", "alt": "The kitchen island and a stainless refrigerator and freezer set into the cabinetry" },
+    { "n": "09", "cap": "The breakfast room, lined with built-in cabinets.", "alt": "A breakfast room with a round table and woven chairs beside a full wall of white built-in cabinets" },
+    { "n": "10", "cap": "The laundry room.", "alt": "A laundry room with a front-loading washer and dryer, a sink and white cabinets" },
+    { "n": "11", "cap": "The family room and its stone fireplace.", "alt": "A family room with a coffered ceiling, a blue sofa and a stone fireplace" },
+    { "n": "12", "cap": "The family room's bay of windows.", "alt": "The family room seen from the fireplace: a blue sofa and armchairs before a bay of windows" },
+    { "n": "13", "cap": "The family room under its coffered ceiling.", "alt": "A long family room with a lit fire on the left, a large rug and windows along the right" },
+    { "n": "14", "cap": "The dining room, with built-in shelves and a bar.", "alt": "A dining room with built-in bookshelves, a glass table and a bar with a wine refrigerator" },
+    { "n": "15", "cap": "The dining room and its French doors.", "alt": "The dining room's glass table and white chairs, with French doors open to the next room" },
+    { "n": "16", "cap": "The sunroom.", "alt": "A sunroom with a tile floor and windows on three sides looking out to trees" },
+    { "n": "17", "cap": "The upstairs hall.", "alt": "An upstairs hall with wood floors, a lantern light and a window at the end" },
+    { "n": "18", "cap": "An upstairs bedroom, set up as a study.", "alt": "A bedroom set up as a study, with a wooden desk, a bookcase and a wall of closet doors" }
+   ]
+  }
+ ]
+}

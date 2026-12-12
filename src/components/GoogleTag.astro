@@ -1,0 +1,30 @@
+---
+// Google Analytics 4 + Google Ads tag. Loads only on the production host, so branch previews,
+// local builds and ?dryrun visits send nothing. Counts three things beyond page views:
+//   generate_lead  — an inquiry form delivered (site.js dispatches `lead:sent` after the insert succeeds)
+//   contact_call / contact_email — a tap on a tel: or mailto: link
+// When tracking.json carries an Ads conversion label, a delivered inquiry also counts as that conversion.
+import tracking from '../data/tracking.json';
+const t = { ga4: tracking.ga4, ads: tracking.ads, label: tracking.adsLeadLabel || '' };
+---
+<script is:inline define:vars={{ t }}>
+(function () {
+  if (!/^(www\.)?patrick\.realestate$/.test(location.hostname) || /[?&]dryrun/.test(location.search)) return;
+  window.dataLayer = window.dataLayer || [];
+  var gtag = window.gtag = function () { window.dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', t.ga4);
+  if (t.ads) gtag('config', t.ads);
+  var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + t.ga4;
+  document.head.appendChild(s);
+  document.addEventListener('lead:sent', function (e) {
+    var d = e.detail || {};
+    gtag('event', 'generate_lead', { form_name: d.kind || 'contact', listing: d.property || '' });
+    if (t.ads && t.label) gtag('event', 'conversion', { send_to: t.ads + '/' + t.label });
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"],a[href^="mailto:"]') : null;
+    if (a) gtag('event', a.protocol === 'tel:' ? 'contact_call' : 'contact_email', { page_path: location.pathname });
+  });
+})();
+</script>

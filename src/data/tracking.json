@@ -1,0 +1,6 @@
+{
+ "_about": "Public tag IDs for Google Analytics 4 (property patrick.realestate - GA4, web stream patrick.realestate) and the Google Ads account tag. These are public identifiers, not secrets. adsLeadLabel is the label of a Google Ads conversion action for listing inquiries; leave it empty until that conversion action exists, and the inquiry is then counted in GA4 only (generate_lead), which Google Ads can import.",
+ "ga4": "G-6SRVYCQXS4",
+ "ads": "AW-622008092",
+ "adsLeadLabel": ""
+}
