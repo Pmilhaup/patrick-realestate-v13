@@ -6,7 +6,8 @@
 //   /portal/<page>/todo, /book      POST: the client answers a to-do item or fills in the Home Book (JSON back)
 //   /portal/<page>/file/<id>        a photograph or document on the page (?dl=1 to download)
 //   /portal/<page>/docs             POST: the client sends Patrick a document, or removes one they sent
-//   /portal/sync                    POST, server to server: the cockpit's daily deal-vault sync (PORTAL_SYNC_TOKEN)
+//   /portal/sync                    POST, server to server: the cockpit's daily deal-vault sync and its Client Portal
+//                                   tab's progress counts (PORTAL_SYNC_TOKEN)
 //   /portal/admin...                Patrick's admin, behind the PORTAL_ADMIN_PASSWORD secret
 //   /portal/admin/home/<page>       one home's tabs: to-dos, offers, documents, timeline, media, client alerts
 //   /portal/admin/import?home=<page> the window the cockpit's deal vault opens to send photographs and documents

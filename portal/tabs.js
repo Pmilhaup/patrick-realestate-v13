@@ -526,6 +526,38 @@ async function syncDetails(db, slug, src, form) {
   }
   return (m.meta?.changes || 0) + (d.meta?.changes || 0);
 }
+// How far each client page is filled in, for the cockpit's Client Portal tab: counts and dates only. No answer, name,
+// offer term, document or photo leaves here. One query per table, so a table not yet in D1 reads as empty rather than
+// failing the rest.
+async function progress(db) {
+  const by = (sql) => all(db.prepare(sql)).then((rows) => new Map(rows.map((r) => [r.slug, r])));
+  const [homes, snap, plans, miles, docs, media, listing, links, shows, offers, book, todo] = await Promise.all([
+    all(db.prepare('select slug, phase, active, agreement_on, pw_hash is not null pw from portal_home order by created_at')),
+    by('select slug, as_of, built_at from portal_snapshot'),
+    by('select slug, count(*) n from portal_intake group by slug'),
+    by('select slug, count(*) n from portal_milestone where hidden = 0 and (on_date is not null or done = 1) group by slug'),
+    by("select slug, sum(hidden = 0) shown, sum(hidden = 1) held from portal_doc where status != 'superseded' group by slug"),
+    by("select slug, sum(kind = 'photo' and hidden = 0) shown, sum(kind = 'photo' and hidden = 1) held, sum(kind != 'photo' and hidden = 0) other from portal_media group by slug"),
+    by('select slug, mls_number is not null mls, last_status from portal_listing'),
+    by('select slug, count(*) n from portal_link where hidden = 0 and url is not null group by slug'),
+    by("select slug, count(*) n from portal_showing where status in ('requested', 'confirmed', 'rescheduled') group by slug"),
+    by('select slug, count(*) n, sum(visible = 0) held from portal_offer group by slug'),
+    by('select slug, count(*) n from portal_book group by slug'),
+    by("select slug, sum(status = 'open' and hidden = 0) open, sum(status != 'open') done, sum(status = 'open' and hidden = 0 and due_on < date('now')) late from portal_todo group by slug"),
+  ]);
+  const n = (m, slug, k = 'n') => Number(m.get(slug)?.[k] || 0);
+  return homes.map(({ slug, phase, active, agreement_on, pw }) => ({
+    home: slug, phase, active: !!active, password: !!pw, agreement_on: agreement_on || null,
+    value: snap.has(slug) ? { as_of: snap.get(slug).as_of || null, built_at: snap.get(slug).built_at } : null,
+    plans: n(plans, slug), timeline: n(miles, slug),
+    docs: { shown: n(docs, slug, 'shown'), held: n(docs, slug, 'held') },
+    photos: { shown: n(media, slug, 'shown'), held: n(media, slug, 'held'), other: n(media, slug, 'other') },
+    listing: { mls: !!listing.get(slug)?.mls, status: listing.get(slug)?.last_status || null, links: n(links, slug) },
+    showings: n(shows, slug), offers: { n: n(offers, slug), held: n(offers, slug, 'held') }, book: n(book, slug),
+    todo: { open: n(todo, slug, 'open'), done: n(todo, slug, 'done'), late: n(todo, slug, 'late') },
+  }));
+}
+
 export async function syncOp(db, form) {
   const slug = s(form, 'home', 40), op = s(form, 'op', 10);
   // op 'pages': every client page, so the sync can match each deal to its page by address (no slugs kept elsewhere)
@@ -533,6 +565,9 @@ export async function syncOp(db, form) {
     const rows = await all(db.prepare('select slug, title, address, village, phase, active from portal_home order by created_at'));
     return [200, { ok: true, pages: rows.map((r) => ({ home: r.slug, title: r.title, address: r.address, village: r.village, phase: r.phase, active: !!r.active })) }];
   }
+  // op 'progress': the same pages, how far each is filled in (the cockpit's Client Portal tab matches them by slug)
+  if (op === 'progress')
+    return [200, { ok: true, totals: { plans: INTAKE_Q.size, timeline: MILESTONE_KEYS.size, book: BOOK_KEYS.size }, pages: await progress(db) }];
   const home = ID.test(slug) ? await db.prepare('select slug, active from portal_home where slug = ?1').bind(slug).first() : null;
   if (!home) return [404, { error: 'unknown page' }];
   if (op === 'list') {
