@@ -369,6 +369,8 @@
       }).then(function (r) {
         if (!r.ok) throw new Error(r.status);
         form.reset(); if (property && form.elements.property) form.elements.property.value = property;
+        // Analytics hook: GoogleTag.astro (listing pages) counts a delivered inquiry. No personal details go with it.
+        document.dispatchEvent(new CustomEvent('lead:sent', { detail: { kind: kind, property: prop } }));
         done(true, form.getAttribute('data-ok') || 'Received. You’ll hear back within the business day.');
       }).catch(function () { done(false, 'Something went wrong. Please call or email Patrick directly, using the details beside this form.'); });
     });

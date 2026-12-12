@@ -1,0 +1,198 @@
+---
+// LISTING — one of the principal's own listings, presented in full while it is on the market or under contract.
+// Data: src/data/listing-pages.json (copy, facts, photographs) joined to the generated listings record, which
+// decides status and price. A page builds only while its key is in listings.json, so a held, private or
+// withdrawn listing never gets one. 999 Lake Road keeps its own hand-built page (listings/999-lake-road.astro).
+import Chapter from '../../layouts/Chapter.astro';
+import Shot from '../../components/Shot.astro';
+import Gallery from '../../components/Gallery.astro';
+import listings from '../../data/listings.json';
+import pages from '../../data/listing-pages.json';
+import media from '../../data/media.json';
+import c from '../../data/contact.json';
+
+const recordOf = (key) =>
+  listings.active.find((x) => x.key === key) ||
+  listings.under_contract.find((x) => x.key === key) ||
+  listings.sold.find((x) => x.key === key);
+
+export function getStaticPaths() {
+  const find = (key) => [...listings.active, ...listings.under_contract, ...listings.sold].find((x) => x.key === key);
+  return pages.pages
+    .filter((p) => p.slug !== '999-lake-road' && find(p.key))
+    .map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const l = recordOf(p.key);
+const money = (n) => '$' + Number(n).toLocaleString('en-US');
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const when = (d) => { const [y, m, day] = String(d).split('-'); return m ? `${MONTHS[+m - 1]}${day ? ' ' + +day + ',' : ''} ${y}` : y; };
+const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+
+const state = l.status === 'Active' ? 'active' : l.status === 'Under Contract' ? 'pending' : 'sold';
+const pill = state === 'active' ? 'For sale' : state === 'pending' ? 'Under contract' : `Sold ${l.year}`;
+const toContract = p.listed && p.contract ? daysBetween(p.listed, p.contract) : null;
+const cta = state === 'active' ? 'Request a private showing' : 'Ask about a home like this';
+const place = l.town.includes(',') ? l.town : `${l.town}, Illinois`;
+const url = `https://patrick.realestate/listings/${p.slug}`;
+
+const dir = `/media/${p.folder}`;
+const heroSet = (ext) => [800, 1280, 1920].map((w) => `${dir}/hero-${w}.${ext} ${w}w`).join(', ');
+const heroDim = media[`${p.folder}/hero`];
+
+// Photographs are laid out in plates of one or two, as on the sold stories.
+const plates = []; const order = ['a', 'full', 'c', 'd', 'full', 'c', 'a']; let i = 0, k = 0;
+while (i < p.photos.length) {
+  let kind = order[k++ % order.length]; const left = p.photos.length - i;
+  if (left === 1) kind = 'full'; if (kind !== 'full' && left === 3) kind = 'c';
+  const take = kind === 'full' ? 1 : 2; plates.push({ kind, shots: p.photos.slice(i, i + take) }); i += take;
+}
+const shapeOf = (kind, n) => (kind === 'full' ? 'wide' : kind === 'a' && n === 0 ? 'four' : 'land');
+const sizesOf = (kind, n) => (kind === 'full' ? '100vw' : kind === 'a' ? (n === 0 ? '(max-width: 899px) 100vw, 56vw' : '(max-width: 899px) 100vw, 38vw') : kind === 'd' ? (n === 0 ? '(max-width: 899px) 100vw, 38vw' : '(max-width: 899px) 100vw, 56vw') : '(max-width: 899px) 100vw, 50vw');
+
+const lds = [
+  {
+    '@context': 'https://schema.org', '@type': 'SingleFamilyResidence', name: l.address, url,
+    image: `https://patrick.realestate${dir}/og.jpg`,
+    address: { '@type': 'PostalAddress', streetAddress: l.address, addressLocality: l.town, addressRegion: 'IL', postalCode: p.zip, addressCountry: 'US' },
+    ...(p.beds ? { numberOfBedrooms: p.beds } : {}),
+    ...(p.baths ? { numberOfBathroomsTotal: p.baths } : {}),
+    ...(p.built ? { yearBuilt: p.built } : {}),
+    ...(p.sqft ? { floorSize: { '@type': 'QuantitativeValue', value: p.sqft, unitCode: 'FTK' } } : {}),
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://patrick.realestate/' },
+      { '@type': 'ListItem', position: 2, name: 'Properties', item: 'https://patrick.realestate/properties' },
+      { '@type': 'ListItem', position: 3, name: l.address, item: url },
+    ],
+  },
+];
+const title = `${l.address}, ${l.town} — ${pill} · Patrick Milhaupt`;
+const description = `${l.address}, ${place}. ${p.summary} ${state === 'sold' ? `Sold for ${money(l.price)}.` : `${pill}, ${money(l.price)}.`} Listed by Patrick Milhaupt, Jameson Sotheby's International Realty.`;
+---
+<Chapter
+  title={title} description={description}
+  path={`/listings/${p.slug}`} current="/properties" legacy={false} page="estate" hero={true}
+  ogImage={`https://patrick.realestate${dir}/og.jpg`} jsonLd={lds}
+>
+  <Fragment slot="head">
+    <link rel="preload" as="image" type="image/avif" fetchpriority="high" imagesrcset={heroSet('avif')} imagesizes="100vw">
+  </Fragment>
+
+  <section class="hero hero--estate hero--listing" data-hero="once" aria-labelledby="estate-title">
+    <div class="hero-media">
+      <picture>
+        <source type="image/avif" sizes="100vw" srcset={heroSet('avif')}>
+        <source type="image/webp" sizes="100vw" srcset={heroSet('webp')}>
+        <img src={`${dir}/hero-1280.webp`} width={heroDim.w} height={heroDim.h} fetchpriority="high" decoding="async"
+          style={`view-transition-name: listing-${p.slug}`} alt={p.heroAlt}>
+      </picture>
+    </div>
+    <div class="hero-body">
+      <div class="estate-title">
+        <span class="brass" aria-hidden="true"></span>
+        <h1 id="estate-title">{l.address}</h1>
+        <p class="estate-place">{place}</p>
+        <p class="estate-status"><span class="pill">{pill}</span><span class="price">{money(l.price)}</span></p>
+      </div>
+      <div class="hero-side">
+        <button class="motion-ctl" type="button" data-state="replay"><i aria-hidden="true"></i><span class="t">Replay approach</span></button>
+        <div class="actions">
+          <a class="btn-gold" href="#inquire">{cta}</a>
+          <a class="btn-line" href="#walk" data-open-gallery="0">View the photographs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The listing, in figures -->
+  <section class="sec" aria-labelledby="s-listing">
+    <div class="wrap">
+      <div class="walk-head rv">
+        <p class="label">The listing</p>
+        <h2 class="h2" id="s-listing">{p.summary}</h2>
+      </div>
+      <dl class="sale-grid rv">
+        {state === 'sold'
+          ? <div><dt>Closed</dt><dd class="fig">{money(l.price)}</dd><dd class="sub">{when(l.closed || l.year)}</dd></div>
+          : <div><dt>Asking</dt><dd class="fig">{money(l.price)}</dd>{p.listed && <dd class="sub">Listed {when(p.listed)}</dd>}</div>}
+        {state !== 'active' && toContract !== null && <div><dt>Days to contract</dt><dd class="fig">{toContract}</dd><dd class="sub">From listing to accepted offer</dd></div>}
+        <div><dt>Status</dt><dd class="fig fig--text">{pill}</dd>{p.mls && <dd class="sub">MLS #{p.mls}</dd>}</div>
+        <div><dt>Representation</dt><dd class="fig fig--text">Listing side</dd><dd class="sub">Patrick Milhaupt</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- The house -->
+  <section class="sec sec--surface" aria-labelledby="s-house">
+    <div class="wrap estate-intro">
+      <div class="prose rv">
+        <p class="label">The house</p>
+        <h2 class="h2" id="s-house">{l.address}</h2>
+        {p.story.map((t) => <p>{t}</p>)}
+      </div>
+      <dl class="ledger rv">
+        <div><dt>Address</dt><dd>{l.address}<small>{place}</small></dd></div>
+        {p.facts.map((f) => <div><dt>{f[0]}</dt><dd>{f[1]}{f[2] && <small>{f[2]}</small>}</dd></div>)}
+      </dl>
+    </div>
+    {p.factsSource && <div class="wrap"><p class="note rv" style="margin-top:18px">{p.factsSource} Information is believed accurate but is not warranted.</p></div>}
+  </section>
+
+  <!-- The photographs -->
+  <section class="sec" id="walk" aria-labelledby="s-photos">
+    <div class="wrap">
+      <div class="walk-head rv">
+        <p class="label">The photographs</p>
+        <h2 class="h2" id="s-photos">Room by room.</h2>
+      </div>
+      <a class="vh" href={`${dir}/01-2000.webp`} data-pswp data-pswp-width={media[`${p.folder}/01`].w} data-pswp-height={media[`${p.folder}/01`].h} tabindex="-1" aria-hidden="true"
+         data-caption={`<b>${l.address}.</b> The front of the house.`}>The front of the house</a>
+      {plates.map((pl) => (
+        <div class={`plate plate--${pl.kind}`}>
+          {pl.shots.map((ph, n) => <Shot folder={p.folder} name={ph.n} shape={shapeOf(pl.kind, n)} sizes={sizesOf(pl.kind, n)} alt={ph.alt} caption={`<b>${l.address}.</b> ${ph.cap}`} />)}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec sec--surface" id="inquire" aria-labelledby="s-inquire" data-dock-hide>
+    <div class="wrap inquiry">
+      <div class="inquiry-aside rv">
+        <p class="label">Inquiries</p>
+        <h2 class="h2" id="s-inquire">{state === 'active' ? 'Request a private showing.' : state === 'pending' ? 'This home is under contract.' : 'Ask about a home like this.'}</h2>
+        <p class="lede">{state === 'active'
+          ? 'Send a note with your timing and I will reply within the business day. Or call me directly.'
+          : 'If you are looking for a house like it, or own one, send a note and I will reply within the business day. Or call me directly.'}</p>
+        <p class="direct">
+          <a href={`tel:${c.tel}`}>{c.phone}</a>
+          <a href={`mailto:${c.email}?subject=${encodeURIComponent(l.address)}`}>Email Patrick</a>
+        </p>
+      </div>
+      <form class="lead rv" data-lead={`listing-${p.slug}`} data-property={l.address} novalidate>
+        <input type="hidden" name="property" value={l.address}>
+        <p class="regarding full"><b>Regarding</b><span>{l.address}</span></p>
+        <label>Name<input type="text" name="name" required maxlength="200" autocomplete="name"></label>
+        <label>Email<input type="email" name="email" required maxlength="200" autocomplete="email"></label>
+        <label class="full">Phone<input type="tel" name="phone" maxlength="50" autocomplete="tel"></label>
+        <label class="full">Message<textarea name="message" maxlength="4000" placeholder={state === 'active' ? 'Your timing, and anything you would like to know about the house.' : 'What you are looking for, or what you own, and your timing.'}></textarea></label>
+        <label class="hp" aria-hidden="true">Company<input type="text" name="company" tabindex="-1" autocomplete="off"></label>
+        <div class="full lead-foot">
+          <button class="btn-gold" type="submit">Send inquiry</button>
+          <p class="lead-status" role="status">Delivered directly to Patrick</p>
+        </div>
+      </form>
+    </div>
+    <div class="wrap">
+      <p class="note attribution">Listed by Patrick Milhaupt, Global Advisor, Jameson Sotheby&rsquo;s International Realty. <a href="/properties">All properties</a></p>
+    </div>
+  </section>
+
+  <div class="dock" aria-hidden="true">
+    <a class="btn-line" href="#walk" data-open-gallery="0" tabindex="-1">Photographs</a>
+    <a class="btn-gold" href="#inquire" tabindex="-1">Inquire</a>
+  </div>
+
+  <Gallery />
+</Chapter>
