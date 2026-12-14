@@ -103,6 +103,20 @@ export async function adminOk(key, secret, value) {
   return same(m, await mac(key, `a|${exp}|${await mac(key, 't|' + secret)}`));
 }
 
+// One-time way in for a signed-in cockpit member (Patrick, or a co-list partner on a joint client's page): the
+// cockpit's server asks the sync for a link, the link signs the browser in as the client for the usual 30 days.
+// Tied to pw_set_at like the client cookie, so a new password voids every link made before it. Ten minutes to use.
+export const OPEN_S = 600;
+export async function openToken(key, home) {
+  const exp = Math.floor(Date.now() / 1000) + OPEN_S;
+  return `${exp}.${await mac(key, `o|${home.slug}|${exp}|${home.pw_set_at}`)}`;
+}
+export async function openOk(key, value, home) {
+  const [exp, m] = String(value || '').split('.');
+  if (!home || !home.active || !home.pw_set_at || !(+exp > Date.now() / 1000)) return false;
+  return same(m, await mac(key, `o|${home.slug}|${exp}|${home.pw_set_at}`));
+}
+
 export function readCookie(req, name) {
   for (const part of (req.headers.get('Cookie') || '').split(/;\s*/)) {
     const i = part.indexOf('=');

@@ -7,7 +7,7 @@
 //   /portal/<page>/file/<id>        a photograph or document on the page (?dl=1 to download)
 //   /portal/<page>/docs             POST: the client sends Patrick a document, or removes one they sent
 //   /portal/sync                    POST, server to server: the cockpit's daily deal-vault sync and its Client Portal
-//                                   tab's progress counts (PORTAL_SYNC_TOKEN)
+//                                   tab's progress counts and one-time open links (PORTAL_SYNC_TOKEN)
 //   /portal/admin...                Patrick's admin, behind the PORTAL_ADMIN_PASSWORD secret
 //   /portal/admin/home/<page>       one home's tabs: to-dos, offers, documents, timeline, media, client alerts
 //   /portal/admin/import?home=<page> the window the cockpit's deal vault opens to send photographs and documents
@@ -129,6 +129,11 @@ async function client(req, env, db, parts, url) {
     const now = await locked(db, slug);
     return html(V.gate(slug, now ? 'Too many tries. Wait fifteen minutes, then try again.' : 'That password doesn’t match. Check the one in Patrick’s note.', now));
   }
+  // ?k=: the one-time link the cockpit asked the sync for; it sets the client cookie and drops the key from the address
+  if (parts.length === 1 && req.method !== 'POST' && url.searchParams.has('k')) {
+    if (await A.openOk(key, url.searchParams.get('k'), home)) return redirect(`/portal/${slug}`, A.setCookie(CLIENT, await A.clientCookie(key, home), A.CLIENT_DAYS * 86400));
+    return redirect(`/portal/${slug}`);
+  }
   if (parts.length === 1) return html(signedIn ? V.shell(home, advisor) : V.gate(slug));
 
   if (parts[1] === 'signout' && parts.length === 2 && req.method === 'POST') return redirect(`/portal/${slug}`, A.setCookie(CLIENT, '', 0));
@@ -196,7 +201,18 @@ async function sync(req, env, db) {
   if (await locked(db, ipKey)) return json({ error: 'locked' }, 429);
   const got = String(req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!A.same(await A.mac(key, 'sync|' + got), await A.mac(key, 'sync|' + env.PORTAL_SYNC_TOKEN))) { await miss(db, ipKey); return json({ error: 'unauthorized' }, 401); }
-  const [status, body] = await T.syncOp(db, await req.formData()).catch(noTables([503, { error: 'The database still needs the client-tab tables (schema.sql).' }]));
+  const form = await req.formData();
+  // op 'open': a one-time link that opens one client page signed in (the cockpit's Client Portal tab, for Patrick or
+  // a co-list partner on a joint client). The cockpit decides who may ask for which page; here the key is the proof.
+  if (form.get('op') === 'open') {
+    const slug = String(form.get('home') || '');
+    const home = SLUG.test(slug) ? await getHome(db, slug) : null;
+    if (!home) return json({ error: 'unknown page' }, 404);
+    if (!home.active) return json({ error: 'the page is locked' }, 409);
+    if (!home.pw_set_at) return json({ error: 'the page has no password yet' }, 409);
+    return json({ ok: true, url: `/portal/${slug}?k=${await A.openToken(key, home)}`, expires_in: A.OPEN_S });
+  }
+  const [status, body] = await T.syncOp(db, form).catch(noTables([503, { error: 'The database still needs the client-tab tables (schema.sql).' }]));
   return json(body, status);
 }
 
