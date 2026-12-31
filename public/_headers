@@ -18,6 +18,10 @@
 /library/*
   X-Robots-Tag: noindex
 
+# The seller presentation: a page sent to a seller by direct link, not part of the site's navigation.
+/presentation*
+  X-Robots-Tag: noindex
+
 # Private client portal. These rules cover its static scripts and styles; the pages themselves come from the Pages
 # Function in functions/portal, which sets its own headers (no-store, noindex, a strict CSP).
 /portal*
