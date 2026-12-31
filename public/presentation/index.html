@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patrick Milhaupt and Elizabeth Jakaitis</title>
+<meta name="description" content="How we sell a home on the North Shore: the record, the signal, the system and your private page.">
+<meta name="robots" content="noindex">
+<meta name="pres:v" content="1">
+<link rel="canonical" href="https://patrick.realestate/presentation/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://patrick.realestate/presentation/">
+<meta property="og:title" content="Patrick Milhaupt and Elizabeth Jakaitis">
+<meta property="og:description" content="Most agents ask for your trust. We would rather show you.">
+<meta property="og:image" content="https://patrick.realestate/presentation/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A stone house on Chicago’s North Shore, seen from above.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E1D31">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=1">
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="progress"></i></div>
+
+<!-- ───────────── Opening: the map draws itself ───────────── -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <img class="lockup" src="img/jsir-white.png" width="900" height="146" alt="Jameson Sotheby’s International Realty">
+    <p class="kicker">Patrick Milhaupt <span class="amp">&amp;</span> Elizabeth Jakaitis</p>
+    <h1>Most agents ask for your trust. We would rather <em>show</em> you.</h1>
+  </div>
+  <figure class="map hero-map" id="hero-map" aria-label="A map of 28,679 home sales on the North Shore, drawn year by year from 2007 to 2026">
+    <div class="map-stage" data-stage>
+      <canvas data-base></canvas><canvas data-top></canvas>
+      <div class="map-labels" data-labels aria-hidden="true"></div>
+      <p class="map-count" aria-live="off"><b data-year>2026</b><span><span data-n>28,679</span> homes sold</span></p>
+    </div>
+  </figure>
+  <div class="wrap">
+    <p class="hero-cap">Each point of light is a home sold on the North Shore since 2007. Gold marks a sale of $3&nbsp;million or more. All 28,679 are in our own records, and this page draws them as you watch.</p>
+    <a class="cue" href="#premise"><span>Begin</span><i aria-hidden="true"></i></a>
+  </div>
+</header>
+
+<main>
+<!-- ───────────── The premise ───────────── -->
+<section class="sec premise" id="premise">
+  <div class="wrap">
+    <p class="say rv">The sale of your home may be the largest transaction your family ever makes.</p>
+    <p class="say rv">Too often it is run from memory, a spreadsheet and good intentions.</p>
+    <p class="say rv">We built something <em>else</em>.</p>
+    <div class="rule rv"></div>
+    <p class="rv">Four things. You can check each of them yourself, on this page.</p>
+    <ol class="toc rv">
+      <li><a href="#record"><span class="num">I</span><b>The record</b><span>Twenty years of North Shore sales, one by one.</span></a></li>
+      <li><a href="#signal"><span class="num">II</span><b>The signal</b><span>How buyers answer a new listing in its first 48 hours.</span></a></li>
+      <li><a href="#system"><span class="num">III</span><b>The system</b><span>Fifty written steps, from your signature to the keys.</span></a></li>
+      <li><a href="#page"><span class="num">IV</span><b>Your page</b><span>A private view of your own sale, rebuilt every morning.</span></a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ───────────── I. The record ───────────── -->
+<section class="sec" id="record">
+  <div class="wrap">
+    <p class="kicker rv"><span class="num">I</span> The record</p>
+    <h2 class="rv">We know the <em>ground</em>.</h2>
+    <div class="rule rv"></div>
+    <p class="rv">Closed sales in seven North Shore villages since January 2007 sit in our own database, kept current from the MLS. It is the market itself, one sale at a time.</p>
+  </div>
+
+  <figure class="map lab" id="lab-map" aria-label="Interactive map of closed home sales in seven North Shore villages, 2007 to 2026">
+    <div class="wrap map-head">
+      <p class="map-year"><span>2007 through</span><b data-year>2026</b></p>
+      <p class="map-total"><span data-nlabel>sales on record</span><b data-n>28,679</b></p>
+    </div>
+    <div class="map-stage" data-stage>
+      <canvas data-base></canvas><canvas data-top></canvas>
+      <div class="map-labels" data-labels aria-hidden="true"></div>
+      <div class="tip" data-tip hidden></div>
+      <i class="ring" data-ring hidden></i>
+    </div>
+    <div class="wrap">
+      <div class="years">
+        <div class="bars" data-bars aria-hidden="true"></div>
+        <input type="range" id="year-range" min="2007" max="2026" step="1" value="2026" aria-label="Show sales through the end of this year">
+        <div class="ticks" aria-hidden="true"><span>2007</span><span>2012</span><span>2017</span><span>2022</span><span>2026</span></div>
+      </div>
+      <div class="chips" role="group" aria-label="Show one price range">
+        <button type="button" class="chip on" data-cls="-1" aria-pressed="true">All prices</button>
+        <button type="button" class="chip" data-cls="0" aria-pressed="false"><i class="sw c0"></i>Under $1M</button>
+        <button type="button" class="chip" data-cls="1" aria-pressed="false"><i class="sw c1"></i>$1M to $2M</button>
+        <button type="button" class="chip" data-cls="2" aria-pressed="false"><i class="sw c2"></i>$2M to $3M</button>
+        <button type="button" class="chip" data-cls="3" aria-pressed="false"><i class="sw c3"></i>$3M and up</button>
+      </div>
+      <p class="how"><button type="button" class="btn" id="play-years">Play 2007 to 2026</button><span>Drag the years, tap a price range, or touch any dot.</span></p>
+      <p class="note">28,679 closed sales in Lake Bluff, Lake Forest, Highland Park, Glencoe, Winnetka, Kenilworth and Wilmette. MRED MLS, January 2, 2007 to December 18, 2026. Our 2007 records are partial. On this page each sale sits within about a block of where it closed, and prices are shown in four ranges.</p>
+      <details class="tbl"><summary>Sales by year, as a table</summary><div data-table></div></details>
+    </div>
+  </figure>
+
+  <div class="wrap">
+    <div class="trio rv">
+      <div><b data-count="28679">28,679</b><span>sales on record</span></div>
+      <div><b data-count="2672">2,672</b><span>at $2 million and above</span></div>
+      <div><b data-count="929">929</b><span>at $3 million and above</span></div>
+    </div>
+    <p class="rv">When we tell you what your home should bring, it rests on this, narrowed to the homes most like yours. You see the same evidence we do.</p>
+  </div>
+</section>
+
+<!-- ───────────── II. The signal ───────────── -->
+<section class="sec alt" id="signal">
+  <div class="wrap">
+    <p class="kicker rv"><span class="num">II</span> The signal</p>
+    <h2 class="rv">The first 48 hours tell us <em>most</em>.</h2>
+    <div class="rule rv"></div>
+    <p class="rv">When a home goes live, buyers answer within hours. They save it. Every night since June 18 we have recorded that count on Zillow for each North Shore listing we follow: 3,588 daily readings across 327 listings so far.</p>
+
+    <figure class="chart rv" id="saves">
+      <h3>Homes that sell quickly are saved quickly.</h3>
+      <p class="sub">Saves by day on market. Each line is one listing.</p>
+      <div class="chips" role="group" aria-label="Show one group of listings">
+        <button type="button" class="chip on" data-g="all" aria-pressed="true">All <span data-gn="all">249</span></button>
+        <button type="button" class="chip" data-g="1" aria-pressed="false"><i class="ln fast"></i>Under contract within 14 days <span data-gn="1">80</span></button>
+        <button type="button" class="chip" data-g="0" aria-pressed="false"><i class="ln slow"></i>Longer <span data-gn="0">165</span></button>
+      </div>
+      <div class="plot" data-plot role="img" aria-label="Line chart. Each of 249 listings is a line of Zillow saves by day on market, days 1 to 30. Listings under contract within 14 days run higher from the first days: their median is 50 saves on day two, against 24 for the rest.">
+        <canvas></canvas>
+        <div class="axes" data-axes aria-hidden="true"></div>
+        <div class="tip" data-tip hidden></div>
+      </div>
+      <p class="key"><span><i class="ln med"></i>Median, under contract within 14 days</span><span><i class="ln med2"></i>Median, longer</span></p>
+      <p class="callout">By day two, the homes that went under contract within two weeks had a median of <b data-m1>50</b> saves. The rest had <b data-m0>24</b>.</p>
+      <details class="tbl"><summary>Median saves by day, as a table</summary><div data-mtable></div></details>
+      <figcaption class="note">249 listings and 2,701 daily readings, days 1 to 30 on market, June 18 to December 29, 2026. Private listings are left out, and four listed too recently to judge appear only under All. A line breaks where a relisting reset the count. Saves are on a logarithmic scale. A median is drawn where at least eight listings have a reading that day, and for the quicker group through its first 14 days. Touch a line to read it.</figcaption>
+    </figure>
+
+    <figure class="thirds rv" id="thirds">
+      <h3>The most-saved third went under contract within two weeks four times as often as the least-saved third.</h3>
+      <p class="sub">Listings grouped by saves in their first 48 hours. A filled dot is a home under contract within 14 days.</p>
+      <div class="third"><p><b>Most saved</b><span>49 to 187 saves</span></p><div class="dots" data-on="21" role="img" aria-label="21 of 32 under contract within 14 days"></div><p class="of"><b>21</b> of 32</p></div>
+      <div class="third"><p><b>Middle</b><span>23 to 44 saves</span></p><div class="dots" data-on="15" role="img" aria-label="15 of 32 under contract within 14 days"></div><p class="of"><b>15</b> of 32</p></div>
+      <div class="third"><p><b>Least saved</b><span>1 to 22 saves</span></p><div class="dots" data-on="5" role="img" aria-label="5 of 32 under contract within 14 days"></div><p class="of"><b>5</b> of 32</p></div>
+      <figcaption class="note">96 listings with a reading in their first 48 hours and a known outcome, June 18 to December 29, 2026. A pattern in our own records. It does not predict any one sale.</figcaption>
+    </figure>
+
+    <p class="rv">So we do not wait six weeks to learn whether a price is right. On day three we sit down with you and the evidence: your launch beside the comparable launches we have followed. If the market’s answer is weak, you hear it from us that week, with a plan.</p>
+
+    <figure class="solo rv">
+      <button type="button" class="phone" data-full="img/screen-launch.webp" data-cap="Your launch, on your page"><img loading="lazy" src="img/screen-launch.webp" width="780" height="1570" alt="A seller’s page: day 14 on market, 136 saves on Zillow, ahead of 74 percent of Lake Forest launches on the same day"></button>
+      <figcaption class="note">The launch chart on every seller’s page. The grey points are 77 Lake Forest launches we have followed. The blue line belongs to a sample home and is illustrative. Tap to open it.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ───────────── III. The system ───────────── -->
+<section class="sec" id="system">
+  <div class="wrap">
+    <p class="kicker rv"><span class="num">III</span> The system</p>
+    <h2 class="rv">A system, not a <em>promise</em>.</h2>
+    <div class="rule rv"></div>
+    <p class="fifty rv"><b data-count="50">50</b><span>written steps, from the day you sign to 45 days after closing. Each one has an owner and a date.</span></p>
+
+    <ol class="spine" id="spine">
+      <li class="stage rv">
+        <p class="st-k">Launch <span>14 steps</span></p>
+        <div class="pips" data-pips="14" aria-hidden="true"></div>
+        <p class="std">Live within 14 days of the day your home is ready to photograph.</p>
+        <ul>
+          <li>Your launch calendar, the day after you sign.</li>
+          <li>Photography, film, drone and floor plans.</li>
+          <li>A final price check two days before launch. You confirm the price in writing.</li>
+          <li>Every site proofed against the MLS the morning after we go live.</li>
+        </ul>
+      </li>
+      <li class="stage rv">
+        <p class="st-k">On the market <span>11 steps</span></p>
+        <div class="pips" data-pips="11" aria-hidden="true"></div>
+        <p class="std">A seller report every Friday. Every offer presented the same day.</p>
+        <ul>
+          <li>The 72-hour reading, shared with you.</li>
+          <li>Each showing agent called the same day.</li>
+          <li>Every offer in writing, with your net.</li>
+          <li>A positioning review at ten showings, or thirty days without an offer.</li>
+        </ul>
+      </li>
+      <li class="stage rv">
+        <p class="st-k">Under contract <span>10 steps</span></p>
+        <div class="pips" data-pips="10" aria-hidden="true"></div>
+        <p class="std">You hear from us every week. Every date matches in the contract, the calendar and the record.</p>
+        <ul>
+          <li>Every contract date reconciled on day one and sent to you.</li>
+          <li>A weekly update, even when nothing has changed.</li>
+          <li>Two or three vetted vendors for each repair or moving need.</li>
+          <li>The walkthrough and closing time confirmed in writing.</li>
+        </ul>
+      </li>
+      <li class="stage rv">
+        <p class="st-k">Closing and after <span>15 steps</span></p>
+        <div class="pips" data-pips="15" aria-hidden="true"></div>
+        <p class="std">Settled by day 45.</p>
+        <ul>
+          <li>A Home Book, handed to your buyer with the keys.</li>
+          <li>A check-in the day after closing.</li>
+          <li>A moving-day gesture.</li>
+          <li>A call on day 45, to be sure nothing is left undone.</li>
+        </ul>
+      </li>
+    </ol>
+    <p class="rv">Each morning our own dashboard shows what is due on your sale that day. Nothing waits on memory.</p>
+  </div>
+</section>
+
+<!-- ───────────── IV. Your page ───────────── -->
+<section class="sec alt" id="page">
+  <div class="wrap">
+    <p class="kicker rv"><span class="num">IV</span> Your page</p>
+    <h2 class="rv">Your sale, in plain <em>view</em>.</h2>
+    <div class="rule rv"></div>
+    <p class="rv">Every seller we represent receives a private, password-protected page, rebuilt every morning. Open it at any hour, from your phone. These are its real screens.</p>
+  </div>
+  <div class="reelbox" data-reel>
+    <div class="reel" data-track tabindex="0" aria-label="Eight screens from a seller’s private page">
+      <figure class="slide"><button type="button" class="phone" data-full="img/screen-home.webp" data-cap="Home"><img loading="lazy" src="img/screen-home.webp" width="780" height="2020" alt="The top of a seller’s page: address, phase of the sale, market-adjusted value and a welcome note"></button><figcaption><b>Your home, this morning</b>Where the sale stands and what the market says today.</figcaption></figure>
+      <figure class="slide"><button type="button" class="phone" data-full="img/screen-todo.webp" data-cap="To-do"><img loading="lazy" src="img/screen-todo.webp" width="780" height="2520" alt="The To-do tab: three things waiting on the seller, each answered with one tap"></button><figcaption><b>What needs you</b>And only that. One tap answers each item.</figcaption></figure>
+      <figure class="slide"><button type="button" class="phone" data-full="img/screen-timeline.webp" data-cap="Timeline"><img loading="lazy" src="img/screen-timeline.webp" width="780" height="3400" alt="The Timeline tab: each milestone of the sale with its date and whether it is done"></button><figcaption><b>Every milestone</b>From the first meeting to a year after closing.</figcaption></figure>
+      <figure class="slide"><button type="button" class="phone" data-full="img/screen-documents.webp" data-cap="Documents"><img loading="lazy" src="img/screen-documents.webp" width="780" height="3212" alt="The Listing tab: the important points of the listing and each signed document with its key points"></button><figcaption><b>Documents in plain words</b>Each one with its key points, ready to read or download.</figcaption></figure>
+      <figure class="slide"><button type="button" class="phone" data-full="img/screen-sites.webp" data-cap="Your listing online"><img loading="lazy" src="img/screen-sites.webp" width="780" height="1698" alt="The listing checked on Zillow, Realtor.com, Redfin, Homes.com, Sotheby’s International Realty and Jameson Sotheby’s against the MLS record"></button><figcaption><b>Checked on six sites</b>Your listing, compared with the MLS record wherever buyers find it.</figcaption></figure>
+      <figure class="slide"><button type="button" class="phone" data-full="img/screen-showings.webp" data-cap="Showings"><img loading="lazy" src="img/screen-showings.webp" width="780" height="4042" alt="The Showings tab: thirteen showings by day and hour, and what five agents said afterwards"></button><figcaption><b>Every showing</b>By day and hour, with what each agent said afterwards.</figcaption></figure>
+      <figure class="slide"><button type="button" class="phone" data-full="img/screen-offers.webp" data-cap="Offers"><img loading="lazy" src="img/screen-offers.webp" width="860" height="3000" alt="The Offers tab: two offers compared line by line, the strongest term on each line marked"></button><figcaption><b>Offers, side by side</b>Every term on one line, the strongest marked.</figcaption></figure>
+      <figure class="slide"><button type="button" class="phone" data-full="img/screen-market.webp" data-cap="Market"><img loading="lazy" src="img/screen-market.webp" width="780" height="3500" alt="The Market tab: a price index for comparable homes and every Lake Forest sale since 2021"></button><figcaption><b>The market around you</b>Your price index, every sale, every competing home.</figcaption></figure>
+    </div>
+    <div class="reel-nav wrap"><button type="button" class="btn sq" data-prev aria-label="Previous screen"><i class="chev l"></i></button><p data-pos>1 of 8</p><button type="button" class="btn sq" data-next aria-label="Next screen"><i class="chev r"></i></button></div>
+  </div>
+  <div class="wrap">
+    <p class="note">Swipe, then tap a screen to open it. This is a sample home at a made-up address. Its showings, feedback, offers and to-do items are illustrative. The market figures around it are real, from MLS closed sales through December 4, 2026.</p>
+  </div>
+</section>
+
+<!-- ───────────── Every night ───────────── -->
+<section class="sec nightsec" id="night">
+  <div class="wrap">
+    <p class="kicker rv">Every night</p>
+    <h2 class="rv">While you <em>sleep</em>.</h2>
+    <div class="rule rv"></div>
+    <ol class="night">
+      <li class="rv"><time>12:00 <small>AM</small></time><div><b>Every launch is read again.</b><span>The count of buyers who saved each listing we follow, recorded for the day.</span></div></li>
+      <li class="rv"><time>4:00 <small>AM</small></time><div><b>Today’s steps are set out.</b><span>What is due on each sale, from the fifty, ready for our morning.</span></div></li>
+      <li class="rv"><time>5:00 <small>AM</small></time><div><b>Signed documents are filed.</b><span>The newest signed copy of each, placed with your sale.</span></div></li>
+      <li class="rv"><time>6:00 <small>AM</small></time><div><b>The record grows.</b><span>New closed sales from the MLS join the twenty years before them.</span></div></li>
+      <li class="rv"><time>7:00 <small>AM</small></time><div><b>Your page is rebuilt.</b><span>Your value, your competition and your showings, with the morning’s numbers.</span></div></li>
+    </ol>
+    <p class="say small rv">By the time you pour your coffee, it is done.</p>
+    <p class="note rv">Each of these ran on all of the last seven nights, checked December 30, 2026.</p>
+  </div>
+</section>
+
+<!-- ───────────── Judgment ───────────── -->
+<section class="sec paper" id="judgment">
+  <div class="wrap">
+    <p class="kicker rv">Our technology</p>
+    <h2 class="rv">AI does the watching. We do the <em>thinking</em>.</h2>
+    <div class="rule rv"></div>
+    <p class="rv">The machines read, count, file and check, every night, without tiring. They do not walk your house. They do not know the agent on the other side, or when to hold and when to move.</p>
+    <p class="rv">Pricing, judgment and negotiation stay with the two of us.</p>
+    <div class="ppl rv">
+      <figure><img loading="lazy" src="img/patrick.webp" width="540" height="640" alt="Patrick Milhaupt"><figcaption><b>Patrick Milhaupt</b>Trained in investment: Notre Dame, a Master of Science in Real Estate, and years with firms including AvalonBay Communities. For six years he was Sotheby’s International Realty’s only agent in town. He prices a home the way an investor would, with evidence.</figcaption></figure>
+      <figure><img loading="lazy" src="img/elizabeth.webp" width="540" height="640" alt="Elizabeth Jakaitis"><figcaption><b>Elizabeth Jakaitis</b>Has lived in Lake Forest for nearly three decades. She studied at the Harrington Institute of Interior Design, and it shows in how she prepares a home for market.</figcaption></figure>
+    </div>
+    <p class="rv">Lake Forest is our specialty. The North Shore is our territory. We handle nearly every Lake Forest sale together, so our clients have two of us at work.</p>
+  </div>
+</section>
+
+<!-- ───────────── Results ───────────── -->
+<section class="sec results" id="results">
+  <figure class="band"><img loading="lazy" src="img/cover.webp" width="1290" height="1500" alt="An aerial view of a stone house with a slate roof and a circular drive"><figcaption>1330 W. Whitmore Court, Lake Forest. Sold by our team, 2026.</figcaption></figure>
+  <div class="wrap">
+    <p class="kicker rv">Our 2026</p>
+    <h2 class="rv">A year of <em>results</em>.</h2>
+    <div class="rule rv"></div>
+    <p class="mega rv"><b>$50 million</b><span>More than $50 million sold together in 2026</span></p>
+    <div class="duo rv">
+      <div><b data-count="18">18</b><span>client transactions by November 6</span></div>
+      <div><b data-count="2">2</b><span>homes sold privately, never listed</span></div>
+    </div>
+    <p class="kicker sub2 rv">Selected results for our sellers</p>
+    <ul class="rows rv">
+      <li><div><b>314 W. Sheridan Place</b><span>Lake Bluff, 2026</span></div><div><b>$106,000</b><span>above asking</span></div></li>
+      <li><div><b>230 Majestic Oak Court</b><span>Lake Forest, 2026</span></div><div><b>$57,055</b><span>above asking</span></div></li>
+      <li><div><b>611 Oak Knoll Drive</b><span>Lake Forest, 2025</span></div><div><b>$55,000</b><span>above asking</span></div></li>
+      <li><div><b>1040 S. Green Bay Road</b><span>Lake Forest, 2026</span></div><div><b>4 days</b><span>to contract</span></div></li>
+      <li><div><b>925 Ashland Avenue</b><span>Wilmette, 2026</span></div><div><b>13 days</b><span>to contract</span></div></li>
+    </ul>
+  </div>
+
+  <div class="reelbox homes" data-reel>
+    <div class="wrap"><p class="kicker sub2">Homes of 2026</p></div>
+    <div class="reel" data-track tabindex="0" aria-label="Seven homes we represented in 2026">
+      <figure class="home"><img loading="lazy" src="img/onwentsia.webp" width="1110" height="560" alt="261 E. Onwentsia Road"><figcaption><b>261 E. Onwentsia Road</b><span>Lake Forest</span><span class="p">$6,350,000</span><i>Represented the buyer</i></figcaption></figure>
+      <figure class="home"><img loading="lazy" src="img/spring.webp" width="1110" height="560" alt="1015 Spring Lane"><figcaption><b>1015 Spring Lane</b><span>Lake Forest</span><span class="p">Sold privately</span><i>Represented the buyer</i></figcaption></figure>
+      <figure class="home"><img loading="lazy" src="img/aberdeen.webp" width="1110" height="560" alt="28 Aberdeen Court"><figcaption><b>28 Aberdeen Court</b><span>Bannockburn</span><span class="p">$3,375,000</span><i>Represented the seller</i></figcaption></figure>
+      <figure class="home"><img loading="lazy" src="img/whitmore.webp" width="1110" height="560" alt="1330 W. Whitmore Court"><figcaption><b>1330 W. Whitmore Court</b><span>Lake Forest</span><span class="p">$3,125,000</span><i>Represented the seller</i></figcaption></figure>
+      <figure class="home"><img loading="lazy" src="img/ashland.webp" width="1000" height="505" alt="925 Ashland Avenue"><figcaption><b>925 Ashland Avenue</b><span>Wilmette</span><span class="p">$2,860,000</span><i>Represented the seller</i></figcaption></figure>
+      <figure class="home"><img loading="lazy" src="img/m230.webp" width="1110" height="560" alt="230 Majestic Oak Court"><figcaption><b>230 Majestic Oak Court</b><span>Lake Forest</span><span class="p">$2,706,055</span><i>Represented seller and buyer</i></figcaption></figure>
+      <figure class="home"><img loading="lazy" src="img/moffett.webp" width="1110" height="560" alt="220 Moffett Road"><figcaption><b>220 Moffett Road</b><span>Lake Bluff</span><span class="p">$2,649,000</span><i>Represented the seller</i></figcaption></figure>
+    </div>
+    <div class="reel-nav wrap"><button type="button" class="btn sq" data-prev aria-label="Previous home"><i class="chev l"></i></button><p data-pos>1 of 7</p><button type="button" class="btn sq" data-next aria-label="Next home"><i class="chev r"></i></button></div>
+  </div>
+
+  <div class="wrap">
+    <div class="grid rv">
+      <figure><img loading="lazy" src="img/m210.webp" width="540" height="340" alt="210 Majestic Oak Court"><figcaption><b>210 Majestic Oak Ct.</b><span>Lake Forest</span><span class="p">$2,552,813</span><i>Seller</i></figcaption></figure>
+      <figure><img loading="lazy" src="img/oakknoll.webp" width="540" height="340" alt="530 Oak Knoll Drive"><figcaption><b>530 Oak Knoll Drive</b><span>Lake Forest</span><span class="p">$1,825,000</span><i>Seller</i></figcaption></figure>
+      <figure><img loading="lazy" src="img/orchard.webp" width="540" height="340" alt="30 S. Orchard Circle"><figcaption><b>30 S. Orchard Circle</b><span>Lake Forest</span><span class="p">$1,690,000</span><i>Seller</i></figcaption></figure>
+      <figure><img loading="lazy" src="img/greenbay.webp" width="540" height="340" alt="1040 S. Green Bay Road"><figcaption><b>1040 S. Green Bay Rd.</b><span>Lake Forest</span><span class="p">Under contract</span><i>Seller</i></figcaption></figure>
+    </div>
+    <p class="also rv">Also in 2026: 10 E. Louis Avenue, Lake Forest, and 314 W. Sheridan Place and 28620 Ashford Court, Lake Bluff.</p>
+
+    <p class="kicker sub2 rv">And the years before</p>
+    <div class="grid rv">
+      <figure><img loading="lazy" src="img/gb51.webp" width="540" height="340" alt="51 N. Green Bay Road"><figcaption><b>51 N. Green Bay Road</b><span>Lake Forest, 2022</span><span class="p">$3,300,000</span><i>Buyer</i></figcaption></figure>
+      <figure><img loading="lazy" src="img/high.webp" width="540" height="340" alt="4 High Terrace Lane"><figcaption><b>4 High Terrace Lane</b><span>Bannockburn, 2024</span><span class="p">$3,200,000</span><i>Seller and buyer</i></figcaption></figure>
+      <figure><img loading="lazy" src="img/elm.webp" width="540" height="340" alt="1320 Elm Tree Road"><figcaption><b>1320 Elm Tree Road</b><span>Lake Forest, 2024</span><span class="p">$3,100,000</span><i>Buyer</i></figcaption></figure>
+      <figure><img loading="lazy" src="img/cary.webp" width="540" height="340" alt="143 Cary Avenue"><figcaption><b>143 Cary Avenue</b><span>Highland Park, 2020</span><span class="p">$3,000,000</span><i>Seller</i></figcaption></figure>
+      <figure><img loading="lazy" src="img/woodbine.webp" width="540" height="340" alt="1002 Woodbine Place"><figcaption><b>1002 Woodbine Place</b><span>Lake Forest, 2024</span><span class="p">$2,575,000</span><i>Seller</i></figcaption></figure>
+      <figure><img loading="lazy" src="img/crabtree.webp" width="540" height="340" alt="525 Crabtree Lane"><figcaption><b>525 Crabtree Lane</b><span>Lake Forest, 2020</span><span class="p">$2,500,000</span><i>Seller</i></figcaption></figure>
+    </div>
+    <p class="also rv">Sales by Patrick or Elizabeth, some with a co-broker. We are glad to walk you through any of them.</p>
+  </div>
+</section>
+
+<!-- ───────────── Reach ───────────── -->
+<section class="sec alt" id="reach">
+  <div class="wrap">
+    <p class="kicker rv">The reach</p>
+    <h2 class="rv">Local knowledge. A global <em>audience</em>.</h2>
+    <div class="rule rv"></div>
+    <p class="rv">Your buyer may live two streets away, or two time zones. We market to both.</p>
+    <div class="six rv">
+      <div><b>1,100+</b><span>offices worldwide</span></div>
+      <div><b>86</b><span>countries and territories</span></div>
+      <div><b>42 million</b><span>visits to sothebysrealty.com</span></div>
+      <div><b>$182.4 billion</b><span>in global sales</span></div>
+      <div><b>Nearly 26,000</b><span>sales associates</span></div>
+      <div><b>Nearly $7 billion</b><span>in referrals</span></div>
+    </div>
+    <p class="note rv">Sotheby’s International Realty, for 2025.</p>
+    <ul class="plain rv">
+      <li><b>Prepare.</b> Staging and presentation, with Elizabeth’s designer’s eye.</li>
+      <li><b>Present.</b> Photography, film, drone, floor plans and a printed property book.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ───────────── Everything, in one list ───────────── -->
+<section class="sec" id="all">
+  <div class="wrap">
+    <p class="kicker rv">In short</p>
+    <h2 class="rv">Everything at work for <em>you</em>.</h2>
+    <div class="rule rv"></div>
+    <ol class="tally rv">
+      <li>Twenty years of North Shore sales, in our own database.</li>
+      <li>A nightly reading of every launch we follow.</li>
+      <li>Your home’s value, tied to real sales and updated with the market.</li>
+      <li>Fifty written steps, each with an owner and a date.</li>
+      <li>A private page for your sale, rebuilt every morning.</li>
+      <li>Your listing checked on six sites against the MLS record.</li>
+      <li>Every showing, with what the agent said afterwards.</li>
+      <li>Every offer in writing with your net, the day it arrives.</li>
+      <li>A seller report every Friday.</li>
+      <li>Signed documents filed daily, their key points in plain words.</li>
+      <li>Photography, film, drone, floor plans and a printed property book.</li>
+      <li>Sotheby’s International Realty’s audience in 86 countries and territories.</li>
+      <li>A Home Book, handed to your buyer with the keys.</li>
+      <li>Two advisors on your sale.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ───────────── Close ───────────── -->
+<section class="sec close" id="talk">
+  <div class="wrap">
+    <p class="ask rv">Ask every agent you interview to show you <em>theirs</em>.</p>
+    <div class="rule rv"></div>
+    <p class="rv">Then let us show you ours at your kitchen table. We would like to see your home, hear your plans, and tell you plainly what we think it will bring.</p>
+    <div class="con rv"><b>Patrick Milhaupt</b><a class="tel" href="tel:+18478499828">847.849.9828</a><a href="mailto:pmilhaupt@jamesonsir.com">pmilhaupt@jamesonsir.com</a></div>
+    <div class="con rv"><b>Elizabeth Jakaitis</b><a class="tel" href="tel:+18478407842">847.840.7842</a><a href="mailto:ejakaitis@jamesonsir.com">ejakaitis@jamesonsir.com</a></div>
+    <div class="con rv"><b>Our Lake Forest office</b><span>1050 N. Western Avenue, beside Sophia Steak</span><a href="https://www.patrick.realestate" target="_blank" rel="noopener">www.patrick.realestate</a></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <img src="img/jsir-white.png" width="900" height="146" loading="lazy" alt="Jameson Sotheby’s International Realty">
+    <p>2026 volume and transactions: team figures for Patrick Milhaupt and Elizabeth Jakaitis; the transaction count covers closed and under-contract sales, January 1 to November 6, 2026. Sale prices, asking prices and days to contract: MRED MLS and client records, as of December 30, 2026. Homes under contract are subject to closing. North Shore sales: 28,679 closed sales in seven villages, MRED MLS, January 2, 2007 to December 18, 2026. Listing saves: public counts on Zillow recorded nightly by our team, June 18 to December 29, 2026; past patterns do not predict any one sale. Seller page screens show a sample home; its showings, feedback, offers and to-do items are illustrative. Some photographs are representative. Global figures: Sotheby’s International Realty, for 2025. Each office is independently owned and operated. Equal Housing Opportunity. Patrick Milhaupt, Illinois license 475.177332.</p>
+  </div>
+</footer>
+
+<dialog class="lb" id="lb" aria-label="Screen at full size">
+  <div class="lb-bar"><p id="lb-cap"></p><button type="button" class="btn" id="lb-x">Close</button></div>
+  <div class="lb-body"><img id="lb-img" alt=""></div>
+</dialog>
+
+<script src="js/zillow.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
