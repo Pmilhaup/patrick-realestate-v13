@@ -35,7 +35,7 @@ body {
 }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--gold-text); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-p { margin: 0 0 18px; color: var(--ink); }
+p { margin: 0 0 18px; color: var(--ink); text-wrap: pretty; }
 h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 500; text-wrap: balance; color: var(--ivory); }
 em { font-style: italic; color: var(--gold-text); }
 figure { margin: 0; }
@@ -74,6 +74,8 @@ h1 { font-size: clamp(41px, 11.6vw, 62px); line-height: 1; letter-spacing: -.015
 .hero .lockup, .hero .kicker, .hero h1 { animation: rise 1.1s cubic-bezier(.2, .7, .2, 1) both; }
 .hero .kicker { animation-delay: .12s; }
 .hero h1 { animation-delay: .24s; }
+.deck { margin: 20px 0 6px; max-width: 31em; font-size: 18px; line-height: 1.42; color: var(--ink-2); text-wrap: pretty; animation: rise 1.1s cubic-bezier(.2, .7, .2, 1) .36s both; }
+.deck b { display: block; font-weight: 400; color: var(--ivory); }
 .hero-cap { font-size: 17px; color: var(--ink-2); margin: 4px 0 0; }
 .cue { display: flex; flex-direction: column; align-items: center; gap: 10px; width: max-content; margin: 38px auto 0; padding: 6px 14px; text-decoration: none; font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: .2em; color: var(--ink-2); }
 .cue i { width: 1px; height: 46px; background: linear-gradient(180deg, var(--gold), rgba(194, 162, 101, 0)); animation: drop 1.6s ease-in-out 1.4s 2 both; }
@@ -183,7 +185,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top center; border-radius: 23px; }
 .phone::after { content: "Open"; position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 4px 14px 6px; border-radius: 999px; background: rgba(8, 18, 32, .88); border: 1px solid rgba(247, 243, 234, .24); font-size: 14px; letter-spacing: .04em; color: var(--ivory); }
 
-/* ── The system ── */
+/* ── The method ── */
 .fifty { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 20px; margin: 0 0 44px; }
 .fifty b { font: 500 132px/.78 var(--display); letter-spacing: -.03em; color: var(--ivory); font-variant-numeric: lining-nums tabular-nums; }
 .fifty span { font-size: 19px; line-height: 1.4; color: var(--ink); }
@@ -231,13 +233,14 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 .toc li:last-child a { border-bottom: 1px solid var(--line); }
 .toc .num { grid-row: 1 / 3; font: 500 22px/1.3 var(--display); color: var(--gold-text); }
 .toc b { font: 600 25px/1.15 var(--display); color: var(--ivory); }
-.toc a > span:last-child { font-size: 16.5px; line-height: 1.38; color: var(--ink-2); }
+.toc a > span:last-child { font-size: 16.5px; line-height: 1.38; color: var(--ink-2); text-wrap: pretty; }
 
 /* ── Judgment, on paper ── */
 .paper { color-scheme: light; background: var(--ivory); color: var(--navy); }
 .paper h2 { color: var(--navy); }
 .paper p { color: rgba(19, 39, 63, .92); }
 .paper em, .paper .kicker { color: var(--gold-paper); }
+.paper .say { color: var(--navy); }
 .ppl { margin: 38px 0 30px; }
 .ppl figure { display: grid; grid-template-columns: 116px 1fr; gap: 18px; align-items: start; padding: 22px 0; border-top: 1px solid rgba(19, 39, 63, .18); }
 .ppl figure:last-child { border-bottom: 1px solid rgba(19, 39, 63, .18); }
@@ -304,7 +307,8 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 .close { background: linear-gradient(180deg, var(--night) 0%, var(--deep) 100%); padding-bottom: 84px; }
 .ask { margin: 0; font: 500 clamp(42px, 12vw, 64px)/1 var(--display); letter-spacing: -.015em; color: var(--ivory); text-wrap: balance; }
 .con { display: grid; gap: 3px; padding: 20px 0 21px; border-top: 1px solid var(--line); }
-.close .rule + p { margin-bottom: 34px; }
+.close .then { margin-bottom: 34px; }
+.lead { margin-bottom: 30px; }
 .con b { font-size: 16px; font-weight: 400; font-variant-caps: all-small-caps; letter-spacing: .17em; color: var(--gold-text); }
 .con .tel { font: 600 40px/1.1 var(--display); color: var(--ivory); text-decoration: none; font-variant-numeric: lining-nums tabular-nums; }
 .con a, .con span { font-size: 18.5px; overflow-wrap: anywhere; }
