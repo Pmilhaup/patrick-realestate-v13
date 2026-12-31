@@ -426,7 +426,8 @@
   }
 
   var dataVersion = document.querySelector('meta[name="pres:v"]');
-  fetch('data/sales.csv' + (dataVersion ? '?v=' + encodeURIComponent(dataVersion.content) : ''))
+  var dataBase = document.querySelector('meta[name="pres:base"]');
+  fetch((dataBase ? dataBase.content : '') + 'data/sales.csv' + (dataVersion ? '?v=' + encodeURIComponent(dataVersion.content) : ''))
     .then(function (r) { if (!r.ok) throw new Error('sales ' + r.status); return r.text(); })
     .then(function (text) { startMaps(parseSales(text)); })
     .catch(function (err) {
